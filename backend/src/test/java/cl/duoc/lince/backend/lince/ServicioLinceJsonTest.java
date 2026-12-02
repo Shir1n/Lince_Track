@@ -38,5 +38,6 @@ class ServicioLinceJsonTest {
         assertThat(s.esDe(37L, null)).isTrue();
         assertThat(s.esDe(null, 37L)).isFalse();
         assertThat(s.estaCancelado()).isFalse();
+        assertThat(s.referenciaReserva()).isEqualTo("WHAB000000");
     }
 }

@@ -22,6 +22,9 @@ import com.example.lince_track.data.remote.dto.BloqueoSolicitudDto
 import com.example.lince_track.data.remote.dto.GeocercaDto
 import com.example.lince_track.data.remote.dto.HitoDto
 import com.example.lince_track.data.remote.dto.HitoSolicitudDto
+import com.example.lince_track.data.remote.dto.NecesidadDto
+import com.example.lince_track.data.remote.dto.NecesidadSolicitudDto
+import com.example.lince_track.data.remote.dto.ResumenNecesidadesDto
 import com.example.lince_track.data.remote.dto.ParametrosDto
 import com.example.lince_track.data.remote.dto.ResumenHitosDto
 import com.example.lince_track.data.remote.dto.PersonaDto
@@ -71,6 +74,12 @@ class CalendarioBloqueoUiTest {
         override suspend fun misDatos(): JsonElement = JsonObject(emptyMap())
         override suspend fun ultimaPosicion(servicioId: Long): HitoDto = error("No se usa en este test")
         override suspend fun borrarDatos(uid: String): JsonElement = error("No se usa en este test")
+        // Ni las necesidades especiales.
+        override suspend fun necesidades(servicioId: Long): List<NecesidadDto> = emptyList()
+        override suspend fun registrarNecesidad(servicioId: Long, solicitud: NecesidadSolicitudDto): NecesidadDto =
+            error("No se usa en este test")
+        override suspend fun eliminarNecesidad(id: Long) = Unit
+        override suspend fun resumenNecesidades(): List<ResumenNecesidadesDto> = emptyList()
     }
 
     private fun servicioEl(fecha: LocalDate) = ServicioMapper.aDominio(

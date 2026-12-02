@@ -18,11 +18,31 @@ public record ServicioLince(
         String estadoServicio,
         Persona guia,
         Persona transportista,
-        Asignacion asignacion
+        Asignacion asignacion,
+        Reserva reserva
 ) {
+
+    /** Sin reserva: para los tests y usos que no la necesitan. */
+    public ServicioLince(long id, String tipo, String fecha, String horaPickup, String pickup, String dropoff,
+                         String estadoServicio, Persona guia, Persona transportista, Asignacion asignacion) {
+        this(id, tipo, fecha, horaPickup, pickup, dropoff, estadoServicio, guia, transportista, asignacion, null);
+    }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Persona(long id, String nombre) {}
+
+    /**
+     * Reserva a la que pertenece el servicio. Un tour con traslado propio son dos servicios (EX y GS) de la misma
+     * reserva, así que la referencia une al conductor y al guía.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Reserva(String referencia) {}
+
+    /** Referencia de la reserva sin espacios, o null si la API no la trae. */
+    public String referenciaReserva() {
+        if (reserva == null || reserva.referencia() == null || reserva.referencia().isBlank()) return null;
+        return reserva.referencia().trim();
+    }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Asignacion(String statusPL) {}

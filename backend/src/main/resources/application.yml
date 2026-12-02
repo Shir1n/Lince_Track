@@ -39,6 +39,10 @@ lince:
     # Un día se puede bloquear solo con esta anticipación.
     dias-anticipacion-bloqueo: 7
     zona-horaria: America/Santiago
+  privacidad:
+    # Las necesidades especiales de los pasajeros (pueden ser datos de salud) se muestran hasta estos días después
+    # del servicio y luego se borran.
+    dias-retencion-necesidades: 3
 
 springdoc:
   swagger-ui:
