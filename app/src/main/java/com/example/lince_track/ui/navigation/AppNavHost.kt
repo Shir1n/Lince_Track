@@ -24,6 +24,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -74,6 +75,7 @@ import com.example.lince_track.ui.login.LoginScreen
 import com.example.lince_track.ui.perfil.PerfilRealScreen
 import com.example.lince_track.ui.ruta.RutaMapaScreen
 import com.example.lince_track.ui.theme.BarraSuperior
+import com.example.lince_track.ui.theme.SinEscalaDeLaApp
 
 private fun getBottomNavIndex(route: String?): Int {
     return when (route) {
@@ -263,11 +265,18 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                                 )
                             },
                             label = {
-                                Text(
-                                    text = androidx.compose.ui.res.stringResource(item.labelRes),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (seleccionado) FontWeight.Bold else FontWeight.Medium
-                                )
+                                // La barra tiene alto fijo: sus textos no crecen con la letra de la app (solo con la
+                                // del celular) y siempre van en una línea, centrados bajo el ícono.
+                                SinEscalaDeLaApp {
+                                    Text(
+                                        text = androidx.compose.ui.res.stringResource(item.labelRes),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (seleccionado) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
                             },
                             alwaysShowLabel = true,
                             colors = NavigationBarItemDefaults.colors(

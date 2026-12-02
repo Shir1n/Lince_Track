@@ -14,11 +14,8 @@
     <string name="cd_volver">Back</string>
     <string name="ajustes_apariencia">Appearance</string>
     <string name="tema_claro">Light</string>
-    <string name="tema_claro_desc">Always use the light theme</string>
     <string name="tema_oscuro">Dark</string>
-    <string name="tema_oscuro_desc">Always use the dark theme</string>
     <string name="tema_sistema">System</string>
-    <string name="tema_sistema_desc">Follow device settings</string>
     <string name="ajustes_diagnostico">Diagnostics &amp; Development</string>
     <string name="ajustes_version_titulo">App Version</string>
     <string name="ajustes_version_instalada">Installed: v%1$s (code %2$d)</string>
@@ -829,4 +826,13 @@ Only while the app is open: we do not track you in the background. What is sent 
     <string name="cd_eliminar_necesidad">Remove %1$s\'s need</string>
     <string name="admin_una_necesidad">1 passenger needs special assistance</string>
     <string name="admin_n_necesidades">%1$d passengers need special assistance</string>
+    <string name="letra_titulo">Text size</string>
+    <string name="letra_normal">Normal</string>
+    <string name="letra_grande">Large</string>
+    <string name="letra_muy_grande">Extra large</string>
+    <string name="letra_ejemplo_servicio">12:00 · Puerto Varas City Tour</string>
+    <string name="letra_ejemplo_detalle">Pickup at Hotel Centro · 4 passengers</string>
+    <string name="letra_ejemplo_boton">CHECK-IN</string>
+    <string name="tema_titulo">Theme</string>
+    <string name="letra_ejemplo_etiqueta">EXAMPLE</string>
 </resources>
