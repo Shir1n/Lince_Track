@@ -16,6 +16,8 @@ import com.example.lince_track.ui.components.AvisoPrivacidadAlIniciar
 import com.example.lince_track.ui.navigation.AppNavHost
 import com.example.lince_track.ui.theme.Lince_TrackTheme
 import com.example.lince_track.ui.theme.ThemeMode
+import com.example.lince_track.ui.theme.TamanoLetra
+import com.example.lince_track.ui.theme.tamanoLetraFlow
 import com.example.lince_track.ui.theme.themeModeFlow
 import com.example.lince_track.util.LinceLogger
 import com.example.lince_track.data.TokenFcmRepository
@@ -67,9 +69,10 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContent {
             val themeMode by this@MainActivity.themeModeFlow.collectAsState(initial = ThemeMode.SYSTEM)
+            val tamanoLetra by this@MainActivity.tamanoLetraFlow.collectAsState(initial = TamanoLetra.NORMAL)
 
             // El idioma lo aplica Android a toda la app (ver ui/theme/LanguagePreference.kt): aquí no hace falta nada.
-            Lince_TrackTheme(themeMode = themeMode) {
+            Lince_TrackTheme(themeMode = themeMode, tamanoLetra = tamanoLetra) {
                 AppNavHost()
                 // Encima de todo: la primera vez que se abre la app (o si cambia el aviso).
                 AvisoPrivacidadAlIniciar()

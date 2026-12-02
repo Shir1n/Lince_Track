@@ -25,3 +25,15 @@ suspend fun Context.setThemeMode(mode: ThemeMode) {
         preferences[THEME_MODE_KEY] = mode.name
     }
 }
+
+private val TAMANO_LETRA_KEY = stringPreferencesKey("tamano_letra")
+
+/** Tamaño de letra elegido en Ajustes (NORMAL si nunca se cambió). */
+val Context.tamanoLetraFlow: Flow<TamanoLetra>
+    get() = settingsDataStore.data.map { preferences -> TamanoLetra.desde(preferences[TAMANO_LETRA_KEY]) }
+
+suspend fun Context.setTamanoLetra(tamano: TamanoLetra) {
+    settingsDataStore.edit { preferences ->
+        preferences[TAMANO_LETRA_KEY] = tamano.name
+    }
+}

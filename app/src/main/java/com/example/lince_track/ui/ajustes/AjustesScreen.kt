@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +18,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,7 +37,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Switch
@@ -52,7 +59,11 @@ import com.example.lince_track.ui.components.label
 import com.example.lince_track.ui.theme.AppLanguage
 import com.example.lince_track.ui.theme.ThemeMode
 import com.example.lince_track.ui.theme.idiomaActual
+import com.example.lince_track.ui.theme.SinEscalaDeLaApp
+import com.example.lince_track.ui.theme.TamanoLetra
+import com.example.lince_track.ui.theme.setTamanoLetra
 import com.example.lince_track.ui.theme.setThemeMode
+import com.example.lince_track.ui.theme.tamanoLetraFlow
 import com.example.lince_track.ui.theme.themeModeFlow
 import com.example.lince_track.util.LinceLogConsoleDialog
 import com.example.lince_track.util.LinceLogger
@@ -63,6 +74,7 @@ import com.example.lince_track.ui.theme.BarraSuperior
 fun AjustesScreen(onBack: () -> Unit = {}) {
     val context = LocalContext.current
     val themeMode by context.themeModeFlow.collectAsState(initial = ThemeMode.SYSTEM)
+    val tamanoLetra by context.tamanoLetraFlow.collectAsState(initial = TamanoLetra.NORMAL)
     val appLanguage = remember { idiomaActual() }
     val avisosVersionActivos by ControlVersionRepository.avisosActivosFlow(context)
         .collectAsState(initial = true)
@@ -96,6 +108,35 @@ fun AjustesScreen(onBack: () -> Unit = {}) {
                 color = MaterialTheme.colorScheme.onSurface
             )
 
+            // Primero el tamaño de letra (lo que más necesita un conductor mayor) y después el tema.
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.letra_titulo),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    SelectorTamanoLetra(
+                        actual = tamanoLetra,
+                        onElegir = { tamano ->
+                            LinceLogger.i("AJUSTES", "Cambio de tamaño de letra a ${tamano.name}")
+                            scope.launch { context.setTamanoLetra(tamano) }
+                        }
+                    )
+                    // Toda la app cambia al instante: el ejemplo muestra cómo se leerá un servicio del día.
+                    EjemploServicio()
+                }
+            }
+
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -103,6 +144,13 @@ fun AjustesScreen(onBack: () -> Unit = {}) {
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                    Text(
+                        text = stringResource(R.string.tema_titulo),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+                    )
                     ThemeMode.entries.forEach { mode ->
                         ThemeModeOption(
                             mode = mode,
@@ -391,24 +439,107 @@ private fun ThemeModeOption(mode: ThemeMode, selected: Boolean, onClick: () -> U
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(selected = selected, onClick = onClick)
         Spacer(modifier = Modifier.width(8.dp))
-        Column {
+        Text(
+            text = mode.title(),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+/** Tres botones unidos con una "A" que crece: se entiende sin leer y son fáciles de tocar. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SelectorTamanoLetra(actual: TamanoLetra, onElegir: (TamanoLetra) -> Unit) = SinEscalaDeLaApp {
+    // Siempre del mismo tamaño: si creciera con la letra elegida, "Muy grande" no cabría en su botón.
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        TamanoLetra.entries.forEachIndexed { indice, tamano ->
+            SegmentedButton(
+                selected = actual == tamano,
+                onClick = { onElegir(tamano) },
+                shape = SegmentedButtonDefaults.itemShape(index = indice, count = TamanoLetra.entries.size),
+                // Sin el ticket de seleccionado: el color ya lo indica y deja espacio para el texto.
+                icon = {},
+                modifier = Modifier.heightIn(min = 64.dp)
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "A",
+                        fontSize = when (tamano) {
+                            TamanoLetra.NORMAL -> 14.sp
+                            TamanoLetra.GRANDE -> 18.sp
+                            TamanoLetra.MUY_GRANDE -> 22.sp
+                        },
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = stringResource(
+                            when (tamano) {
+                                TamanoLetra.NORMAL -> R.string.letra_normal
+                                TamanoLetra.GRANDE -> R.string.letra_grande
+                                TamanoLetra.MUY_GRANDE -> R.string.letra_muy_grande
+                            }
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Una tarjeta de servicio como las de "Hoy", para ver cómo se lee con el tamaño elegido. */
+@Composable
+private fun EjemploServicio() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background, RoundedCornerShape(12.dp))
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            // Para que nadie lo confunda con un servicio real.
             Text(
-                text = mode.title(),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
+                text = stringResource(R.string.letra_ejemplo_etiqueta),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier
+                    .padding(bottom = 6.dp)
+                    .background(MaterialTheme.colorScheme.tertiaryContainer, RoundedCornerShape(50))
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            )
+            Text(
+                text = stringResource(R.string.letra_ejemplo_servicio),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = mode.subtitle(),
-                style = MaterialTheme.typography.bodySmall,
+                text = stringResource(R.string.letra_ejemplo_detalle),
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        Spacer(modifier = Modifier.width(8.dp))
+        // Solo de muestra: no hace nada.
+        Text(
+            text = stringResource(R.string.letra_ejemplo_boton),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(50))
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+        )
     }
 }
 
@@ -419,9 +550,3 @@ private fun ThemeMode.title(): String = when (this) {
     ThemeMode.SYSTEM -> stringResource(R.string.tema_sistema)
 }
 
-@Composable
-private fun ThemeMode.subtitle(): String = when (this) {
-    ThemeMode.LIGHT -> stringResource(R.string.tema_claro_desc)
-    ThemeMode.DARK -> stringResource(R.string.tema_oscuro_desc)
-    ThemeMode.SYSTEM -> stringResource(R.string.tema_sistema_desc)
-}

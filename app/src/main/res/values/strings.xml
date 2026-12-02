@@ -14,11 +14,8 @@
     <string name="cd_volver">Volver</string>
     <string name="ajustes_apariencia">Apariencia</string>
     <string name="tema_claro">Claro</string>
-    <string name="tema_claro_desc">Usar siempre el tema claro</string>
     <string name="tema_oscuro">Oscuro</string>
-    <string name="tema_oscuro_desc">Usar siempre el tema oscuro</string>
     <string name="tema_sistema">Sistema</string>
-    <string name="tema_sistema_desc">Seguir la configuración del dispositivo</string>
     <string name="ajustes_diagnostico">Diagnóstico y Desarrollo</string>
     <string name="ajustes_version_titulo">Versión de la Aplicación</string>
     <string name="ajustes_version_instalada">Instalada: v%1$s (código %2$d)</string>
@@ -829,4 +826,13 @@ Solo con la app abierta: no te seguimos en segundo plano. Lo que se envía (chec
     <string name="cd_eliminar_necesidad">Eliminar la necesidad de %1$s</string>
     <string name="admin_una_necesidad">1 pasajero con atención especial</string>
     <string name="admin_n_necesidades">%1$d pasajeros con atención especial</string>
+    <string name="letra_titulo">Tamaño de letra</string>
+    <string name="letra_normal">Normal</string>
+    <string name="letra_grande">Grande</string>
+    <string name="letra_muy_grande">Muy grande</string>
+    <string name="letra_ejemplo_servicio">12:00 · City Tour Puerto Varas</string>
+    <string name="letra_ejemplo_detalle">Pickup en Hotel Centro · 4 pasajeros</string>
+    <string name="letra_ejemplo_boton">CHECK-IN</string>
+    <string name="tema_titulo">Tema</string>
+    <string name="letra_ejemplo_etiqueta">EJEMPLO</string>
 </resources>

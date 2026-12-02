@@ -11,9 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
@@ -111,6 +114,7 @@ object BarraSuperior {
 @Composable
 fun Lince_TrackTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
+    tamanoLetra: TamanoLetra = TamanoLetra.NORMAL,
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themeMode) {
@@ -139,7 +143,14 @@ fun Lince_TrackTheme(
         ColoresBarras(fondo = colorScheme.primary, contenido = colorScheme.onPrimary, estado = colorScheme.primary)
     }
 
-    CompositionLocalProvider(LocalColoresBarras provides coloresBarras) {
+    // Letra grande: se cambia la escala de fuente de toda la app (como el ajuste de Android, pero solo aquí), así
+    // crecen también los textos con tamaño fijo en sp. Los dp (márgenes, íconos) no cambian.
+    val densidad = LocalDensity.current
+    val densidadConLetra = remember(densidad, tamanoLetra) {
+        Density(density = densidad.density, fontScale = tamanoLetra.escalaCon(densidad.fontScale))
+    }
+
+    CompositionLocalProvider(LocalColoresBarras provides coloresBarras, LocalDensity provides densidadConLetra) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = Typography,
