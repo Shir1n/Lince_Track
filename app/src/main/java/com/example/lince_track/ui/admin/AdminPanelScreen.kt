@@ -88,6 +88,9 @@ import com.example.lince_track.util.textoUi
 import com.example.lince_track.ui.components.tituloVisible
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lince_track.data.EquipoSouthboundRepository
+import com.example.lince_track.data.NecesidadRepository
+import com.example.lince_track.data.ResumenNecesidad
+import com.example.lince_track.ui.detalle.icono
 
 /**
  * Panel del administrador: estado de los servicios del día elegido y respuestas de conductores
@@ -135,6 +138,11 @@ fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
     val incidenciasResueltas = remember(incidencias) { ReglasIncidencia.resueltas(incidencias) }
 
     LaunchedEffect(Unit) { telefonos = ServicioRepository.telefonosDelPersonal() }
+
+    // Reservas con pasajeros que necesitan atención especial (sin el detalle). Se recarga al volver del detalle,
+    // donde se agregan. Si falla, las filas simplemente no lo marcan: el detalle sí muestra el error.
+    var necesidadesPorReserva by remember { mutableStateOf<Map<String, ResumenNecesidad>>(emptyMap()) }
+    LaunchedEffect(Unit) { NecesidadRepository().resumen().onSuccess { necesidadesPorReserva = it } }
 
     fun mostrarResultado(resultado: Result<String?>, exito: String? = null) {
         scope.launch {
@@ -320,7 +328,8 @@ fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
                 FilaCard(
                     fila = fila,
                     onClick = { onServiceClick(fila.servicio.id) },
-                    onReasignar = { porReasignar = fila.servicio }
+                    onReasignar = { porReasignar = fila.servicio },
+                    necesidades = necesidadesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)]
                 )
             }
 
@@ -336,7 +345,8 @@ fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
                         fila = fila,
                         onClick = { onServiceClick(fila.servicio.id) },
                         onReasignar = { porReasignar = fila.servicio },
-                        fecha = formatFechaCorta(fila.servicio.fecha, LocalConfiguration.current.locales[0])
+                        fecha = formatFechaCorta(fila.servicio.fecha, LocalConfiguration.current.locales[0]),
+                        necesidades = necesidadesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)]
                     )
                 }
             }
@@ -605,7 +615,8 @@ private fun FilaCard(
     fila: FilaPanel,
     onClick: () -> Unit,
     onReasignar: () -> Unit,
-    fecha: String? = null
+    fecha: String? = null,
+    necesidades: ResumenNecesidad? = null
 ) {
     val servicio = fila.servicio
     Card(
@@ -642,6 +653,29 @@ private fun FilaCard(
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.secondary
                 )
+            }
+            if (necesidades != null) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    necesidades.tipos.forEach { tipo ->
+                        Icon(
+                            imageVector = tipo.icono(),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier
+                                .padding(end = 4.dp)
+                                .size(18.dp)
+                        )
+                    }
+                    Text(
+                        text = if (necesidades.cantidad == 1) stringResource(R.string.admin_una_necesidad)
+                        else stringResource(R.string.admin_n_necesidades, necesidades.cantidad),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.padding(start = 2.dp)
+                    )
+                }
             }
             if (fila.incidenciasAbiertas > 0) {
                 Spacer(modifier = Modifier.height(4.dp))

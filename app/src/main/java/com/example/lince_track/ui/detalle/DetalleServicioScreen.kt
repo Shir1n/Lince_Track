@@ -170,6 +170,12 @@ fun DetalleServicioScreen(
                 ServiceHeaderCard(servicio)
                 RouteScheduleCard(servicio)
                 PassengersCard(servicio)
+                // Pasajeros con movilidad reducida, alergias, idioma u otra atención (backend propio).
+                NecesidadesCard(
+                    servicioId = servicio.id,
+                    esCoordinador = rolActual == Rol.ADMINISTRADOR,
+                    onMensaje = { texto -> scope.launch { snackbarHostState.showSnackbar(texto) } }
+                )
                 GuideCard(servicio)
                 // Coordinación: última posición informada mientras el servicio está en curso.
                 if (rolActual == Rol.ADMINISTRADOR && checkins[servicio.id] != null) {

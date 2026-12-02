@@ -5,6 +5,9 @@ import com.example.lince_track.data.remote.dto.BloqueoSolicitudDto
 import com.example.lince_track.data.remote.dto.GeocercaDto
 import com.example.lince_track.data.remote.dto.HitoDto
 import com.example.lince_track.data.remote.dto.HitoSolicitudDto
+import com.example.lince_track.data.remote.dto.NecesidadDto
+import com.example.lince_track.data.remote.dto.NecesidadSolicitudDto
+import com.example.lince_track.data.remote.dto.ResumenNecesidadesDto
 import com.example.lince_track.data.remote.dto.ParametrosDto
 import com.example.lince_track.data.remote.dto.ResumenHitosDto
 import kotlinx.serialization.json.JsonElement
@@ -16,7 +19,8 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 /**
- * Endpoints del backend propio de Lince: bloqueos de disponibilidad, parámetros, geocercas e hitos.
+ * Endpoints del backend propio de Lince: bloqueos de disponibilidad, parámetros, geocercas, hitos y necesidades
+ * especiales de los pasajeros.
  */
 interface BloqueoApi {
 
@@ -59,4 +63,23 @@ interface BloqueoApi {
         @Query("desde") desde: String? = null,
         @Query("hasta") hasta: String? = null
     ): ResumenHitosDto
+
+    /** Necesidades especiales vigentes de la reserva del servicio (administrador, o quien atiende el servicio). */
+    @GET("api/servicios/{servicioId}/necesidades")
+    suspend fun necesidades(@Path("servicioId") servicioId: Long): List<NecesidadDto>
+
+    /** Solo el administrador. */
+    @POST("api/servicios/{servicioId}/necesidades")
+    suspend fun registrarNecesidad(
+        @Path("servicioId") servicioId: Long,
+        @Body solicitud: NecesidadSolicitudDto
+    ): NecesidadDto
+
+    /** Solo el administrador. */
+    @DELETE("api/necesidades/{id}")
+    suspend fun eliminarNecesidad(@Path("id") id: Long)
+
+    /** Solo el administrador: qué reservas tienen necesidades vigentes, sin el detalle. */
+    @GET("api/necesidades/resumen")
+    suspend fun resumenNecesidades(): List<ResumenNecesidadesDto>
 }
