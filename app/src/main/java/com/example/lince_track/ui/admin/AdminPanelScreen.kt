@@ -88,6 +88,8 @@ import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.util.textoUi
 import com.example.lince_track.ui.components.tituloVisible
 import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialHelpButton
+import com.example.lince_track.ui.tutorial.TutorialPantalla
 import com.example.lince_track.ui.tutorial.TutorialTarget
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lince_track.data.EquipoSouthboundRepository
@@ -185,12 +187,16 @@ fun AdminPanelScreen(
                     .background(BarraSuperior.fondo)
                     .padding(horizontal = 16.dp, vertical = 11.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.admin_panel_titulo),
-                    color = BarraSuperior.contenido,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.admin_panel_titulo),
+                        color = BarraSuperior.contenido,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TutorialHelpButton(TutorialPantalla.ADMIN_PANEL)
+                }
             }
         }
 

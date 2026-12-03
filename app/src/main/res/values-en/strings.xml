@@ -59,6 +59,7 @@
 
     <!-- Tutorial -->
     <string name="tutorial_ver">Replay tutorial</string>
+    <string name="tutorial_abrir_pantalla">View this screen’s tutorial</string>
     <string name="tutorial_ayuda_titulo">Help</string>
     <string name="tutorial_ayuda_desc">Replay the previous screen\'s tour or reset your role\'s tutorials.</string>
     <string name="tutorial_paso">%1$d of %2$d</string>

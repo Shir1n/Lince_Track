@@ -33,6 +33,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import com.example.lince_track.ui.tutorial.TutorialHelpButton
+import com.example.lince_track.ui.tutorial.TutorialPantalla
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -129,6 +131,7 @@ fun AdminInformesScreen(
                             tint = BarraSuperior.contenido
                         )
                     }
+                    TutorialHelpButton(TutorialPantalla.ADMIN_INFORMES)
                 }
             }
 

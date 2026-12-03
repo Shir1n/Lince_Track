@@ -44,6 +44,8 @@ import com.example.lince_track.data.formatFechaCorta
 import com.example.lince_track.ui.components.AvisoServiciosCard
 import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialHelpButton
+import com.example.lince_track.ui.tutorial.TutorialPantalla
 import com.example.lince_track.ui.tutorial.TutorialTarget
 import com.example.lince_track.ui.components.tituloVisible
 import com.example.lince_track.ui.components.nombreVisible
@@ -90,6 +92,8 @@ fun ServiciosTerminadosScreen(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
+                Spacer(modifier = Modifier.weight(1f))
+                TutorialHelpButton(TutorialPantalla.TERMINADOS)
             }
         }
 

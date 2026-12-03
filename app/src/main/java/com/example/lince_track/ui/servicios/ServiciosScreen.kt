@@ -77,6 +77,8 @@ import com.example.lince_track.util.textoUi
 import com.example.lince_track.ui.components.tituloVisible
 import com.example.lince_track.ui.components.nombreVisible
 import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialHelpButton
+import com.example.lince_track.ui.tutorial.TutorialPantalla
 import com.example.lince_track.ui.tutorial.TutorialTarget
 
 @Composable
@@ -279,6 +281,7 @@ private fun TopBar() {
                     fontWeight = FontWeight.SemiBold
                 )
             }
+            TutorialHelpButton(TutorialPantalla.SERVICIOS)
         }
     }
 }
