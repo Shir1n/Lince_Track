@@ -396,6 +396,17 @@
     <string name="perfil_puntualidad">Puntualidad</string>
     <string name="perfil_terminados">Terminados</string>
     <string name="perfil_por_realizar">Por realizar</string>
+    <string name="perfil_antiguedad">Antigüedad</string>
+    <string name="perfil_servicios_southbound">Total servicios</string>
+    <string name="perfil_antiguedad_nuevo">Recién llegado</string>
+    <plurals name="perfil_antiguedad_anios">
+        <item quantity="one">%d año</item>
+        <item quantity="other">%d años</item>
+    </plurals>
+    <plurals name="perfil_antiguedad_meses">
+        <item quantity="one">%d mes</item>
+        <item quantity="other">%d meses</item>
+    </plurals>
     <string name="perfil_certificacion">Certificación Conductor Destacado 2026</string>
     <string name="perfil_nivel_oro">NIVEL\nORO</string>
     <string name="perfil_ajustes_soporte">Ajustes y Soporte</string>

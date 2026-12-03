@@ -2,6 +2,7 @@ package com.example.lince_track.data
 
 import com.example.lince_track.data.remote.dto.GuiaDto
 import com.example.lince_track.data.remote.dto.TransportistaDto
+import java.time.LocalDate
 
 /**
  * Lo que la API de Southbound dice de la persona de la cuenta: los idiomas que habla (guía) y los asientos de sus
@@ -14,22 +15,34 @@ data class PerfilApi(
     /** false si Southbound la marca inactiva. */
     val activo: Boolean = true,
     /** Servicios que ha hecho según la API; solo viene al pedir a la persona por su id. */
-    val totalServicios: Int? = null
+    val totalServicios: Int? = null,
+    /** Vehículos del transportista según la API. */
+    val vehiculos: List<VehiculoServicio> = emptyList(),
+    /** Desde cuándo trabaja con Southbound. */
+    val fechaIngreso: LocalDate? = null
 ) {
+    /** El vehículo más grande: el que define cuántos pasajeros puede llevar. */
+    val vehiculoPrincipal: VehiculoServicio? get() = vehiculos.maxByOrNull { it.capacidad }
+
     companion object {
         fun de(dto: GuiaDto) = PerfilApi(
             idiomas = dto.idiomas.map { it.codigo.trim().uppercase() }.filter { it.isNotEmpty() }.toSet(),
             evaluacion = dto.evaluacionPromedio.takeIf { it > 0 },
             activo = dto.activo,
-            totalServicios = dto.totalServicios
+            totalServicios = dto.totalServicios,
+            fechaIngreso = fecha(dto.fechaIngreso)
         )
 
         fun de(dto: TransportistaDto) = PerfilApi(
             capacidades = dto.vehiculos.map { it.capacidad }.filter { it > 0 },
+            vehiculos = dto.vehiculos.map { VehiculoServicio(it.patente, it.tipo, it.capacidad) },
             evaluacion = dto.evaluacionPromedio.takeIf { it > 0 },
             activo = dto.activo,
-            totalServicios = dto.totalServicios
+            totalServicios = dto.totalServicios,
+            fechaIngreso = fecha(dto.fechaIngreso)
         )
+
+        private fun fecha(texto: String): LocalDate? = runCatching { LocalDate.parse(texto.trim()) }.getOrNull()
     }
 }
 
