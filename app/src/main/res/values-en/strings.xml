@@ -227,6 +227,12 @@
     <string name="detalle_ruta_horario">Route &amp; Schedule</string>
     <string name="detalle_pasajeros">Passengers (%1$d)</string>
     <string name="detalle_idioma_tour">Tour language: %1$s</string>
+    <string name="vehiculo_asientos">%1$d seats</string>
+    <string name="vehiculo_sedan">Sedan</string>
+    <string name="vehiculo_van">Van</string>
+    <string name="vehiculo_minibus">Minibus</string>
+    <string name="vehiculo_bus">Bus</string>
+    <string name="detalle_sobrecupo">The group does not fit in the vehicle: %1$d passengers for %2$d seats.</string>
     <string name="detalle_lista_grupo">Group list</string>
     <string name="detalle_lider_grupo">Group leader</string>
     <string name="cd_llamar_lider">Call group leader</string>
@@ -983,4 +989,5 @@ Only while the app is open: we do not track you in the background. What is sent 
     <string name="pasajero_servicio_pasado">The service is over: passengers cannot be added to finished services.</string>
     <string name="pasajero_error">The passenger list could not be loaded.</string>
     <string name="admin_pasajeros_cargados">Passengers %1$d/%2$d</string>
+    <string name="admin_sobrecupo">Over capacity: %1$d passengers, %2$d seats</string>
 </resources>

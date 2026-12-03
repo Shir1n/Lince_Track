@@ -227,6 +227,12 @@
     <string name="detalle_ruta_horario">Ruta y Horario</string>
     <string name="detalle_pasajeros">Pasajeros (%1$d)</string>
     <string name="detalle_idioma_tour">Idioma del tour: %1$s</string>
+    <string name="vehiculo_asientos">%1$d asientos</string>
+    <string name="vehiculo_sedan">Sedán</string>
+    <string name="vehiculo_van">Van</string>
+    <string name="vehiculo_minibus">Minibús</string>
+    <string name="vehiculo_bus">Bus</string>
+    <string name="detalle_sobrecupo">El grupo no cabe en el vehículo: %1$d pasajeros para %2$d asientos.</string>
     <string name="detalle_lista_grupo">Lista del grupo</string>
     <string name="detalle_lider_grupo">Líder del grupo</string>
     <string name="cd_llamar_lider">Llamar al líder del grupo</string>
@@ -983,4 +989,5 @@ Solo con la app abierta: no te seguimos en segundo plano. Lo que se envía (chec
     <string name="pasajero_servicio_pasado">El servicio ya pasó: no se cargan pasajeros de servicios terminados.</string>
     <string name="pasajero_error">No se pudo cargar la lista de pasajeros.</string>
     <string name="admin_pasajeros_cargados">Pasajeros %1$d/%2$d</string>
+    <string name="admin_sobrecupo">No cabe: %1$d pasajeros, %2$d asientos</string>
 </resources>
