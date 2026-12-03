@@ -9,6 +9,8 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ReglasCupoTest {
@@ -189,5 +191,25 @@ class ReglasCupoTest {
         assertThat(RolCupo.desdeClaim("Conductor")).isEqualTo(RolCupo.CONDUCTOR);
         assertThat(RolCupo.desdeClaim("administrador")).isNull();
         assertThat(RolCupo.desdeClaim(null)).isNull();
+    }
+
+    @Test
+    void losHorariosQueSeCruzanOSeTocanSonTope() {
+        ServicioLince base = conHora("07:30", "Tour medio día");
+        // Una excursión dura 4 horas: termina a las 11:30.
+        assertTrue(ReglasCupo.seCruzan(base, conHora("11:30", "Otro")));
+        assertTrue(ReglasCupo.seCruzan(conHora("11:30", "Otro"), base));
+        assertFalse(ReglasCupo.seCruzan(base, conHora("11:31", "Otro")));
+    }
+
+    @Test
+    void unDiaCompletoChocaConTodoLoDeEseDia() {
+        ServicioLince chiloe = conHora("07:30", "Excursión Chiloé (día completo)");
+        assertTrue(ReglasCupo.seCruzan(chiloe, conHora("21:15", "Transfer")));
+    }
+
+    private static ServicioLince conHora(String hora, String descripcion) {
+        return new ServicioLince(9, "EXCURSION", "2026-11-20", hora, "A", "B", "CF", null, null,
+                new ServicioLince.Asignacion(null), null, null, descripcion);
     }
 }

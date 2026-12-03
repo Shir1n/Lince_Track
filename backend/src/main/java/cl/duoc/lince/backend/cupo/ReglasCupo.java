@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Comparator;
+import java.util.Locale;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -31,6 +32,24 @@ public final class ReglasCupo {
             case "EXCURSION" -> 240;
             default -> 60;
         };
+    }
+
+    /** "Excursión Chiloé (día completo)": ocupa el día, aunque la duración estimada de su tipo sea menor. */
+    static boolean diaCompleto(ServicioLince s) {
+        if (s.descripcion() == null) return false;
+        String texto = s.descripcion().toLowerCase(Locale.ROOT);
+        return texto.contains("día completo") || texto.contains("dia completo") || texto.contains("full day");
+    }
+
+    /**
+     * Tope de horario: una persona no puede hacer los dos. Los horarios que apenas se tocan (uno termina a las 11:30 y
+     * el otro empieza a las 11:30) también son tope, y un día completo choca con cualquier otro de esa fecha. Las
+     * mismas reglas de ReglasTope en la app.
+     */
+    static boolean seCruzan(ServicioLince a, ServicioLince b) {
+        if (!Objects.equals(a.fecha(), b.fecha())) return false;
+        if (diaCompleto(a) || diaCompleto(b)) return true;
+        return !inicio(a).isAfter(fin(b)) && !inicio(b).isAfter(fin(a));
     }
 
     /** El rol que trae la línea según su tipo: los guiados son del guía; el resto, del conductor. */

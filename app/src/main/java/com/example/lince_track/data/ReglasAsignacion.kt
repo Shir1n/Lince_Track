@@ -95,10 +95,9 @@ object ReglasAsignacion {
         } else {
             VistaBolsa(visiblesPara(propios, oficina, asignaciones, respuestas, perfil, uid), emptyList())
         }
-        return VistaBolsa(
-            vista.mios.map { ReglasCompanero.completar(it, otros) },
-            vista.disponibles.map { ReglasCompanero.completar(it, otros) }
-        )
+        val mios = vista.mios.map { ReglasCompanero.completar(it, otros) }
+        val disponibles = vista.disponibles.map { ReglasCompanero.completar(it, otros) }
+        return VistaBolsa(ReglasTope.marcar(mios, mios), ReglasTope.marcar(disponibles, mios))
     }
 
     private fun visiblesPara(

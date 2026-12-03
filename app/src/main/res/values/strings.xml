@@ -195,6 +195,8 @@
     <string name="guia_asignaciones_titulo">Mis Asignaciones de Hoy - %1$s</string>
     <string name="guia_asignaciones_vacio">No tienes asignaciones para hoy</string>
     <string name="horario_dia_completo">Día completo</string>
+    <string name="tope_horario">Tope de horario con %1$s (%2$s)</string>
+    <string name="error_tope_horario">No puedes tomarlo: tienes tope de horario con otro servicio.</string>
     <string name="resumen_lista_titulo">%1$s (%2$d)</string>
     <string name="resumen_lista_vacia">No hay servicios aquí.</string>
     <string name="kpi_resumen">Resumen</string>

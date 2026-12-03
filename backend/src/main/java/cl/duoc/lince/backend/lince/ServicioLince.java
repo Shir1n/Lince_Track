@@ -20,21 +20,31 @@ public record ServicioLince(
         Persona transportista,
         Asignacion asignacion,
         Reserva reserva,
-        Pax pax
+        Pax pax,
+        String descripcion
 ) {
+
+    /** Sin la descripción: para los tests y usos que no la necesitan. */
+    public ServicioLince(long id, String tipo, String fecha, String horaPickup, String pickup, String dropoff,
+                         String estadoServicio, Persona guia, Persona transportista, Asignacion asignacion,
+                         Reserva reserva, Pax pax) {
+        this(id, tipo, fecha, horaPickup, pickup, dropoff, estadoServicio, guia, transportista, asignacion, reserva,
+                pax, null);
+    }
 
     /** Sin la cantidad de pasajeros: para los tests y usos que no la necesitan. */
     public ServicioLince(long id, String tipo, String fecha, String horaPickup, String pickup, String dropoff,
                          String estadoServicio, Persona guia, Persona transportista, Asignacion asignacion,
                          Reserva reserva) {
         this(id, tipo, fecha, horaPickup, pickup, dropoff, estadoServicio, guia, transportista, asignacion, reserva,
-                null);
+                null, null);
     }
 
     /** Sin reserva: para los tests y usos que no la necesitan. */
     public ServicioLince(long id, String tipo, String fecha, String horaPickup, String pickup, String dropoff,
                          String estadoServicio, Persona guia, Persona transportista, Asignacion asignacion) {
-        this(id, tipo, fecha, horaPickup, pickup, dropoff, estadoServicio, guia, transportista, asignacion, null, null);
+        this(id, tipo, fecha, horaPickup, pickup, dropoff, estadoServicio, guia, transportista, asignacion, null, null,
+                null);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

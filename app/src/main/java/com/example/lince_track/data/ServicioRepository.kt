@@ -559,6 +559,9 @@ object ServicioRepository {
         if (actual.estado !in desde) {
             return falla(R.string.error_ya_respondida, "Esta asignación ya fue respondida")
         }
+        if (nuevoEstado == EstadoServicio.ACEPTADO && actual.topeCon != null) {
+            return falla(R.string.error_tope_horario, "Tope de horario con otro servicio que ya aceptaste")
+        }
         if (usaBolsa() && actual.idApi != null) {
             responderEnBolsa(actual, nuevoEstado)?.let { return Result.failure(it) }
         }
