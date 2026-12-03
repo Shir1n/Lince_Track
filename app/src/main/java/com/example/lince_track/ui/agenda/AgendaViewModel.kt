@@ -16,6 +16,9 @@ import com.example.lince_track.util.LinceLogger
 import com.example.lince_track.util.UiText
 import com.example.lince_track.util.textoUi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -36,8 +39,17 @@ class AgendaViewModel(
         ServicioRepository::rechazar,
     private val bloqueoRepository: BloqueoRepository = BloqueoRepository(),
     private val hoy: () -> LocalDate = LocalDate::now,
-    autoCargarBloqueos: Boolean = true
+    autoCargarBloqueos: Boolean = true,
+    /** Lo que la persona puede tomar de la bolsa de la oficina. */
+    disponibles: StateFlow<List<Servicio>> = ServicioRepository.disponibles
 ) : ViewModel() {
+
+    /**
+     * Lo que se ve en el calendario: lo de la persona y lo disponible en la bolsa, que se toma desde ahí igual que se
+     * acepta lo asignado. Las reglas de bloqueo y los conflictos usan solo [servicios] (lo de la persona).
+     */
+    val delCalendario: StateFlow<List<Servicio>> = combine(servicios, disponibles, ::paraCalendario)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, paraCalendario(servicios.value, disponibles.value))
 
     private val _selectedDate = MutableStateFlow(hoy())
     val selectedDate: StateFlow<LocalDate> = _selectedDate.asStateFlow()
@@ -91,6 +103,9 @@ class AgendaViewModel(
     }
 
     fun aceptar(servicio: Servicio) = operar(servicio) { aceptarServicio(it) }
+
+    /** Toma un servicio de la bolsa: el primero que acepta se lo queda. */
+    fun tomar(servicio: Servicio) = operar(servicio, exito = R.string.bolsa_tomado) { aceptarServicio(it) }
 
     fun rechazar(servicio: Servicio, motivo: MotivoRechazo, observaciones: String) =
         operar(servicio) { rechazarServicio(it, motivo, observaciones) }
@@ -225,7 +240,11 @@ class AgendaViewModel(
         return if (requestId.isNullOrBlank()) texto else UiText.StringResource(R.string.error_con_id, texto, requestId)
     }
 
-    private fun operar(servicio: Servicio, op: suspend (String) -> Result<String?>) {
+    private fun operar(
+        servicio: Servicio,
+        @StringRes exito: Int? = null,
+        op: suspend (String) -> Result<String?>
+    ) {
         if (servicio.id in _processingIds.value) return
         viewModelScope.launch {
             _processingIds.update { it + servicio.id }
@@ -233,9 +252,16 @@ class AgendaViewModel(
             _processingIds.update { it - servicio.id }
             resultado.onSuccess { aviso ->
                 if (aviso != null) _message.value = ServicioRepository.textoAviso(aviso)
+                else if (exito != null) _message.value = UiText.StringResource(exito)
             }.onFailure { e ->
                 _message.value = e.textoUi(R.string.agenda_operacion_fallida)
             }
         }
     }
+}
+
+/** Lo de la persona primero; de la bolsa, solo lo que no esté ya entre lo suyo. */
+internal fun paraCalendario(mios: List<Servicio>, disponibles: List<Servicio>): List<Servicio> {
+    val ids = mios.mapTo(HashSet()) { it.id }
+    return mios + disponibles.filter { it.id !in ids }
 }

@@ -925,6 +925,7 @@ Only while the app is open: we do not track you in the background. What is sent 
     <string name="bolsa_disponibles">Available to take (%1$d)</string>
     <string name="bolsa_disponibles_ayuda">Office services with nobody assigned. The first to accept gets it.</string>
     <string name="bolsa_tomar">Take</string>
+    <string name="agenda_disponible_bolsa">Available to take: the first to accept gets it</string>
     <string name="bolsa_ver_todos">See all (%1$d)</string>
     <string name="bolsa_ver_menos">See less</string>
     <string name="bolsa_pasajeros_origen">%1$d pax · %2$s</string>
