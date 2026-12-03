@@ -397,7 +397,7 @@
     <string name="perfil_terminados">Terminados</string>
     <string name="perfil_por_realizar">Por realizar</string>
     <string name="perfil_antiguedad">Antigüedad</string>
-    <string name="perfil_servicios_southbound">Servicios en Southbound</string>
+    <string name="perfil_servicios_southbound">Total servicios</string>
     <string name="perfil_antiguedad_nuevo">Recién llegado</string>
     <plurals name="perfil_antiguedad_anios">
         <item quantity="one">%d año</item>

@@ -397,7 +397,7 @@
     <string name="perfil_terminados">Completed</string>
     <string name="perfil_por_realizar">Upcoming</string>
     <string name="perfil_antiguedad">Time with us</string>
-    <string name="perfil_servicios_southbound">Southbound services</string>
+    <string name="perfil_servicios_southbound">Total services</string>
     <string name="perfil_antiguedad_nuevo">Just joined</string>
     <plurals name="perfil_antiguedad_anios">
         <item quantity="one">%d year</item>
