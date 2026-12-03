@@ -43,6 +43,9 @@ public class NecesidadPasajero {
     @Column(nullable = false, length = 80)
     private String pasajero;
 
+    /** Pasajero de la lista ({@code pasajeros}) al que pertenece; null en las registradas antes de la lista. */
+    private Long pasajeroId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private TipoNecesidad tipo;
@@ -90,6 +93,18 @@ public class NecesidadPasajero {
 
     public String getPasajero() {
         return pasajero;
+    }
+
+    public void setPasajero(String pasajero) {
+        this.pasajero = pasajero;
+    }
+
+    public Long getPasajeroId() {
+        return pasajeroId;
+    }
+
+    public void setPasajeroId(Long pasajeroId) {
+        this.pasajeroId = pasajeroId;
     }
 
     public TipoNecesidad getTipo() {

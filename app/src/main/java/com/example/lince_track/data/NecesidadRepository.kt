@@ -25,7 +25,9 @@ data class NecesidadPasajero(
     val tipo: TipoNecesidad,
     val detalle: String,
     /** Último día en que se muestra; null si el backend no lo envió. */
-    val venceEl: LocalDate?
+    val venceEl: LocalDate?,
+    /** Pasajero de la lista al que pertenece; null si se registró sin lista. */
+    val pasajeroId: Long? = null
 )
 
 /** Reserva con pasajeros que necesitan atención especial, sin el detalle (para marcar servicios en listas). */
@@ -60,13 +62,14 @@ class NecesidadRepository(
         servicioId: String,
         pasajero: String,
         tipo: TipoNecesidad,
-        detalle: String
+        detalle: String,
+        pasajeroId: Long? = null
     ): Result<NecesidadPasajero> {
         val id = ReglasBolsa.idApi(servicioId)
             ?: return Result.failure(IllegalArgumentException("Servicio de ejemplo: no se puede registrar."))
         return try {
             Result.success(
-                api.registrarNecesidad(id, NecesidadSolicitudDto(pasajero.trim(), tipo.name, detalle.trim())).aDominio()
+                api.registrarNecesidad(id, NecesidadSolicitudDto(pasajero.trim(), tipo.name, detalle.trim(), pasajeroId)).aDominio()
             )
         } catch (e: CancellationException) {
             throw e
@@ -110,10 +113,11 @@ class NecesidadRepository(
     }
 }
 
-private fun NecesidadDto.aDominio() = NecesidadPasajero(
+internal fun NecesidadDto.aDominio() = NecesidadPasajero(
     id = id,
     pasajero = pasajero,
     tipo = TipoNecesidad.desde(tipo),
     detalle = detalle,
-    venceEl = venceEl?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    venceEl = venceEl?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+    pasajeroId = pasajeroId
 )

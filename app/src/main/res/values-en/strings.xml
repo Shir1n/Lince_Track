@@ -847,4 +847,54 @@ Only while the app is open: we do not track you in the background. What is sent 
     <string name="bolsa_plazo_dia">Accept before %1$s, %2$s</string>
     <string name="bolsa_tomado">Done! The service is now yours.</string>
     <string name="error_bolsa_sin_conexion">No connection: the service could not be taken. Try again with signal.</string>
+    <!-- Passenger list (own backend) -->
+    <string name="pasajeros_titulo">Passenger list</string>
+    <string name="pasajeros_contador">%1$d/%2$d</string>
+    <string name="pasajeros_agregar">Add</string>
+    <string name="pasajeros_cargando">Loading passengers…</string>
+    <string name="pasajeros_vacio_coordinacion">No passengers loaded yet. Add them so the driver and the guide know who to expect.</string>
+    <string name="pasajeros_vacio">Coordination has not loaded the passenger list yet.</string>
+    <string name="pasajeros_principal">Lead passenger: %1$s</string>
+    <string name="pasajeros_faltan">Still to load: %1$s.</string>
+    <string name="pasajeros_y">" and "</string>
+    <plurals name="pasajeros_adultos">
+        <item quantity="one">%1$d adult</item>
+        <item quantity="other">%1$d adults</item>
+    </plurals>
+    <plurals name="pasajeros_ninos">
+        <item quantity="one">%1$d child</item>
+        <item quantity="other">%1$d children</item>
+    </plurals>
+    <string name="pasajeros_subieron">%1$d of %2$d on board</string>
+    <string name="pasajeros_sin_asignar">Special assistance without an assigned passenger</string>
+    <string name="pasajeros_de_la_api">List provided by Southbound.</string>
+    <string name="pasajeros_privacidad">Personal data: only the people serving this booking see it, and it is deleted a few days after the service.</string>
+    <string name="pasajero_tipo_adulto">Adult</string>
+    <string name="pasajero_tipo_nino">Child</string>
+    <string name="pasajero_agregar_necesidad">Special assistance</string>
+    <string name="pasajero_editar">Edit</string>
+    <string name="pasajero_eliminar">Delete</string>
+    <string name="pasajero_form_nuevo">Add passenger</string>
+    <string name="pasajero_form_editar">Edit passenger</string>
+    <string name="pasajero_form_nombre">Name</string>
+    <string name="pasajero_form_nota">Note (optional)</string>
+    <string name="pasajero_form_nota_ejemplo">E.g.: travels with a stroller</string>
+    <string name="pasajero_eliminar_titulo">Delete %1$s?</string>
+    <string name="pasajero_eliminar_texto">Their special assistance is deleted too. This cannot be undone.</string>
+    <string name="necesidad_form_titulo_de">Special assistance for %1$s</string>
+    <string name="cd_pasajero_opciones">Options for %1$s</string>
+    <string name="cd_pasajero_subio">%1$s is on board</string>
+    <string name="pasajero_falta_nombre">Enter the passenger\'s name.</string>
+    <string name="pasajero_nombre_largo">The name can have at most 80 characters.</string>
+    <string name="pasajero_nota_larga">The note can have at most 200 characters.</string>
+    <string name="pasajero_agregado">Passenger added.</string>
+    <string name="pasajero_actualizado">Passenger updated.</string>
+    <string name="pasajero_eliminado">Passenger deleted.</string>
+    <string name="pasajero_sin_permiso">Only the people serving this booking can see its passengers.</string>
+    <string name="pasajero_sin_cupo">The booking already has all its passengers.</string>
+    <string name="pasajero_lista_api">The list comes from Southbound: it cannot be changed by hand.</string>
+    <string name="pasajero_fuera_de_fecha">Boarding is marked on the day of the service.</string>
+    <string name="pasajero_servicio_pasado">The service is over: passengers cannot be added to finished services.</string>
+    <string name="pasajero_error">The passenger list could not be loaded.</string>
+    <string name="admin_pasajeros_cargados">Passengers %1$d/%2$d</string>
 </resources>

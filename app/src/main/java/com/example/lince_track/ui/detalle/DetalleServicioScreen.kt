@@ -174,12 +174,15 @@ fun DetalleServicioScreen(
                 ServiceHeaderCard(servicio)
                 RouteScheduleCard(servicio)
                 PassengersCard(servicio)
-                // Pasajeros con movilidad reducida, alergias, idioma u otra atención (backend propio).
-                NecesidadesCard(
-                    servicioId = servicio.id,
-                    esCoordinador = rolActual == Rol.ADMINISTRADOR,
-                    onMensaje = { texto -> scope.launch { snackbarHostState.showSnackbar(texto) } }
-                )
+                // Lista de pasajeros con su atención especial y quién subió (backend propio). Un servicio libre en la
+                // bolsa todavía no es de nadie: el backend no le muestra los pasajeros (datos personales) y respondería 403.
+                if (!servicio.enBolsa || rolActual == Rol.ADMINISTRADOR) {
+                    PasajerosCard(
+                        servicio = servicio,
+                        esCoordinador = rolActual == Rol.ADMINISTRADOR,
+                        onMensaje = { texto -> scope.launch { snackbarHostState.showSnackbar(texto) } }
+                    )
+                }
                 GuideCard(servicio)
                 // Coordinación: última posición informada mientras el servicio está en curso.
                 if (rolActual == Rol.ADMINISTRADOR && checkins[servicio.id] != null) {
@@ -425,33 +428,6 @@ private fun PassengersCard(servicio: Servicio) {
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            Text(
-                text = stringResource(R.string.detalle_lista_grupo),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            servicio.nombresPasajeros.forEachIndexed { index, nombre ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(vertical = 2.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Person,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "${index + 1}. $nombre",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
 
             Row(
                 modifier = Modifier
