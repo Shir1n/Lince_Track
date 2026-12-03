@@ -40,6 +40,10 @@ object ServicioMapper {
         else -> EstadoServicio.PENDIENTE
     }
 
+    /** "Excursión Chiloé (día completo)": ocupa el día, aunque la duración estimada de su tipo sea menor. */
+    fun esDiaCompleto(descripcion: String): Boolean =
+        listOf("día completo", "dia completo", "full day").any { descripcion.contains(it, ignoreCase = true) }
+
     /** Devuelve null si la fecha no es válida (el servicio se descarta). */
     fun aDominio(dto: ServicioDto): Servicio? {
         val fecha = runCatching { LocalDate.parse(dto.fecha) }.getOrNull() ?: return null
@@ -72,6 +76,7 @@ object ServicioMapper {
             tipo = dto.tipo,
             statusPL = dto.asignacion.statusPL,
             horaFinEstimada = true,
+            diaCompleto = esDiaCompleto(titulo),
             vehiculo = dto.vehiculo?.let { VehiculoServicio(it.patente, it.tipo, it.capacidad) },
             cancelado = dto.estadoServicio == "XX",
             responsableId = (dto.guia ?: dto.transportista)?.id,

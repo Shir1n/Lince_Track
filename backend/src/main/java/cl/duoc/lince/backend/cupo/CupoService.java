@@ -27,6 +27,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -47,7 +48,8 @@ public class CupoService {
     private static final Duration DURACION_CACHE = Duration.ofSeconds(60);
     /** Rango máximo que se puede pedir de una vez (la app carga hoy-7 a hoy+30). */
     static final int MAX_DIAS = 45;
-    private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
+    /** 24 horas con AM o PM al lado, como en la app. */
+    private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm a", Locale.US);
 
     private final LinceClient lince;
     private final AsignacionesClient asignaciones;

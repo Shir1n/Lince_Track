@@ -102,13 +102,16 @@ class AlertasYFormatosTest {
     @Test
     fun `alerta de hoy muestra Hoy y la hora`() {
         val alerta = GeneradorAlertas.generar(listOf(servicio("1", EstadoServicio.PENDIENTE, hora = 13)), emptyMap(), emptyMap(), ahora).single()
-        assertEquals("Hoy • 13:00", alerta.tiempo)
+        assertEquals("Hoy • 13:00 PM", alerta.tiempo)
     }
 
     @Test
     fun `hora en formato de 24 horas`() {
-        assertEquals("08:30", formatHora(LocalTime.of(8, 30)))
-        assertEquals("15:05", formatHora(LocalTime.of(15, 5)))
+        assertEquals("08:30 AM", formatHora(LocalTime.of(8, 30)))
+        assertEquals("15:05 PM", formatHora(LocalTime.of(15, 5)))
+        // El mediodía ya es PM y la medianoche, AM.
+        assertEquals("12:00 PM", formatHora(LocalTime.NOON))
+        assertEquals("00:00 AM", formatHora(LocalTime.MIDNIGHT))
     }
 
     @Test

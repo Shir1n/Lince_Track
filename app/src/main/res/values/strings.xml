@@ -194,6 +194,7 @@
     <string name="servicios_hoy_vacio">No tienes servicios para hoy</string>
     <string name="guia_asignaciones_titulo">Mis Asignaciones de Hoy - %1$s</string>
     <string name="guia_asignaciones_vacio">No tienes asignaciones para hoy</string>
+    <string name="horario_dia_completo">Día completo</string>
     <string name="resumen_lista_titulo">%1$s (%2$d)</string>
     <string name="resumen_lista_vacia">No hay servicios aquí.</string>
     <string name="kpi_resumen">Resumen</string>
@@ -920,7 +921,7 @@ Solo con la app abierta: no te seguimos en segundo plano. Lo que se envía (chec
     <string name="letra_normal">Normal</string>
     <string name="letra_grande">Grande</string>
     <string name="letra_muy_grande">Muy grande</string>
-    <string name="letra_ejemplo_servicio">12:00 · City Tour Puerto Varas</string>
+    <string name="letra_ejemplo_servicio">12:00 PM · City Tour Puerto Varas</string>
     <string name="letra_ejemplo_detalle">Pickup en Hotel Centro · 4 pasajeros</string>
     <string name="letra_ejemplo_boton">CHECK-IN</string>
     <string name="tema_titulo">Tema</string>

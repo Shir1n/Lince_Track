@@ -125,7 +125,7 @@ object ReglasGeocerca {
         val distancia = evaluacion.distanciaMetros?.let { "$it m" } ?: "sin dato"
         val radio = evaluacion.geocerca?.let { "${it.radioMetros} m" } ?: "sin geocerca"
         val gps = evaluacion.precisionMetros?.let { "± $it m" } ?: "sin dato"
-        val hora = "%02d:%02d".format(evaluacion.limite.hour, evaluacion.limite.minute)
+        val hora = formatHora(evaluacion.limite.toLocalTime())
         return "Check-in bloqueado: ${motivo(evaluacion.resultado, hora)}. $nombre: a $distancia (radio $radio), GPS $gps."
     }
 

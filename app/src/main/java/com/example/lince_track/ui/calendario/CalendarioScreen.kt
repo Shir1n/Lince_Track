@@ -67,6 +67,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.lince_track.ui.components.horarioVisible
 import com.example.lince_track.R
 import com.example.lince_track.data.AuthRepository
 import com.example.lince_track.data.Bloqueo
@@ -892,7 +893,7 @@ private fun AgendaCard(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "${formatHora(servicio.horaInicio)} – ${formatHora(servicio.horaFin)}",
+                    text = horarioVisible(servicio),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -1057,7 +1058,9 @@ private fun detectarConflictos(servicios: List<Servicio>): Set<String> {
             for (j in i + 1 until ordenados.size) {
                 val a = ordenados[i]
                 val b = ordenados[j]
-                if (b.horaInicio.isBefore(a.horaFin) && a.horaInicio.isBefore(b.horaFin)) {
+                // Un tour de día completo choca con cualquier otro servicio de ese día.
+                val seCruzan = b.horaInicio.isBefore(a.horaFin) && a.horaInicio.isBefore(b.horaFin)
+                if (a.diaCompleto || b.diaCompleto || seCruzan) {
                     conflictos.add(a.id)
                     conflictos.add(b.id)
                 }

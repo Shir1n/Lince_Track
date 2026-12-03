@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.lince_track.R
+import com.example.lince_track.data.formatHora
 import com.example.lince_track.data.PosicionRepository
 import com.example.lince_track.data.PosicionServicio
 import com.example.lince_track.data.ReglasPosicion
@@ -38,9 +39,6 @@ import com.example.lince_track.data.remote.mensajeBloqueo
 import com.example.lince_track.util.abrirEnMapa
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-
-private val HORA = DateTimeFormatter.ofPattern("HH:mm")
 
 /**
  * Para Coordinación, en el detalle de un servicio con check-in: la última posición que informó el conductor o guía
@@ -97,7 +95,7 @@ fun UltimaPosicionCard(servicioId: String) {
                     else -> stringResource(
                         R.string.posicion_hace,
                         ReglasPosicion.minutosDesde(actual.registradaEn, Instant.now()),
-                        actual.registradaEn.atZone(ZoneId.of("America/Santiago")).format(HORA),
+                        formatHora(actual.registradaEn.atZone(ZoneId.of("America/Santiago")).toLocalTime()),
                         actual.precisionMetros
                     )
                 },

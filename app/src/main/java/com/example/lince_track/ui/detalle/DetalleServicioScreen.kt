@@ -57,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.lince_track.ui.components.terminoVisible
 import com.example.lince_track.R
 import com.example.lince_track.data.AuthRepository
 import com.example.lince_track.data.CheckinServicio
@@ -386,7 +387,7 @@ private fun RouteScheduleCard(servicio: Servicio) {
                 )
                 Spacer(modifier = Modifier.size(10.dp))
                 Text(
-                    text = "${servicio.destino}  •  ${formatHora(servicio.horaFin)}",
+                    text = "${servicio.destino}  •  ${terminoVisible(servicio)}",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface

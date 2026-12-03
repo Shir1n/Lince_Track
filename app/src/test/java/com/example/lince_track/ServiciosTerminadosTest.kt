@@ -61,6 +61,6 @@ class ServiciosTerminadosTest {
     fun `el horario muestra el inicio y el termino reales`() {
         val checkin = CheckinServicio("1", 37_920_000L, 10, true, checkOutEn = 45_600_000L)
 
-        assertEquals("10:32 a 12:40", ReglasCheckin.horario(checkin, ZoneOffset.UTC))
+        assertEquals("10:32 AM a 12:40 PM", ReglasCheckin.horario(checkin, ZoneOffset.UTC))
     }
 }

@@ -194,6 +194,7 @@
     <string name="servicios_hoy_vacio">You have no services for today</string>
     <string name="guia_asignaciones_titulo">My Assignments Today - %1$s</string>
     <string name="guia_asignaciones_vacio">You have no assignments for today</string>
+    <string name="horario_dia_completo">Full day</string>
     <string name="resumen_lista_titulo">%1$s (%2$d)</string>
     <string name="resumen_lista_vacia">There are no services here.</string>
     <string name="kpi_resumen">Summary</string>
@@ -920,7 +921,7 @@ Only while the app is open: we do not track you in the background. What is sent 
     <string name="letra_normal">Normal</string>
     <string name="letra_grande">Large</string>
     <string name="letra_muy_grande">Extra large</string>
-    <string name="letra_ejemplo_servicio">12:00 · Puerto Varas City Tour</string>
+    <string name="letra_ejemplo_servicio">12:00 PM · Puerto Varas City Tour</string>
     <string name="letra_ejemplo_detalle">Pickup at Hotel Centro · 4 passengers</string>
     <string name="letra_ejemplo_boton">CHECK-IN</string>
     <string name="tema_titulo">Theme</string>

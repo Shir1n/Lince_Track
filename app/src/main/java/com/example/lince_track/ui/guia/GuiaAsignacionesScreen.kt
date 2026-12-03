@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.lince_track.ui.components.horarioVisible
 import com.example.lince_track.R
 import com.example.lince_track.data.EstadoServicio
 import com.example.lince_track.data.ReglasCheckin
@@ -324,7 +325,7 @@ private fun ServicioCard(
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "${formatHora(servicio.horaInicio)} – ${formatHora(servicio.horaFin)}",
+                text = horarioVisible(servicio),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
