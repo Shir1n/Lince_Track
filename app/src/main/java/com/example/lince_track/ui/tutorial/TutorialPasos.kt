@@ -33,7 +33,13 @@ object TutorialPasos {
     const val ADMIN_TOP_BAR = "tutorial_admin_top_bar"
     const val ADMIN_FECHA = "tutorial_admin_fecha"
     const val ADMIN_TOTALES = "tutorial_admin_totales"
+    const val ADMIN_INFORMES_CARD = "tutorial_admin_informes_card"
     const val ADMIN_FILTROS = "tutorial_admin_filtros"
+
+    // Bandeja de informes (Administrador).
+    const val ADMIN_INFORMES_TOP_BAR = "tutorial_admin_informes_top_bar"
+    const val ADMIN_INFORMES_TABS = "tutorial_admin_informes_tabs"
+    const val ADMIN_INFORMES_LISTA = "tutorial_admin_informes_lista"
 
     // Calendario.
     const val CALENDARIO_TOP_BAR = "tutorial_calendario_top_bar"
@@ -70,6 +76,7 @@ object TutorialPasos {
     const val DETALLE_CABECERA = "tutorial_detalle_cabecera"
     const val DETALLE_HORARIO = "tutorial_detalle_horario"
     const val DETALLE_PASAJEROS = "tutorial_detalle_pasajeros"
+    const val DETALLE_INFORME = "tutorial_detalle_informe"
     const val DETALLE_ACCIONES = "tutorial_detalle_acciones"
 
     // Ruta y check-in.
@@ -111,8 +118,15 @@ object TutorialPasos {
             PasoTutorial(ADMIN_TOP_BAR, R.string.tutorial_inicio_admin_titulo, R.string.tutorial_inicio_admin_texto),
             PasoTutorial(ADMIN_FECHA, R.string.tutorial_fecha_titulo, R.string.tutorial_fecha_texto),
             PasoTutorial(ADMIN_TOTALES, R.string.tutorial_totales_titulo, R.string.tutorial_totales_texto),
+            PasoTutorial(ADMIN_INFORMES_CARD, R.string.tutorial_admin_informes_card_titulo, R.string.tutorial_admin_informes_card_texto),
             PasoTutorial(ADMIN_FILTROS, R.string.tutorial_filtros_titulo, R.string.tutorial_filtros_texto),
             PasoTutorial(NAV, R.string.tutorial_nav_titulo, R.string.tutorial_nav_admin)
+        )
+
+        TutorialPantalla.ADMIN_INFORMES -> listOf(
+            PasoTutorial(ADMIN_INFORMES_TOP_BAR, R.string.admin_informes_titulo, R.string.tutorial_admin_informes_texto),
+            PasoTutorial(ADMIN_INFORMES_TABS, R.string.tutorial_admin_informes_tabs_titulo, R.string.tutorial_admin_informes_tabs_texto),
+            PasoTutorial(ADMIN_INFORMES_LISTA, R.string.tutorial_admin_informes_lista_titulo, R.string.tutorial_admin_informes_lista_texto)
         )
 
         TutorialPantalla.CALENDARIO -> listOf(
@@ -215,6 +229,11 @@ object TutorialPasos {
                 DETALLE_PASAJEROS,
                 R.string.tutorial_detalle_pasajeros_titulo,
                 R.string.tutorial_detalle_pasajeros_texto
+            ),
+            PasoTutorial(
+                DETALLE_INFORME,
+                R.string.tutorial_detalle_informe_titulo,
+                R.string.tutorial_detalle_informe_texto
             ),
             PasoTutorial(
                 DETALLE_ACCIONES,
