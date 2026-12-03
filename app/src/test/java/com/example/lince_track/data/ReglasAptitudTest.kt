@@ -103,4 +103,11 @@ class ReglasAptitudTest {
         assertEquals(false, PerfilApi.de(GuiaDto(40, activo = false, totalServicios = 12)).activo)
         assertEquals(12, PerfilApi.de(TransportistaDto(43, totalServicios = 12)).totalServicios)
     }
+
+    @Test
+    fun `lee la fecha de ingreso y tolera una invalida`() {
+        assertEquals(java.time.LocalDate.of(2024, 7, 23), PerfilApi.de(TransportistaDto(43, fechaIngreso = "2024-07-23")).fechaIngreso)
+        assertNull(PerfilApi.de(GuiaDto(35, fechaIngreso = "")).fechaIngreso)
+        assertNull(PerfilApi.de(GuiaDto(35, fechaIngreso = "23/07/2024")).fechaIngreso)
+    }
 }

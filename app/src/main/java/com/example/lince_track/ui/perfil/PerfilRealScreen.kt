@@ -93,6 +93,10 @@ import com.example.lince_track.ui.tutorial.TutorialHelpButton
 import com.example.lince_track.ui.tutorial.TutorialPantalla
 import com.example.lince_track.ui.tutorial.TutorialTarget
 import java.time.YearMonth
+import java.time.LocalDate
+import java.time.Period
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.material.icons.outlined.WorkHistory
 import com.example.lince_track.ui.components.tituloVisible
 
 /**
@@ -446,6 +450,17 @@ internal fun PerfilRealContenido(
                     MiniDatoVehiculo(Icons.Outlined.Schedule, stringResource(R.string.perfil_por_realizar),
                         actividad.porRealizar.toString(), Modifier.weight(1f))
                 }
+                val ingreso = perfilApi?.fechaIngreso
+                val totalApi = perfilApi?.totalServicios
+                if (ingreso != null || totalApi != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (ingreso != null) MiniDatoVehiculo(Icons.Outlined.Event, stringResource(R.string.perfil_antiguedad),
+                            textoAntiguedad(ingreso), Modifier.weight(1f))
+                        if (totalApi != null) MiniDatoVehiculo(Icons.Outlined.WorkHistory,
+                            stringResource(R.string.perfil_servicios_southbound), totalApi.toString(), Modifier.weight(1f))
+                    }
+                }
                 if (rol != Rol.GUIA) {
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
@@ -521,6 +536,18 @@ internal fun MiniDatoPerfil(etiqueta: String, valor: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(valor, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 2)
+    }
+}
+
+/** "2 años", "5 meses" o "Recién llegado" desde que entró a Southbound. */
+@Composable
+private fun textoAntiguedad(ingreso: LocalDate): String {
+    val periodo = Period.between(ingreso, LocalDate.now())
+    return when {
+        periodo.isNegative -> stringResource(R.string.perfil_antiguedad_nuevo)
+        periodo.years > 0 -> pluralStringResource(R.plurals.perfil_antiguedad_anios, periodo.years, periodo.years)
+        periodo.months > 0 -> pluralStringResource(R.plurals.perfil_antiguedad_meses, periodo.months, periodo.months)
+        else -> stringResource(R.string.perfil_antiguedad_nuevo)
     }
 }
 
