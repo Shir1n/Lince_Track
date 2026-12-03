@@ -149,6 +149,8 @@ import java.util.UUID
 import kotlin.math.roundToInt
 import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialHelpButton
+import com.example.lince_track.ui.tutorial.TutorialPantalla
 import com.example.lince_track.ui.tutorial.TutorialTarget
 import com.example.lince_track.util.textoUi
 import com.example.lince_track.ui.components.tituloVisible
@@ -988,6 +990,7 @@ private fun RutaTopBar(
                 fontWeight = FontWeight.Bold
             )
         }
+        TutorialHelpButton(TutorialPantalla.RUTA)
     }
 }
 

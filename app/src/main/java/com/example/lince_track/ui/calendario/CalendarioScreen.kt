@@ -92,6 +92,8 @@ import java.time.LocalDate
 import java.time.YearMonth
 import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialHelpButton
+import com.example.lince_track.ui.tutorial.TutorialPantalla
 import com.example.lince_track.ui.tutorial.TutorialTarget
 import com.example.lince_track.ui.components.tituloVisible
 import com.example.lince_track.ui.components.nombreVisible
@@ -526,13 +528,19 @@ private fun AgendaTopBar() {
             .background(BarraSuperior.fondo),
         contentAlignment = Alignment.CenterStart
     ) {
-        Text(
-            text = stringResource(R.string.agenda_titulo),
-            color = BarraSuperior.contenido,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.agenda_titulo),
+                color = BarraSuperior.contenido,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            TutorialHelpButton(TutorialPantalla.CALENDARIO)
+        }
     }
 }
 

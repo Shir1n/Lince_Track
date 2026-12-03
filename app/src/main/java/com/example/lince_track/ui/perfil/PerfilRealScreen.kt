@@ -85,6 +85,8 @@ import com.example.lince_track.ui.components.EstadoServicioBadge
 import com.example.lince_track.ui.components.SoporteDialog
 import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialHelpButton
+import com.example.lince_track.ui.tutorial.TutorialPantalla
 import com.example.lince_track.ui.tutorial.TutorialTarget
 import java.time.YearMonth
 import com.example.lince_track.ui.components.tituloVisible
@@ -164,7 +166,7 @@ internal fun PerfilRealContenido(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(BarraSuperior.fondo)
-                    .height(43.dp)
+                    .height(51.dp)
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.CenterStart
             ) {
@@ -197,6 +199,7 @@ internal fun PerfilRealContenido(
                         )
                     }
                 }
+                TutorialHelpButton(TutorialPantalla.PERFIL)
                 Spacer(Modifier.width(6.dp))
                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.size(26.dp)) {

@@ -73,6 +73,8 @@ import com.example.lince_track.ui.perfil.MiniDatoVehiculo
 import com.example.lince_track.ui.perfil.TituloSeccion
 import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialHelpButton
+import com.example.lince_track.ui.tutorial.TutorialPantalla
 import com.example.lince_track.ui.tutorial.TutorialTarget
 import java.time.LocalDate
 
@@ -137,7 +139,7 @@ internal fun AdminPerfilContenido(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(BarraSuperior.fondo)
-                    .height(43.dp)
+                    .height(51.dp)
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.CenterStart
             ) {
@@ -164,6 +166,7 @@ internal fun AdminPerfilContenido(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                 }
+                TutorialHelpButton(TutorialPantalla.ADMIN_PERFIL)
             }
         }
         }

@@ -49,6 +49,8 @@ import com.example.lince_track.data.remote.LinceApiClient
 import com.example.lince_track.ui.components.AvisoServiciosCard
 import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialHelpButton
+import com.example.lince_track.ui.tutorial.TutorialPantalla
 import com.example.lince_track.ui.tutorial.TutorialTarget
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -98,12 +100,16 @@ fun AdminResumenScreen() {
                     .background(BarraSuperior.fondo)
                     .padding(horizontal = 16.dp, vertical = 11.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.admin_resumen_titulo),
-                    color = BarraSuperior.contenido,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.admin_resumen_titulo),
+                        color = BarraSuperior.contenido,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TutorialHelpButton(TutorialPantalla.ADMIN_RESUMEN)
+                }
             }
         }
 

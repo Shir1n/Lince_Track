@@ -72,6 +72,8 @@ import com.example.lince_track.util.LinceLogger
 import kotlinx.coroutines.launch
 import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialHelpButton
+import com.example.lince_track.ui.tutorial.TutorialPantalla
 import com.example.lince_track.ui.tutorial.TutorialTarget
 
 @Composable
@@ -514,6 +516,8 @@ private fun AjustesTopBar(onBack: () -> Unit) {
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
+        Spacer(modifier = Modifier.weight(1f))
+        TutorialHelpButton(TutorialPantalla.AJUSTES)
     }
 }
 

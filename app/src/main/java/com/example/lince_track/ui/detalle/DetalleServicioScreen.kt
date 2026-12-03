@@ -83,6 +83,8 @@ import com.example.lince_track.util.abrirWhatsApp
 import kotlinx.coroutines.launch
 import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialHelpButton
+import com.example.lince_track.ui.tutorial.TutorialPantalla
 import com.example.lince_track.ui.tutorial.TutorialTarget
 import com.example.lince_track.util.textoUi
 import com.example.lince_track.ui.components.tituloVisible
@@ -299,6 +301,8 @@ private fun DetalleTopBar(onBack: () -> Unit) {
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
+        Spacer(modifier = Modifier.weight(1f))
+        TutorialHelpButton(TutorialPantalla.DETALLE)
     }
 }
 

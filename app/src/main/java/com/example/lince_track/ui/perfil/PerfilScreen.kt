@@ -41,7 +41,9 @@ import com.example.lince_track.ui.components.AvatarPerfil
 import com.example.lince_track.ui.components.SoporteDialog
 import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.ui.tutorial.TutorialController
+import com.example.lince_track.ui.tutorial.TutorialHelpButton
 import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialPantalla
 import com.example.lince_track.ui.tutorial.TutorialTarget
 
 @Composable
@@ -151,7 +153,7 @@ private fun PerfilTopBar() {
         modifier = Modifier
             .fillMaxWidth()
             .background(BarraSuperior.fondo)
-            .height(43.dp)
+            .height(51.dp)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -234,6 +236,7 @@ private fun PerfilTopBar() {
                     modifier = Modifier.padding(5.dp)
                 )
             }
+            TutorialHelpButton(TutorialPantalla.PERFIL)
         }
     }
 }

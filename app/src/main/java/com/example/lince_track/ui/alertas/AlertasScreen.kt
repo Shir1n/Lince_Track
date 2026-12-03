@@ -29,6 +29,8 @@ import com.example.lince_track.data.ServicioRepository
 import com.example.lince_track.ui.components.AvisoServiciosCard
 import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialHelpButton
+import com.example.lince_track.ui.tutorial.TutorialPantalla
 import com.example.lince_track.ui.tutorial.TutorialTarget
 import com.example.lince_track.ui.components.tituloVisible
 
@@ -137,12 +139,19 @@ private fun AlertasHeader(
             .padding(horizontal = 16.dp, vertical = 13.dp)
     ) {
         Column {
-            Text(
-                text = stringResource(R.string.alertas_titulo),
-                color = BarraSuperior.contenido,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.alertas_titulo),
+                    color = BarraSuperior.contenido,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                TutorialHelpButton(TutorialPantalla.ALERTAS)
+            }
 
             Spacer(modifier = Modifier.height(14.dp))
 
