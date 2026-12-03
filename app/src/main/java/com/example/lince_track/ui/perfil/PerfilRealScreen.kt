@@ -359,7 +359,7 @@ internal fun PerfilRealContenido(
                         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
                             listOf(Color.Transparent, Color(0xDD00162A)))))
                         Column(Modifier.align(Alignment.BottomStart).padding(10.dp)) {
-                            if (!vehiculoDeEjemplo) Text(vehiculo?.tipo?.uppercase()?.ifBlank { null } ?: stringResource(R.string.perfil_vehiculo_pasajeros),
+                            if (!vehiculoDeEjemplo) Text(stringResource(R.string.perfil_vehiculo_pasajeros),
                                 style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
                                 color = Color.White)
                             Text(if (vehiculoDeEjemplo) "JAC S5" else vehiculo?.let { nombreTipoVehiculo(it.tipo) } ?: stringResource(R.string.perfil_vehiculo_asignado),
