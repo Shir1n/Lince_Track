@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -115,24 +120,43 @@ fun ResumenServiciosCard(
         val lista = remember(servicios, checkins, hoy, estado) {
             ReglasContador.listar(servicios, checkins, hoy, estado)
         }
-        ModalBottomSheet(onDismissRequest = { abierto = null }) {
-            ListaDelResumen(
-                titulo = stringResource(R.string.resumen_lista_titulo, stringResource(etiqueta(estado)), lista.size),
-                servicios = lista,
-                onClick = { id ->
-                    abierto = null
-                    onServiceClick(id)
-                }
-            )
+        // El panel se dibuja en otra ventana, que vuelve a la letra del celular y no informa bien el espacio de los
+        // botones de Android: ambos se leen aquí, en la ventana de la app, y se le entregan.
+        val densidad = LocalDensity.current
+        val bajoBotones = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        ModalBottomSheet(
+            onDismissRequest = { abierto = null },
+            containerColor = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+            contentWindowInsets = { WindowInsets(0, 0, 0, 0) }
+        ) {
+            CompositionLocalProvider(LocalDensity provides densidad) {
+                ListaDelResumen(
+                    titulo = stringResource(R.string.resumen_lista_titulo, stringResource(etiqueta(estado)), lista.size),
+                    servicios = lista,
+                    colorServicio = color(estado),
+                    onClick = { id ->
+                        abierto = null
+                        onServiceClick(id)
+                    },
+                    modifier = Modifier.padding(bottom = bajoBotones)
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun ListaDelResumen(titulo: String, servicios: List<Servicio>, onClick: (String) -> Unit) {
+private fun ListaDelResumen(
+    titulo: String,
+    servicios: List<Servicio>,
+    colorServicio: Color,
+    onClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val locale = LocalConfiguration.current.locales[0]
     LazyColumn(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -154,13 +178,19 @@ private fun ListaDelResumen(titulo: String, servicios: List<Servicio>, onClick: 
                 onClick = { onClick(servicio.id) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
                         text = tituloVisible(servicio.titulo),
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        // El mismo color del número que se tocó.
+                        color = colorServicio
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -171,7 +201,7 @@ private fun ListaDelResumen(titulo: String, servicios: List<Servicio>, onClick: 
                 }
             }
         }
-        item { Spacer(modifier = Modifier.height(24.dp)) }
+        item { Spacer(modifier = Modifier.height(16.dp)) }
     }
 }
 
