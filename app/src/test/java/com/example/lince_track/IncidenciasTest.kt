@@ -98,7 +98,7 @@ class IncidenciasTest {
 
     @Test
     fun `el resumen muestra el tipo y la hora`() {
-        assertEquals("Atraso • 10:32", ReglasIncidencia.resumen(incidencia("1", creadaEn = 37_920_000L), ZoneOffset.UTC))
+        assertEquals("Atraso • 10:32 AM", ReglasIncidencia.resumen(incidencia("1", creadaEn = 37_920_000L), ZoneOffset.UTC))
     }
 
     @Test

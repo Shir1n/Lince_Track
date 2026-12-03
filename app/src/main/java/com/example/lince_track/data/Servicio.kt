@@ -38,6 +38,8 @@ data class Servicio(
     val statusPL: String? = null,
     /** true si horaFin fue estimada (la API solo entrega la hora de pickup). */
     val horaFinEstimada: Boolean = false,
+    /** true si la descripción dice "día completo": no se muestra hora de término, porque la API no la trae. */
+    val diaCompleto: Boolean = false,
     /** Vehículo asignado; la API lo trae solo en TRANSFER y EXCURSION. */
     val vehiculo: VehiculoServicio? = null,
     /** true si la API lo marca cancelado (XX): ya no se puede reasignar. */
@@ -90,7 +92,8 @@ val Servicio.responsable: String
 val Servicio.esGuiado: Boolean
     get() = tipo == "GUIDED_SERVICE"
 
-fun formatHora(hora: LocalTime): String = hora.format(horaFormatter)
+/** Hora en 24 horas con AM o PM al lado ("07:30 AM", "19:15 PM"), para no confundir la mañana con la noche. */
+fun formatHora(hora: LocalTime): String = "${hora.format(horaFormatter)} ${if (hora.hour < 12) "AM" else "PM"}"
 
 fun formatFecha(fecha: LocalDate, locale: Locale = LOCALE_CHILE): String =
     fecha.format(if (locale.language == "en") fechaFormatterEn else fechaFormatterEs)

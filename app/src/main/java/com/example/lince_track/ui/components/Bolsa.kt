@@ -158,8 +158,7 @@ private fun TarjetaBolsa(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "${formatFechaCorta(servicio.fecha, locale)} · ${formatHora(servicio.horaInicio)} – " +
-                    formatHora(servicio.horaFin),
+                text = "${formatFechaCorta(servicio.fecha, locale)} · ${horarioVisible(servicio)}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )

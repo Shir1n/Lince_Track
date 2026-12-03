@@ -1807,7 +1807,7 @@ private fun motivoBloqueo(context: Context, evaluacion: EvaluacionCheckin, lugar
     }
 }
 
-private fun horaCorta(hora: LocalDateTime): String = "%02d:%02d".format(Locale.US, hora.hour, hora.minute)
+private fun horaCorta(hora: LocalDateTime): String = formatHora(hora.toLocalTime())
 
 /** Precisión del GPS para mostrar; en pantalla no van coordenadas (quedan en capturas y videos). */
 private fun textoPrecision(precision: Float?): String = precision?.let { "± ${it.roundToInt()} m" } ?: "—"
