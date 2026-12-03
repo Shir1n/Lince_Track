@@ -89,7 +89,11 @@ fun DetalleServicioScreen(
 ) {
     val context = LocalContext.current
     val servicios by ServicioRepository.servicios.collectAsState()
-    val servicio = remember(servicios, servicioId) { servicios.find { it.id == servicioId } }
+    val disponibles by ServicioRepository.disponibles.collectAsState()
+    // Un servicio de la bolsa también se abre aquí, para tomarlo.
+    val servicio = remember(servicios, disponibles, servicioId) {
+        servicios.find { it.id == servicioId } ?: disponibles.find { it.id == servicioId }
+    }
     val checkins by ServicioRepository.checkins.collectAsState()
     val incidencias by ServicioRepository.incidencias.collectAsState()
     val rolActual by AuthRepository.rolActual.collectAsState()
@@ -702,9 +706,14 @@ private fun BottomActions(
                             .weight(1f)
                             .height(50.dp)
                     ) {
-                        Text(stringResource(R.string.detalle_confirmar_asignacion), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(if (servicio.enBolsa) R.string.bolsa_tomar else R.string.detalle_confirmar_asignacion),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
-                    OutlinedButton(
+                    // Lo de la bolsa no es de nadie: no hay nada que rechazar.
+                    if (!servicio.enBolsa) OutlinedButton(
                         onClick = onReject,
                         shape = RoundedCornerShape(50),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),

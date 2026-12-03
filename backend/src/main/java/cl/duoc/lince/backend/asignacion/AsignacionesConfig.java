@@ -1,6 +1,8 @@
 package cl.duoc.lince.backend.asignacion;
 
 import cl.duoc.lince.backend.config.LinceProperties;
+import cl.duoc.lince.backend.cupo.FirestoreCupos;
+import cl.duoc.lince.backend.cupo.PublicadorCupos;
 import com.google.auth.oauth2.GoogleCredentials;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
@@ -51,6 +53,19 @@ public class AsignacionesConfig {
         } catch (IOException e) {
             throw new IllegalStateException("No se pudo leer la cuenta de servicio de Firebase en " + ruta, e);
         }
+    }
+
+    /**
+     * La bolsa de servicios publica en el mismo proyecto. Depende del bean de reemplazos, que inicializa la app de
+     * Firebase; sin cuenta de servicio no publica nada.
+     */
+    @Bean
+    PublicadorCupos publicadorCupos(AsignacionesClient asignaciones) {
+        if (!asignaciones.activo()) {
+            log.warn("Sin cuenta de servicio de Firebase: la bolsa no se publicará en Firestore.");
+            return new PublicadorCupos.Ninguno();
+        }
+        return new FirestoreCupos(FirestoreClient.getFirestore(FirebaseApp.getInstance(NOMBRE_APP)));
     }
 
     private static GoogleCredentials credenciales(String ruta) throws IOException {

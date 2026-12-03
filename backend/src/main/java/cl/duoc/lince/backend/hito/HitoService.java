@@ -6,6 +6,10 @@ import cl.duoc.lince.backend.asignacion.Reemplazo;
 import cl.duoc.lince.backend.comun.ErrorNegocio;
 import cl.duoc.lince.backend.comun.UsuarioActual;
 import cl.duoc.lince.backend.config.LinceProperties;
+import cl.duoc.lince.backend.cupo.CupoTomado;
+import cl.duoc.lince.backend.cupo.CupoTomadoRepository;
+import cl.duoc.lince.backend.cupo.ReglasCupo;
+import cl.duoc.lince.backend.cupo.RolCupo;
 import cl.duoc.lince.backend.geocerca.Geocerca;
 import cl.duoc.lince.backend.geocerca.GeocercaRepository;
 import cl.duoc.lince.backend.lince.LinceClient;
@@ -43,10 +47,12 @@ public class HitoService {
     private final ParametrosService parametros;
     private final LinceProperties propiedades;
     private final Clock reloj;
+    private final CupoTomadoRepository cupos;
 
     public HitoService(HitoRepository hitos, GeocercaRepository geocercas, LinceClient lince,
                        AsignacionesClient asignaciones, ParametrosService parametros,
-                       LinceProperties propiedades, Clock reloj) {
+                       LinceProperties propiedades, Clock reloj, CupoTomadoRepository cupos) {
+        this.cupos = cupos;
         this.parametros = parametros;
         this.hitos = hitos;
         this.geocercas = geocercas;
@@ -68,13 +74,22 @@ public class HitoService {
 
         ServicioLince servicio = lince.servicio(s.servicioId())
                 .orElseThrow(() -> ErrorNegocio.noEncontrado("El servicio " + s.servicioId()));
-        Optional<Reemplazo> reemplazo = asignaciones.de(s.servicioId());
-        if (!ReglasDueno.esDueno(servicio, reemplazo, usuario)) {
+        RolCupo rol = RolCupo.desdeClaim(usuario.rol());
+        boolean cupoExtra = rol != null && rol != ReglasCupo.rolNatural(servicio);
+        Optional<Reemplazo> reemplazo = cupoExtra
+                ? asignaciones.deCupoExtra(ReglasCupo.cupoId(servicio, rol))
+                : asignaciones.de(s.servicioId());
+        Optional<String> tomadoPor = rol == null
+                ? Optional.empty()
+                : cupos.findByServicioIdAndRol(s.servicioId(), rol).map(CupoTomado::getUid);
+        if (!ReglasDueno.esDueno(servicio, reemplazo, tomadoPor, usuario)) {
             throw ErrorNegocio.prohibido(reemplazo.isPresent()
                     ? "El servicio se reasignó a otra persona."
+                    : tomadoPor.isPresent()
+                    ? "Otra persona tomó este servicio."
                     : "El servicio no está asignado a tu cuenta.");
         }
-        if (ReglasDueno.estaCerrado(servicio, reemplazo)) {
+        if (ReglasDueno.estaCerrado(servicio, reemplazo, tomadoPor)) {
             throw ErrorNegocio.conflicto("SERVICIO_CANCELADO", "El servicio está cancelado o ya no es tuyo.");
         }
         revisarOrden(usuario.uid(), s);

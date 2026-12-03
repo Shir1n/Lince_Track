@@ -44,7 +44,7 @@ class NecesidadRepository(
 
     suspend fun listar(servicioId: String): Result<List<NecesidadPasajero>> {
         // Los servicios de ejemplo (sin clave de la API) no existen en el backend.
-        val id = servicioId.toLongOrNull() ?: return Result.success(emptyList())
+        val id = ReglasBolsa.idApi(servicioId) ?: return Result.success(emptyList())
         return try {
             Result.success(api.necesidades(id).map { it.aDominio() })
         } catch (e: CancellationException) {
@@ -62,7 +62,7 @@ class NecesidadRepository(
         tipo: TipoNecesidad,
         detalle: String
     ): Result<NecesidadPasajero> {
-        val id = servicioId.toLongOrNull()
+        val id = ReglasBolsa.idApi(servicioId)
             ?: return Result.failure(IllegalArgumentException("Servicio de ejemplo: no se puede registrar."))
         return try {
             Result.success(

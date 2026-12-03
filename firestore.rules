@@ -91,16 +91,51 @@ service cloud.firestore {
         && d.keys().hasOnly(['uid', 'servicioId', 'rol', 'nombre', 'telefono', 'estado', 'fecha', 'actualizadoEn']);
     }
 
+    // Bolsa de servicios: el id del documento es el del cupo ("8941", o "8941-G" para el guía de una línea sola).
+    // Aceptar solo vale si el backend no le dio el cupo a otra persona.
     match /estadosServicio/{servicioId} {
       allow read: if tieneAcceso();
-      allow create: if estadoValido(servicioId) && leCorresponde(servicioId);
+      allow create: if estadoValido(servicioId)
+        && leCorresponde(servicioId)
+        && (request.resource.data.estado == 'rechazado' || cupoLibreOPropio(servicioId));
       allow update: if estadoValido(servicioId)
         && leCorresponde(servicioId)
-        && resource.data.uid == request.auth.uid
-        && resource.data.estado == 'aceptado'
-        && request.resource.data.estado == 'rechazado';
+        && (
+          // Quien aceptó puede rechazar después.
+          (resource.data.uid == request.auth.uid
+            && resource.data.estado == 'aceptado'
+            && request.resource.data.estado == 'rechazado')
+          // Lo que otra persona rechazó lo toma quien ganó el cupo en el backend.
+          || (resource.data.uid != request.auth.uid
+            && resource.data.estado == 'rechazado'
+            && request.resource.data.estado == 'aceptado'
+            && cupoPropio(servicioId))
+        );
       // Al reasignar, el administrador borra el estado de la persona anterior.
       allow delete: if esAdmin();
+    }
+
+    function cupoLibreOPropio(cupoId) {
+      let cupo = /databases/$(database)/documents/cupos/$(cupoId);
+      return !exists(cupo) || get(cupo).data.uid == request.auth.uid;
+    }
+
+    function cupoPropio(cupoId) {
+      let cupo = /databases/$(database)/documents/cupos/$(cupoId);
+      return exists(cupo) && get(cupo).data.uid == request.auth.uid;
+    }
+
+    // cupos/{cupoId}: { cupoId, servicioId, rol, uid, nombre, telefono, fecha, companeroUid, tomadoEn }
+    // Quién tomó cada cupo de la bolsa. Solo lo escribe el backend (Admin SDK), que decide el plazo y quién llegó
+    // primero; las Cloud Functions avisan al compañero del tour.
+    match /cupos/{cupoId} {
+      allow read: if tieneAcceso();
+      allow write: if false;
+    }
+
+    // avisosCupo/{id}: plazos vencidos que el backend deja para que una Cloud Function avise. Nadie los lee desde la app.
+    match /avisosCupo/{id} {
+      allow read, write: if false;
     }
 
     // Si el servicio se reasignó, solo responde el reemplazo.

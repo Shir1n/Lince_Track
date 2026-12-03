@@ -2,6 +2,8 @@ package com.example.lince_track.data.remote
 
 import com.example.lince_track.data.remote.dto.BloqueoDto
 import com.example.lince_track.data.remote.dto.BloqueoSolicitudDto
+import com.example.lince_track.data.remote.dto.CupoDto
+import com.example.lince_track.data.remote.dto.CupoSolicitudDto
 import com.example.lince_track.data.remote.dto.GeocercaDto
 import com.example.lince_track.data.remote.dto.HitoDto
 import com.example.lince_track.data.remote.dto.HitoSolicitudDto
@@ -82,4 +84,15 @@ interface BloqueoApi {
     /** Solo el administrador: qué reservas tienen necesidades vigentes, sin el detalle. */
     @GET("api/necesidades/resumen")
     suspend fun resumenNecesidades(): List<ResumenNecesidadesDto>
+
+    /** Cupos de la bolsa de la oficina entre dos fechas (AAAA-MM-DD, ambas incluidas, a lo más 45 días). */
+    @GET("api/cupos")
+    suspend fun cupos(@Query("desde") desde: String, @Query("hasta") hasta: String): List<CupoDto>
+
+    /** 409 CUPO_TOMADO, CUPO_RESERVADO, YA_RECHAZADO o SERVICIO_CERRADO si no se puede. */
+    @POST("api/cupos/aceptar")
+    suspend fun aceptarCupo(@Body solicitud: CupoSolicitudDto): CupoDto
+
+    @POST("api/cupos/rechazar")
+    suspend fun rechazarCupo(@Body solicitud: CupoSolicitudDto): CupoDto
 }

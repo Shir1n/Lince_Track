@@ -83,6 +83,7 @@ object RespuestaRepository {
                             servicioId = documento.id,
                             estado = it,
                             nombre = documento.getString("nombre"),
+                            uid = documento.getString("uid"),
                             telefono = documento.getString("telefono")
                         )
                     }

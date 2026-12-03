@@ -109,7 +109,7 @@ Todos piden `Authorization: Bearer <token de Firebase>`, salvo `/health`. Los er
 | GET | `/health` | Cualquiera | Estado del servicio |
 | GET | `/api/geocercas` · `/api/geocercas/{id}` | Con rol | Geocercas de recogida y destino (nombre, coordenadas, radio) |
 | POST · PUT · DELETE | `/api/geocercas` · `/api/geocercas/{id}` | Administrador | Crea, mueve o cambia el radio de una geocerca, o la borra |
-| GET | `/api/parametros` | Con rol | Reglas del check-in: anticipación (15 min), precisión máxima (50 m), radio por defecto (150 m), días para bloquear (7) |
+| GET | `/api/parametros` | Con rol | Reglas del check-in: anticipación (15 min), precisión máxima (50 m), radio por defecto (150 m), días para bloquear (7) y plazo para aceptar (24 h, tope 48 h antes del servicio) |
 | PUT | `/api/parametros` | Administrador | Cambia esas reglas sin publicar otra versión de la app |
 | POST | `/api/hitos` | Conductor, guía | Check-in, check-out o posición. El servidor vuelve a validar distancia, precisión, hora y que el servicio sea de esa persona. `claveIdempotencia` evita duplicados |
 | GET | `/api/hitos?servicioId=` | Con rol | Hitos de un servicio (cada uno ve los suyos; el administrador, todos) |
@@ -117,6 +117,8 @@ Todos piden `Authorization: Bearer <token de Firebase>`, salvo `/health`. Los er
 | GET | `/api/hitos/ultima-posicion?servicioId=` | Administrador | Última posición informada durante un servicio en curso |
 | GET · POST | `/api/bloqueos` | Conductor, guía | Días bloqueados (7 días de anticipación y nunca sobre un servicio asignado) |
 | DELETE | `/api/bloqueos/{id}` | Dueño o administrador | Quita un bloqueo |
+| GET | `/api/cupos?desde=&hasta=` | Con rol | Bolsa de la oficina: cada cupo de conductor y de guía, libre, reservado (con su plazo para aceptar), tomado o cerrado |
+| POST | `/api/cupos/aceptar` · `/api/cupos/rechazar` | Conductor, guía | Toma o rechaza un cupo; el primero que acepta se lo queda (409 si otra persona se adelantó) |
 | GET | `/api/privacidad/mis-datos` | Con rol | Descarga lo que el backend guarda de la persona (Ley 21.719) |
 | DELETE | `/api/privacidad/{uid}` | Administrador | Borra los hitos y bloqueos de una persona al aprobar su solicitud |
 

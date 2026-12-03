@@ -1,5 +1,10 @@
 package cl.duoc.lince.backend.necesidad;
 
+import cl.duoc.lince.backend.asignacion.Reemplazo;
+import cl.duoc.lince.backend.cupo.CupoTomado;
+import cl.duoc.lince.backend.cupo.CupoTomadoRepository;
+import cl.duoc.lince.backend.cupo.ReglasCupo;
+import cl.duoc.lince.backend.cupo.RolCupo;
 import cl.duoc.lince.backend.asignacion.AsignacionesClient;
 import cl.duoc.lince.backend.comun.ErrorNegocio;
 import cl.duoc.lince.backend.comun.UsuarioActual;
@@ -20,11 +25,12 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 
 /**
- * Necesidades especiales de los pasajeros de una reserva. Solo Coordinación las registra y borra; el conductor y el
- * guía las ven mientras atienden ese servicio (mismas reglas de dueño que los hitos).
+ * Necesidades especiales de los pasajeros de una reserva. Solo CoordinaciÃ³n las registra y borra; el conductor y el
+ * guÃ­a las ven mientras atienden ese servicio (mismas reglas de dueÃ±o que los hitos).
  *
  * Nunca se escriben el nombre del pasajero ni el detalle en el log: pueden ser datos de salud.
  */
@@ -39,10 +45,13 @@ public class NecesidadService {
     private final LinceProperties propiedades;
     private final Clock reloj;
     private final int diasRetencion;
+    private final CupoTomadoRepository cupos;
 
     public NecesidadService(NecesidadRepository necesidades, LinceClient lince, AsignacionesClient asignaciones,
                             LinceProperties propiedades, Clock reloj,
-                            @Value("${lince.privacidad.dias-retencion-necesidades:3}") int diasRetencion) {
+                            @Value("${lince.privacidad.dias-retencion-necesidades:3}") int diasRetencion,
+                            CupoTomadoRepository cupos) {
+        this.cupos = cupos;
         this.necesidades = necesidades;
         this.lince = lince;
         this.asignaciones = asignaciones;
@@ -53,7 +62,15 @@ public class NecesidadService {
 
     public List<NecesidadRespuesta> listar(UsuarioActual usuario, long servicioId) {
         ServicioLince servicio = servicio(servicioId);
-        if (!ReglasNecesidad.puedeVer(usuario, servicio, asignaciones.de(servicioId))) {
+        RolCupo rol = RolCupo.desdeClaim(usuario.rol());
+        boolean cupoExtra = rol != null && rol != ReglasCupo.rolNatural(servicio);
+        Optional<Reemplazo> reemplazo = cupoExtra
+                ? asignaciones.deCupoExtra(ReglasCupo.cupoId(servicio, rol))
+                : asignaciones.de(servicioId);
+        Optional<String> tomadoPor = rol == null
+                ? Optional.empty()
+                : cupos.findByServicioIdAndRol(servicioId, rol).map(CupoTomado::getUid);
+        if (!ReglasNecesidad.puedeVer(usuario, servicio, reemplazo, tomadoPor)) {
             throw ErrorNegocio.prohibido("Solo quien atiende este servicio ve las necesidades de sus pasajeros.");
         }
         String referencia = servicio.referenciaReserva();
@@ -82,9 +99,9 @@ public class NecesidadService {
         LocalDate vence = ReglasNecesidad.venceEl(servicio.fechaLocal(), diasRetencion);
         if (!ReglasNecesidad.vigente(vence, hoy)) {
             throw new ErrorNegocio(HttpStatus.UNPROCESSABLE_CONTENT, "SERVICIO_PASADO",
-                    "El servicio ya pasó: no se registran necesidades de servicios terminados.");
+                    "El servicio ya pasÃ³: no se registran necesidades de servicios terminados.");
         }
-        // Si la reserva tiene otro servicio más adelante, todas duran hasta el último.
+        // Si la reserva tiene otro servicio mÃ¡s adelante, todas duran hasta el Ãºltimo.
         LocalDate ultimo = necesidades.ultimoVencimiento(referencia).orElse(vence);
         if (ultimo.isAfter(vence)) {
             vence = ultimo;
@@ -116,8 +133,8 @@ public class NecesidadService {
     }
 
     /**
-     * Borra las vencidas todos los días a las 04:00. En Cloud Run la instancia puede estar apagada a esa hora: por eso
-     * también se llama al registrar una nueva, y las vencidas nunca se muestran aunque sigan en la base.
+     * Borra las vencidas todos los dÃ­as a las 04:00. En Cloud Run la instancia puede estar apagada a esa hora: por eso
+     * tambiÃ©n se llama al registrar una nueva, y las vencidas nunca se muestran aunque sigan en la base.
      */
     @Scheduled(cron = "0 0 4 * * *", zone = "America/Santiago")
     @Transactional

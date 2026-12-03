@@ -27,11 +27,13 @@ public class ParametrosService {
     /** Los vigentes; si la tabla está vacía, crea la fila con los valores de application.yml. */
     @Transactional
     public Parametros actuales() {
-        return repositorio.findById(Parametros.ID_UNICO).orElseGet(() -> {
-            LinceProperties.Reglas r = propiedades.reglas();
-            return repositorio.save(new Parametros(r.anticipacionMinutos(), r.precisionMaximaMetros(),
-                    r.radioPorDefectoMetros(), r.diasAnticipacionBloqueo()));
-        });
+        LinceProperties.Reglas r = propiedades.reglas();
+        Parametros p = repositorio.findById(Parametros.ID_UNICO).orElseGet(() ->
+                repositorio.save(new Parametros(r.anticipacionMinutos(), r.precisionMaximaMetros(),
+                        r.radioPorDefectoMetros(), r.diasAnticipacionBloqueo(),
+                        r.plazoAceptarMinutos(), r.topeAceptarHoras())));
+        // Una fila creada antes de la bolsa no trae el plazo para aceptar.
+        return p.completar(r.plazoAceptarMinutos(), r.topeAceptarHoras()) ? repositorio.save(p) : p;
     }
 
     @Transactional

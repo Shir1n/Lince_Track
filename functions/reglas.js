@@ -100,6 +100,55 @@ export function avisoRechazo(respuesta, nombre) {
   };
 }
 
+// ---------- Bolsa de servicios ----------
+
+const ROL_TEXTO = { conductor: 'conductor', guia: 'guía' };
+const ROL_PLURAL = { conductor: 'conductores', guia: 'guías' };
+
+/**
+ * cupos/{cupoId} nuevo: avisa a la otra persona del tour que ya tiene compañero. Si el cupo es el extra de una línea
+ * sola ("8941-G"), la otra persona atiende la línea original y el aviso abre ese servicio; si no, se desconoce su id.
+ */
+export function avisoCupoTomado(cupo) {
+  if (!cupo?.uid || !cupo.companeroUid || !cupo.servicioId || cupo.companeroUid === cupo.uid) return null;
+  const servicioId = String(cupo.servicioId);
+  const cupoId = String(cupo.cupoId ?? servicioId);
+  const quien = (cupo.nombre ?? '').trim() || `Un ${ROL_TEXTO[cupo.rol] ?? 'compañero'}`;
+  return {
+    tipo: 'cupo_tomado',
+    servicioId: cupoId !== servicioId ? servicioId : '',
+    etiqueta: `cupo|${cupoId}`,
+    titulo: 'Ya tienes compañero',
+    texto: recortar(`${quien} (${ROL_TEXTO[cupo.rol] ?? 'compañero'}) tomó el servicio ${servicioId} del ${fechaCorta(cupo.fecha)}.`),
+  };
+}
+
+/** avisosCupo/{id} de tipo plazo_vencido: a quien lo tenía asignado. Abre el cupo, que ahora está en la bolsa. */
+export function avisoPlazoVencidoPersona(aviso) {
+  if (aviso?.tipo !== 'plazo_vencido' || !aviso.uid || !aviso.servicioId) return null;
+  return {
+    tipo: 'plazo_vencido',
+    servicioId: String(aviso.cupoId ?? aviso.servicioId),
+    titulo: 'Venció el plazo para aceptar',
+    texto: recortar(`No aceptaste a tiempo el servicio ${aviso.servicioId} del ${fechaCorta(aviso.fecha)}. `
+      + `Quedó disponible para otros ${ROL_PLURAL[aviso.rol] ?? 'compañeros'}.`),
+  };
+}
+
+/** El mismo plazo vencido, para Coordinación. */
+export function avisoPlazoVencidoCoordinacion(aviso) {
+  if (aviso?.tipo !== 'plazo_vencido' || !aviso.servicioId) return null;
+  const servicioId = String(aviso.servicioId);
+  return {
+    tipo: 'plazo_vencido',
+    servicioId,
+    etiqueta: `cupo|${aviso.cupoId ?? servicioId}`,
+    titulo: 'Plazo vencido',
+    texto: recortar(`Nadie aceptó a tiempo el cupo de ${ROL_TEXTO[aviso.rol] ?? 'personal'} del servicio ${servicioId} `
+      + `(${fechaCorta(aviso.fecha)}). Quedó en la bolsa.`),
+  };
+}
+
 /**
  * Mensaje de Firebase Cloud Messaging. Con la app cerrada, Android lo muestra en el canal "servicios";
  * la etiqueta es la misma de NotificadorLocal, así que si la app estaba viva y ya avisó, se reemplazan.
@@ -168,7 +217,7 @@ export function registroCompletado(solicitud, borrados, ahora) {
 }
 
 /** Colecciones de Firestore donde una persona tiene documentos con su campo "uid". */
-export const COLECCIONES_CON_UID = ['checkins', 'incidencias', 'respuestas', 'estadosServicio', 'asignaciones'];
+export const COLECCIONES_CON_UID = ['checkins', 'incidencias', 'respuestas', 'estadosServicio', 'asignaciones', 'cupos', 'avisosCupo'];
 
 /** Carpetas de Storage con fotos de la persona (perfil y check-in). */
 export const CARPETAS_STORAGE = (uid) => [`perfil/${uid}/`, `checkin/${uid}/`];

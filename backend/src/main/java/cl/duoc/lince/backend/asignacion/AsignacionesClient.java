@@ -10,6 +10,15 @@ public interface AsignacionesClient {
     /** Reemplazo del servicio, si el administrador lo reasignó. */
     Optional<Reemplazo> de(long servicioId);
 
+    /**
+     * Reemplazo del cupo extra de una línea sin compañera ("3272-G": el guía de un transfer solo). El cupo del
+     * tipo de la línea se lee con {@link #de(long)}.
+     */
+    Optional<Reemplazo> deCupoExtra(String cupoId);
+
+    /** Todos los reemplazos de servicios entre esas fechas (ambas incluidas), para la bolsa. */
+    List<Reemplazo> entre(LocalDate desde, LocalDate hasta);
+
     /** Servicios de esa fecha que se le reasignaron a esta cuenta. */
     List<Reemplazo> recibidos(String uid, LocalDate fecha);
 

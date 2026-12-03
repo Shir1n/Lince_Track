@@ -1,5 +1,6 @@
  package com.example.lince_track.ui.guia
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -58,6 +59,8 @@ import com.example.lince_track.data.formatFechaCorta
 import com.example.lince_track.data.formatHora
 import com.example.lince_track.data.servicios.ServicioMapper
 import com.example.lince_track.ui.components.AvisoServiciosCard
+import com.example.lince_track.ui.components.BolsaSeccion
+import com.example.lince_track.ui.components.PlazoAceptarChip
 import com.example.lince_track.ui.components.EstadoServicioBadge
 import com.example.lince_track.ui.components.RejectServicioDialog
 import com.example.lince_track.ui.historial.VerTerminadosBoton
@@ -82,6 +85,7 @@ fun GuiaAsignacionesScreen(
 ) {
     val context = LocalContext.current
     val servicios by ServicioRepository.servicios.collectAsState()
+    val disponibles by ServicioRepository.disponibles.collectAsState()
     // En el idioma de la app (el error del repositorio viene como UiText).
     val error = ServicioRepository.errorTexto.collectAsState().value?.asString()
     val hoy = LocalDate.now()
@@ -95,14 +99,17 @@ fun GuiaAsignacionesScreen(
     var rechazoPendiente by remember { mutableStateOf<Servicio?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
 
-    fun operar(servicio: Servicio, op: suspend (String) -> Result<String?>) {
+    fun operar(servicio: Servicio, @StringRes exito: Int? = null, op: suspend (String) -> Result<String?>) {
         if (servicio.id in procesandoIds) return
         scope.launch {
             procesandoIds = procesandoIds + servicio.id
             val resultado = op(servicio.id)
             procesandoIds = procesandoIds - servicio.id
             resultado.onSuccess { aviso ->
-                if (aviso != null) snackbarHostState.showSnackbar(ServicioRepository.textoAviso(aviso).asString(context))
+                when {
+                    aviso != null -> snackbarHostState.showSnackbar(ServicioRepository.textoAviso(aviso).asString(context))
+                    exito != null -> snackbarHostState.showSnackbar(context.getString(exito))
+                }
             }.onFailure { e ->
                 snackbarHostState.showSnackbar(e.textoUi(R.string.error_operacion).asString(context))
             }
@@ -168,13 +175,24 @@ fun GuiaAsignacionesScreen(
                         ServicioCard(
                             servicio = servicio,
                             procesando = servicio.id in procesandoIds,
-                            onAceptar = { operar(servicio, ServicioRepository::aceptar) },
+                            onAceptar = { operar(servicio, op = ServicioRepository::aceptar) },
                             onRechazar = { rechazoPendiente = servicio },
                             onClick = { onServiceClick(servicio.id) },
                             onRouteClick = { onRouteClick(servicio.id) }
                         )
                     }
                 }
+
+                BolsaSeccion(
+                    servicios = servicios,
+                    disponibles = disponibles,
+                    hoy = hoy,
+                    procesandoIds = procesandoIds,
+                    onAceptar = { operar(it, op = ServicioRepository::aceptar) },
+                    onRechazar = { rechazoPendiente = it },
+                    onTomar = { operar(it, R.string.bolsa_tomado, ServicioRepository::aceptar) },
+                    onClick = onServiceClick
+                )
             }
         }
 
@@ -347,6 +365,12 @@ private fun ServicioCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 EstadoServicioBadge(servicio.estado)
+            }
+            if (servicio.estado == EstadoServicio.PENDIENTE) {
+                servicio.plazoAceptar?.let {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    PlazoAceptarChip(it)
+                }
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
