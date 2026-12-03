@@ -58,12 +58,12 @@ import com.example.lince_track.data.ServicioRepository
 import com.example.lince_track.data.formatFechaCorta
 import com.example.lince_track.data.formatHora
 import com.example.lince_track.data.servicios.ServicioMapper
+import com.example.lince_track.ui.components.ResumenServiciosCard
 import com.example.lince_track.ui.components.AvisoServiciosCard
 import com.example.lince_track.ui.components.BolsaSeccion
 import com.example.lince_track.ui.components.PlazoAceptarChip
 import com.example.lince_track.ui.components.EstadoServicioBadge
 import com.example.lince_track.ui.components.RejectServicioDialog
-import com.example.lince_track.ui.historial.VerTerminadosBoton
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import com.example.lince_track.ui.theme.BarraSuperior
@@ -134,10 +134,13 @@ fun GuiaAsignacionesScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 TutorialTarget(TutorialPasos.GUIA_RESUMEN) {
-                    SummaryKpiCard(
-                        serviciosHoy,
-                        ReglasCheckin.terminados(servicios, checkins).size,
-                        onVerTerminados
+                    ResumenServiciosCard(
+                        servicios = servicios,
+                        checkins = checkins,
+                        hoy = hoy,
+                        tutorialTerminados = TutorialPasos.GUIA_TERMINADOS,
+                        onVerTerminados = onVerTerminados,
+                        onServiceClick = onServiceClick
                     )
                 }
 
@@ -277,83 +280,6 @@ private fun TopBar() {
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun SummaryKpiCard(servicios: List<Servicio>, terminados: Int, onVerTerminados: () -> Unit) {
-    val aceptados = servicios.count { it.estado == EstadoServicio.ACEPTADO }
-    val pendientes = servicios.count { it.estado == EstadoServicio.PENDIENTE }
-    val rechazados = servicios.count { it.estado == EstadoServicio.RECHAZADO }
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.kpi_resumen),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(start = 16.dp, top = 12.dp)
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp, bottom = 12.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            KpiStat(
-                valor = "$aceptados",
-                etiqueta = stringResource(R.string.kpi_aceptados),
-                colorValor = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.weight(1f)
-            )
-            KpiStat(
-                valor = "$pendientes",
-                etiqueta = stringResource(R.string.kpi_pendientes),
-                colorValor = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.weight(1f)
-            )
-            KpiStat(
-                valor = "$rechazados",
-                etiqueta = stringResource(R.string.kpi_rechazados),
-                colorValor = MaterialTheme.colorScheme.error,
-                modifier = Modifier.weight(1f)
-            )
-        }
-        TutorialTarget(TutorialPasos.GUIA_TERMINADOS) {
-            VerTerminadosBoton(terminados, onVerTerminados)
-        }
-    }
-}
-
-@Composable
-private fun KpiStat(
-    valor: String,
-    etiqueta: String,
-    colorValor: Color,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = valor,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Black,
-            color = colorValor
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = etiqueta,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
     }
 }
 
