@@ -71,6 +71,7 @@ import com.example.lince_track.ui.components.bordeTope
 import com.example.lince_track.ui.components.coloresTarjeta
 import com.example.lince_track.data.ReglasTope
 import com.example.lince_track.ui.components.AvisoTope
+import com.example.lince_track.ui.components.AvisosAptitud
 import com.example.lince_track.ui.components.horarioVisible
 import com.example.lince_track.R
 import com.example.lince_track.data.AuthRepository
@@ -965,6 +966,7 @@ private fun AgendaCard(
                 Spacer(modifier = Modifier.height(8.dp))
                 AvisoTope(it)
             }
+            AvisosAptitud(servicio, espacioArriba = 8.dp)
 
             if (enConflicto && servicio.estado == EstadoServicio.ACEPTADO) {
                 Spacer(modifier = Modifier.height(10.dp))

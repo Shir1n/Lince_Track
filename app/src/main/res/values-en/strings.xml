@@ -197,6 +197,8 @@
     <string name="guia_asignaciones_vacio">You have no assignments for today</string>
     <string name="horario_dia_completo">Full day</string>
     <string name="tope_horario">Time clash with %1$s (%2$s)</string>
+    <string name="aptitud_idioma">Requires %1$s, which is not among your languages</string>
+    <string name="aptitud_vehiculo">%1$d passengers and your vehicle has %2$d seats</string>
     <string name="error_tope_horario">You can\'t take it: it clashes with another of your services.</string>
     <string name="resumen_lista_titulo">%1$s (%2$d)</string>
     <string name="resumen_lista_vacia">There are no services here.</string>
@@ -225,6 +227,12 @@
     <string name="detalle_error_resolver">Could not mark as resolved</string>
     <string name="detalle_no_encontrado">Assignment not found</string>
     <string name="detalle_reserva">Booking: %1$s</string>
+    <string name="reserva_en_solicitud">Booking on request: the agency has not confirmed it yet</string>
+    <string name="reserva_lista_espera">Booking on the waiting list</string>
+    <string name="reserva_cancelada">Booking cancelled in Southbound</string>
+    <string name="detalle_actualizado_api">Updated in Southbound: %1$s, %2$s</string>
+    <plurals name="detalle_adultos"><item quantity="one">%1$d adult</item><item quantity="other">%1$d adults</item></plurals>
+    <plurals name="detalle_ninos"><item quantity="one">%1$d child</item><item quantity="other">%1$d children</item></plurals>
     <string name="detalle_tarifa_label">Rate: </string>
     <string name="detalle_tarifa_valor">%1$s CLP</string>
     <string name="detalle_ruta_horario">Route &amp; Schedule</string>
@@ -362,6 +370,7 @@
     <string name="perfil_cuenta">Account</string>
     <string name="perfil_oficina">Office</string>
     <string name="perfil_vehiculo">Vehicle</string>
+    <string name="perfil_idiomas">Languages</string>
     <string name="perfil_sin_dato">No information</string>
     <string name="perfil_proximo_servicio">Next Service</string>
     <string name="perfil_datos_personales">Personal &amp;\nOperational Data</string>
@@ -993,6 +1002,13 @@ Only while the app is open: we do not track you in the background. What is sent 
     <string name="pasajero_error">The passenger list could not be loaded.</string>
     <string name="admin_pasajeros_cargados">Passengers %1$d/%2$d</string>
     <string name="admin_sobrecupo">Over capacity: %1$d passengers, %2$d seats</string>
+    <string name="admin_aptitud_idioma">Requires %1$s and the assigned person does not speak it</string>
+    <string name="admin_aptitud_vehiculo">%1$d passengers and their vehicles have up to %2$d seats</string>
+    <string name="admin_evaluacion">★ %1$s</string>
+    <string name="admin_hasta_asientos">up to %1$d seats</string>
+    <string name="admin_candidato_sin_idioma">Does not speak %1$s</string>
+    <string name="admin_candidato_no_cabe">Their vehicle has %1$d seats</string>
+    <string name="admin_candidato_inactivo">Inactive in Southbound</string>
     <!-- Post-trip final report -->
     <string name="informe_titulo">Post-trip final report</string>
     <string name="informe_subtitulo_compartido">Shared record between driver and guide</string>

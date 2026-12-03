@@ -1,5 +1,8 @@
 package com.example.lince_track.ui.perfil
 
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.runtime.LaunchedEffect
+import com.example.lince_track.data.PerfilApiRepository
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
@@ -148,6 +151,11 @@ internal fun PerfilRealContenido(
     }
     val sinDato = stringResource(R.string.perfil_sin_dato)
     val vehiculo = remember(servicios) { DatosPerfil.vehiculo(servicios) }
+    // Evaluación e idiomas según la API de Southbound (si no hay clave o falla, quedan los valores de ejemplo).
+    val usuario by AuthRepository.perfilActual.collectAsState()
+    LaunchedEffect(usuario) { PerfilApiRepository.compartido.cargar(usuario) }
+    val perfilApi by PerfilApiRepository.compartido.perfil.collectAsState()
+    val locale = LocalConfiguration.current.locales[0]
     val enRuta = remember(servicios, checkins) { DatosPerfil.enRuta(servicios, checkins) }
     val proximo = remember(servicios, checkins) { DatosPerfil.proximoServicio(servicios, checkins) }
     val actividad = remember(servicios, checkins) { DatosPerfil.actividad(servicios, checkins) }
@@ -263,6 +271,9 @@ internal fun PerfilRealContenido(
                             MiniDatoPerfil(stringResource(R.string.perfil_oficina), "Puerto Varas")
                             // El guía no maneja: no tiene vehículo que mostrar.
                             if (rol != Rol.GUIA) MiniDatoPerfil(stringResource(R.string.perfil_vehiculo), vehiculo?.patente ?: sinDato)
+                            // El guía muestra en su lugar los idiomas que Southbound tiene registrados.
+                            else MiniDatoPerfil(stringResource(R.string.perfil_idiomas),
+                                perfilApi?.idiomas?.sorted()?.joinToString(", ")?.ifEmpty { null } ?: sinDato)
                         }
                     }
                 }
@@ -410,6 +421,7 @@ internal fun PerfilRealContenido(
                         MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.secondary,
                         MaterialTheme.colorScheme.onSecondary, Modifier.weight(1f))
                     EstadisticaPerfil(Icons.Outlined.Star, when {
+                        perfilApi?.evaluacion != null -> String.format(locale, "%.1f", perfilApi?.evaluacion)
                         esPiloto1 -> CALIFICACION_PATRICIO
                         rol == Rol.GUIA -> CALIFICACION_GUIA
                         else -> "—"

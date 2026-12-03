@@ -170,6 +170,7 @@ private fun TarjetaBolsa(
             )
             servicio.plazoAceptar?.let { PlazoAceptarChip(it) }
             servicio.topeCon?.let { AvisoTope(it) }
+            AvisosAptitud(servicio, espacioArriba = 0.dp)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,

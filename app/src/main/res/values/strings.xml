@@ -197,6 +197,8 @@
     <string name="guia_asignaciones_vacio">No tienes asignaciones para hoy</string>
     <string name="horario_dia_completo">Día completo</string>
     <string name="tope_horario">Tope de horario con %1$s (%2$s)</string>
+    <string name="aptitud_idioma">Pide %1$s y no aparece entre tus idiomas</string>
+    <string name="aptitud_vehiculo">Son %1$d pasajeros y tu vehículo es de %2$d asientos</string>
     <string name="error_tope_horario">No puedes tomarlo: tienes tope de horario con otro servicio.</string>
     <string name="resumen_lista_titulo">%1$s (%2$d)</string>
     <string name="resumen_lista_vacia">No hay servicios aquí.</string>
@@ -225,6 +227,12 @@
     <string name="detalle_error_resolver">No se pudo marcar como resuelta</string>
     <string name="detalle_no_encontrado">Asignación no encontrada</string>
     <string name="detalle_reserva">Reserva: %1$s</string>
+    <string name="reserva_en_solicitud">Reserva en solicitud: la agencia aún no la confirma</string>
+    <string name="reserva_lista_espera">Reserva en lista de espera</string>
+    <string name="reserva_cancelada">Reserva cancelada en Southbound</string>
+    <string name="detalle_actualizado_api">Actualizado en Southbound: %1$s, %2$s</string>
+    <plurals name="detalle_adultos"><item quantity="one">%1$d adulto</item><item quantity="other">%1$d adultos</item></plurals>
+    <plurals name="detalle_ninos"><item quantity="one">%1$d niño</item><item quantity="other">%1$d niños</item></plurals>
     <string name="detalle_tarifa_label">Tarifa: </string>
     <string name="detalle_tarifa_valor">%1$s CLP</string>
     <string name="detalle_ruta_horario">Ruta y Horario</string>
@@ -362,6 +370,7 @@
     <string name="perfil_cuenta">Cuenta</string>
     <string name="perfil_oficina">Oficina</string>
     <string name="perfil_vehiculo">Vehículo</string>
+    <string name="perfil_idiomas">Idiomas</string>
     <string name="perfil_sin_dato">Sin información</string>
     <string name="perfil_proximo_servicio">Próximo Servicio</string>
     <string name="perfil_datos_personales">Datos Personales y\nOperativos</string>
@@ -993,6 +1002,13 @@ Solo con la app abierta: no te seguimos en segundo plano. Lo que se envía (chec
     <string name="pasajero_error">No se pudo cargar la lista de pasajeros.</string>
     <string name="admin_pasajeros_cargados">Pasajeros %1$d/%2$d</string>
     <string name="admin_sobrecupo">No cabe: %1$d pasajeros, %2$d asientos</string>
+    <string name="admin_aptitud_idioma">Pide %1$s y quien lo tiene no lo habla</string>
+    <string name="admin_aptitud_vehiculo">Son %1$d pasajeros y sus vehículos son de hasta %2$d asientos</string>
+    <string name="admin_evaluacion">★ %1$s</string>
+    <string name="admin_hasta_asientos">hasta %1$d asientos</string>
+    <string name="admin_candidato_sin_idioma">No habla %1$s</string>
+    <string name="admin_candidato_no_cabe">Su vehículo es de %1$d asientos</string>
+    <string name="admin_candidato_inactivo">Inactivo en Southbound</string>
     <!-- Informe final post-viaje -->
     <string name="informe_titulo">Informe final del viaje</string>
     <string name="informe_subtitulo_compartido">Registro compartido entre conductor y guía</string>

@@ -10,6 +10,20 @@ enum class TipoVehiculo {
     }
 }
 
+/** Estado de la reserva en Southbound (`reserva.estado`); un código nuevo o vacío cuenta como confirmada. */
+enum class EstadoReserva {
+    CONFIRMADA, EN_SOLICITUD, LISTA_DE_ESPERA, CANCELADA;
+
+    companion object {
+        fun desde(codigo: String): EstadoReserva = when (codigo.trim().uppercase()) {
+            "RQ" -> EN_SOLICITUD
+            "WL" -> LISTA_DE_ESPERA
+            "XX" -> CANCELADA
+            else -> CONFIRMADA
+        }
+    }
+}
+
 /** Si el grupo cabe en el vehículo que trae la API. */
 object ReglasVehiculo {
 

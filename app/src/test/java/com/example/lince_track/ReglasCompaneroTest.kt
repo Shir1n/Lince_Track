@@ -161,4 +161,15 @@ class ReglasCompaneroTest {
 
         assertEquals("2", ReglasCompanero.buscar(servicio("8942"), listOf(lejano, cercano))?.id)
     }
+
+    @Test
+    fun `el conductor ve el idioma del tour que trae el guiado`() {
+        val guiado = servicio("8942").copy(idiomaCodigo = "EN", idiomaTour = "Inglés")
+        val transporte = ReglasCompanero.completar(servicio("8941").copy(idiomaCodigo = ""), listOf(guiado))
+
+        assertEquals("EN", transporte.idiomaCodigo)
+        assertEquals("Inglés", transporte.idiomaTour)
+        val propio = ReglasCompanero.completar(servicio("8941").copy(idiomaCodigo = "ES", idiomaTour = "Español"), listOf(guiado))
+        assertEquals("ES", propio.idiomaCodigo)
+    }
 }

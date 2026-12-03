@@ -26,4 +26,13 @@ class ReglasVehiculoTest {
         assertEquals(TipoVehiculo.OTRO, TipoVehiculo.desde("HELICOPTERO"))
         assertEquals(TipoVehiculo.OTRO, TipoVehiculo.desde("OTRO"))
     }
+
+    @Test
+    fun elEstadoDeLaReservaSeLeeDeLaApi() {
+        assertEquals(EstadoReserva.EN_SOLICITUD, EstadoReserva.desde(" rq "))
+        assertEquals(EstadoReserva.LISTA_DE_ESPERA, EstadoReserva.desde("WL"))
+        assertEquals(EstadoReserva.CANCELADA, EstadoReserva.desde("XX"))
+        assertEquals(EstadoReserva.CONFIRMADA, EstadoReserva.desde("CF"))
+        assertEquals(EstadoReserva.CONFIRMADA, EstadoReserva.desde(""))
+    }
 }

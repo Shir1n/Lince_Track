@@ -97,6 +97,10 @@ import com.example.lince_track.data.NecesidadRepository
 import com.example.lince_track.data.PasajeroRepository
 import com.example.lince_track.data.ResumenNecesidad
 import com.example.lince_track.data.ReglasVehiculo
+import com.example.lince_track.data.ReglasAptitud
+import com.example.lince_track.data.PerfilApiRepository
+import com.example.lince_track.data.PerfilApi
+import com.example.lince_track.data.AvisoAptitud
 import com.example.lince_track.ui.detalle.icono
 
 /**
@@ -117,6 +121,9 @@ fun AdminPanelScreen(
     val error = ServicioRepository.errorTexto.collectAsState().value?.asString()
     var filtro by rememberSaveable { mutableStateOf(FiltroPanel.TODOS) }
     var porReasignar by remember { mutableStateOf<Servicio?>(null) }
+    // Idiomas y vehículos de cada persona según la API: avisos en las filas y orden de los reemplazos.
+    val equipoApi by PerfilApiRepository.compartido.equipo.collectAsState()
+    LaunchedEffect(Unit) { PerfilApiRepository.compartido.cargarEquipo() }
     var incidenciaDelReemplazo by remember { mutableStateOf<IncidenciaServicio?>(null) }
     var porResponder by remember { mutableStateOf<IncidenciaServicio?>(null) }
     var porResolver by remember { mutableStateOf<IncidenciaServicio?>(null) }
@@ -402,7 +409,8 @@ fun AdminPanelScreen(
                     onReasignar = { porReasignar = fila.servicio },
                     necesidades = necesidadesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)],
                     pasajerosCargados = pasajerosPorReserva?.let { it[NecesidadRepository.referenciaDe(fila.servicio)] ?: 0 },
-                    informesRecibidos = informesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)]?.total ?: 0
+                    informesRecibidos = informesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)]?.total ?: 0,
+                    avisosAsignado = ReglasAptitud.delAsignado(fila.servicio, equipoApi)
                 )
             }
 
@@ -421,7 +429,8 @@ fun AdminPanelScreen(
                         fecha = formatFechaCorta(fila.servicio.fecha, LocalConfiguration.current.locales[0]),
                         necesidades = necesidadesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)],
                         pasajerosCargados = pasajerosPorReserva?.let { it[NecesidadRepository.referenciaDe(fila.servicio)] ?: 0 },
-                        informesRecibidos = informesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)]?.total ?: 0
+                        informesRecibidos = informesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)]?.total ?: 0,
+                        avisosAsignado = ReglasAptitud.delAsignado(fila.servicio, equipoApi)
                     )
                 }
             }
@@ -612,6 +621,7 @@ private fun ReasignarDialog(
     var candidatos by remember { mutableStateOf<List<PersonaDisponible>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+    val equipoApi by PerfilApiRepository.compartido.equipo.collectAsState()
 
     LaunchedEffect(servicio.id) {
         ServicioRepository.candidatosPara(servicio)
@@ -635,16 +645,12 @@ private fun ReasignarDialog(
                     error != null -> Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
                     lista == null -> CircularProgressIndicator()
                     lista.isEmpty() -> Text(stringResource(R.string.admin_sin_candidatos))
-                    else -> lista.forEach { persona ->
-                        Text(
-                            text = persona.nombre,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onElegir(persona) }
-                                .padding(vertical = 12.dp)
+                    else -> ReglasAptitud.ordenarCandidatos(servicio, lista, equipoApi).forEach { persona ->
+                        CandidatoFila(
+                            persona = persona,
+                            perfil = ReglasAptitud.perfilDe(persona, equipoApi),
+                            avisos = ReglasAptitud.avisosDe(servicio, persona, equipoApi),
+                            onClick = { onElegir(persona) }
                         )
                     }
                 }
@@ -654,6 +660,55 @@ private fun ReasignarDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.accion_cancelar_normal)) }
         }
     )
+}
+
+/** Un reemplazo posible: su evaluación e idiomas o asientos según la API, y si algo no le calza. */
+@Composable
+private fun CandidatoFila(
+    persona: PersonaDisponible,
+    perfil: PerfilApi?,
+    avisos: List<AvisoAptitud>,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp)
+    ) {
+        Text(
+            text = persona.nombre,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        if (perfil != null) {
+            val partes = listOfNotNull(
+                perfil.evaluacion?.let { stringResource(R.string.admin_evaluacion, String.format(LocalConfiguration.current.locales[0], "%.1f", it)) },
+                perfil.idiomas.sorted().joinToString(", ").takeIf { it.isNotEmpty() },
+                perfil.capacidades.maxOrNull()?.let { stringResource(R.string.admin_hasta_asientos, it) }
+            )
+            if (partes.isNotEmpty()) {
+                Text(
+                    text = partes.joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        avisos.forEach { aviso ->
+            Text(
+                text = when (aviso) {
+                    is AvisoAptitud.IdiomaFaltante -> stringResource(R.string.admin_candidato_sin_idioma, aviso.idioma)
+                    is AvisoAptitud.VehiculoChico -> stringResource(R.string.admin_candidato_no_cabe, aviso.capacidad)
+                    AvisoAptitud.Inactiva -> stringResource(R.string.admin_candidato_inactivo)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.tertiary
+            )
+        }
+    }
 }
 
 @Composable
@@ -694,7 +749,9 @@ private fun FilaCard(
     necesidades: ResumenNecesidad? = null,
     /** Pasajeros cargados en la reserva; null si no se sabe. */
     pasajerosCargados: Int? = null,
-    informesRecibidos: Int = 0
+    informesRecibidos: Int = 0,
+    /** Avisos de la API sobre quien tiene asignado el servicio (idioma o vehículo). */
+    avisosAsignado: List<AvisoAptitud> = emptyList()
 ) {
     val servicio = fila.servicio
     Card(
@@ -730,6 +787,20 @@ private fun FilaCard(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.secondary
+                )
+            }
+            avisosAsignado.forEach { aviso ->
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = when (aviso) {
+                        is AvisoAptitud.IdiomaFaltante -> stringResource(R.string.admin_aptitud_idioma, aviso.idioma)
+                        is AvisoAptitud.VehiculoChico ->
+                            stringResource(R.string.admin_aptitud_vehiculo, aviso.pasajeros, aviso.capacidad)
+                        AvisoAptitud.Inactiva -> stringResource(R.string.admin_candidato_inactivo)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.tertiary
                 )
             }
             if (ReglasVehiculo.sobrecupo(servicio) > 0) {
