@@ -17,6 +17,17 @@ import com.example.lince_track.data.Rol
 import com.example.lince_track.data.formatFecha
 import com.example.lince_track.data.remote.BloqueoApi
 import com.example.lince_track.data.remote.dto.AsignacionDto
+import com.example.lince_track.data.remote.dto.AsistenciaSolicitudDto
+import com.example.lince_track.data.remote.dto.CupoDto
+import com.example.lince_track.data.remote.dto.CupoSolicitudDto
+import com.example.lince_track.data.remote.dto.InformeDto
+import com.example.lince_track.data.remote.dto.InformeSolicitudDto
+import com.example.lince_track.data.remote.dto.InformesServicioDto
+import com.example.lince_track.data.remote.dto.ListaPasajerosDto
+import com.example.lince_track.data.remote.dto.PasajeroDto
+import com.example.lince_track.data.remote.dto.PasajeroSolicitudDto
+import com.example.lince_track.data.remote.dto.ResumenInformeDto
+import com.example.lince_track.data.remote.dto.ResumenPasajerosDto
 import com.example.lince_track.data.remote.dto.BloqueoDto
 import com.example.lince_track.data.remote.dto.BloqueoSolicitudDto
 import com.example.lince_track.data.remote.dto.GeocercaDto
@@ -80,6 +91,29 @@ class CalendarioBloqueoUiTest {
             error("No se usa en este test")
         override suspend fun eliminarNecesidad(id: Long) = Unit
         override suspend fun resumenNecesidades(): List<ResumenNecesidadesDto> = emptyList()
+        // La bolsa: el calendario recibe sus disponibles por el ViewModel, no pide cupos.
+        override suspend fun cupos(desde: String, hasta: String): List<CupoDto> = emptyList()
+        override suspend fun aceptarCupo(solicitud: CupoSolicitudDto): CupoDto = error("No se usa en este test")
+        override suspend fun rechazarCupo(solicitud: CupoSolicitudDto): CupoDto = error("No se usa en este test")
+        // Ni los pasajeros.
+        override suspend fun pasajeros(servicioId: Long): ListaPasajerosDto = error("No se usa en este test")
+        override suspend fun agregarPasajero(servicioId: Long, solicitud: PasajeroSolicitudDto): PasajeroDto =
+            error("No se usa en este test")
+        override suspend fun actualizarPasajero(id: Long, solicitud: PasajeroSolicitudDto): PasajeroDto =
+            error("No se usa en este test")
+        override suspend fun eliminarPasajero(id: Long) = Unit
+        override suspend fun marcarAsistencia(
+            servicioId: Long,
+            pasajeroId: Long,
+            solicitud: AsistenciaSolicitudDto
+        ): ListaPasajerosDto = error("No se usa en este test")
+        override suspend fun resumenPasajeros(): List<ResumenPasajerosDto> = emptyList()
+        // Ni los informes post-viaje.
+        override suspend fun informes(servicioId: Long): InformesServicioDto = error("No se usa en este test")
+        override suspend fun guardarInforme(servicioId: Long, solicitud: InformeSolicitudDto): InformesServicioDto =
+            error("No se usa en este test")
+        override suspend fun listarInformes(): List<InformeDto> = emptyList()
+        override suspend fun resumenInformes(): List<ResumenInformeDto> = emptyList()
     }
 
     private fun servicioEl(fecha: LocalDate) = ServicioMapper.aDominio(
@@ -105,7 +139,9 @@ class CalendarioBloqueoUiTest {
             rechazarServicio = { _, _, _ -> Result.success(null) },
             bloqueoRepository = BloqueoRepository(api),
             hoy = { hoy },
-            autoCargarBloqueos = false
+            autoCargarBloqueos = false,
+            // Sin esto se usaría la bolsa de la sesión real del celular y el test dependería de quién está conectado.
+            disponibles = MutableStateFlow(emptyList())
         )
         composeRule.setContent {
             Lince_TrackTheme {
