@@ -198,9 +198,6 @@
     <string name="kpi_aceptados">Accepted</string>
     <string name="kpi_pendientes">Pending</string>
     <string name="kpi_rechazados">Rejected</string>
-    <string name="kpi_pasajeros_hoy">Passengers today</string>
-    <string name="kpi_tours_aceptados">Accepted tours</string>
-    <string name="kpi_tours_pendientes">Pending tours</string>
     <string name="chip_pasajeros">%1$d Passengers</string>
     <string name="chip_guia">Guide: %1$s</string>
     <string name="chip_conductor">Driver: %1$s</string>

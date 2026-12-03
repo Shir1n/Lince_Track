@@ -282,9 +282,9 @@ private fun TopBar() {
 
 @Composable
 private fun SummaryKpiCard(servicios: List<Servicio>, terminados: Int, onVerTerminados: () -> Unit) {
-    val aceptados = servicios.filter { it.estado == EstadoServicio.ACEPTADO }
-    val pendientes = servicios.filter { it.estado == EstadoServicio.PENDIENTE }
-    val totalPasajeros = (aceptados + pendientes).sumOf { it.pasajeros }
+    val aceptados = servicios.count { it.estado == EstadoServicio.ACEPTADO }
+    val pendientes = servicios.count { it.estado == EstadoServicio.PENDIENTE }
+    val rechazados = servicios.count { it.estado == EstadoServicio.RECHAZADO }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -306,21 +306,21 @@ private fun SummaryKpiCard(servicios: List<Servicio>, terminados: Int, onVerTerm
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             KpiStat(
-                valor = "$totalPasajeros",
-                etiqueta = stringResource(R.string.kpi_pasajeros_hoy),
-                colorValor = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            KpiStat(
-                valor = "${aceptados.size}",
-                etiqueta = stringResource(R.string.kpi_tours_aceptados),
+                valor = "$aceptados",
+                etiqueta = stringResource(R.string.kpi_aceptados),
                 colorValor = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.weight(1f)
             )
             KpiStat(
-                valor = "${pendientes.size}",
-                etiqueta = stringResource(R.string.kpi_tours_pendientes),
+                valor = "$pendientes",
+                etiqueta = stringResource(R.string.kpi_pendientes),
                 colorValor = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier.weight(1f)
+            )
+            KpiStat(
+                valor = "$rechazados",
+                etiqueta = stringResource(R.string.kpi_rechazados),
+                colorValor = MaterialTheme.colorScheme.error,
                 modifier = Modifier.weight(1f)
             )
         }
