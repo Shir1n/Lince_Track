@@ -54,7 +54,8 @@ la cuenta de servicio de Firebase (`lince-track-66c55-firebase-adminsdk-*.json`)
   app cerrada, última posición del conductor y derechos de privacidad. Para mostrar las notificaciones hacen falta dos
   dispositivos (conductor y administrador). Guía de la demo y scripts (`mover-geocerca.mjs`, `limpiar-pruebas.mjs`) en
   `contexto/demo/` (fuera de Git).
-- **Todo está en `master`** hasta el PR 68 (última posición y agencias). Versión 1.6 en `release/1.6`.
+- **Todo está en `master`** hasta el PR 90 (necesidades por rol). Versión 1.7 en `release/1.7` (03-12-2026): APK
+  firmada instalada en el Infinix; falta subirla a GitHub Releases como `lince-track.apk`.
 - **Datos limpios el 24-11-2026:** Firestore sin respuestas, check-ins, estados, reemplazos, incidencias ni solicitudes
   (se conservan `usuarios` y `tokensFcm`), backend sin hitos ni bloqueos, Storage sin fotos y geocercas en su lugar.
 - **Clave de la API disponible** (vence el 31-12-2026). Los datos de la API llegan hasta el 15-12-2026. Pasan los 344

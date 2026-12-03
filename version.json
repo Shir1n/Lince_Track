@@ -1,12 +1,13 @@
 {
-  "versionCode": 6,
-  "versionName": "1.6",
+  "versionCode": 7,
+  "versionName": "1.7",
   "autorUltimoCambio": "Ignacio",
   "apkUrl": "https://github.com/Shir1n/Lince_Track/releases/latest/download/lince-track.apk",
   "novedades": [
-    "Coordinación ve la última posición del conductor durante un servicio en curso (cada 5 minutos, solo con el mapa abierto)",
-    "La agencia de cada servicio aparece en el detalle y en el Panel (Equipo → Agencias)",
-    "Check-in con geocerca validado por el servidor, también sin señal",
-    "Notificaciones con la app cerrada, foto de perfil y derechos de privacidad desde Ajustes"
+    "Bolsa de servicios: toma los disponibles de la oficina y responde lo asignado antes del plazo",
+    "Pasajeros con nombre y atención especial: el conductor ve lo que necesita en ruta y el guía, todo",
+    "Informe post-viaje al terminar el servicio, con exportación a PDF para Coordinación",
+    "No se puede tomar ni aceptar un servicio que se cruce con otro del mismo día",
+    "Datos de Southbound: idioma, grupo y vehículo, con avisos si algo no calza, y tu evaluación y antigüedad en el perfil"
   ]
 }
