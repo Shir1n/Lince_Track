@@ -921,7 +921,12 @@ Solo con la app abierta: no te seguimos en segundo plano. Lo que se envía (chec
     <string name="necesidades_vacio">Ningún pasajero con atención especial registrada.</string>
     <string name="necesidades_privacidad">Datos sensibles: solo los ve quien atiende este servicio y se borran unos días después del servicio.</string>
     <string name="necesidad_tipo_movilidad">Movilidad reducida</string>
-    <string name="necesidad_tipo_alergia">Alergia</string>
+    <plurals name="pasajeros_ocultas">
+        <item quantity="one">%d indicación de comida o idioma la atiende el guía</item>
+        <item quantity="other">%d indicaciones de comida o idioma las atiende el guía</item>
+    </plurals>
+    <string name="necesidad_tipo_salud">Salud / emergencia</string>
+    <string name="necesidad_tipo_alergia">Alergia alimentaria</string>
     <string name="necesidad_tipo_alimentacion">Alimentación</string>
     <string name="necesidad_tipo_idioma">Idioma</string>
     <string name="necesidad_tipo_otro">Otro</string>

@@ -39,7 +39,9 @@ data class ListaPasajeros(
     /** Hoy es el día del servicio: se puede marcar quién subió. */
     val puedeMarcar: Boolean = false,
     /** Servicio de ejemplo (sin clave de la API): solo nombres, sin backend. */
-    val ejemplo: Boolean = false
+    val ejemplo: Boolean = false,
+    /** Necesidades que atiende el guía y el backend no le envía al conductor (solo cuántas). */
+    val ocultas: Int = 0
 ) {
     val subieron: Int get() = pasajeros.count { it.subio }
     val esperados: Int get() = maxOf(total, pasajeros.size)

@@ -69,8 +69,10 @@ public class NecesidadService {
         verificarAcceso(usuario, servicio);
         String referencia = servicio.referenciaReserva();
         if (referencia == null) return List.of();
+        boolean filtro = soloLasDelConductor(usuario, servicio);
         return necesidades.findByReferenciaReservaAndVenceElGreaterThanEqualOrderByCreadoEnAsc(referencia, hoy())
                 .stream()
+                .filter(n -> ReglasNecesidad.visible(n.getTipo(), filtro))
                 .map(NecesidadRespuesta::de)
                 .toList();
     }
@@ -89,6 +91,23 @@ public class NecesidadService {
         if (!ReglasNecesidad.puedeVer(usuario, servicio, reemplazo, tomadoPor)) {
             throw ErrorNegocio.prohibido("Solo quien atiende este servicio ve los pasajeros y sus necesidades.");
         }
+    }
+
+    /**
+     * true si es el conductor de un tour con guía: no recibe la comida ni el idioma, que atiende el guía. Si la API no
+     * responde, se le muestran todas (mejor que le falte privacidad a que le falte un dato en ruta).
+     */
+    public boolean soloLasDelConductor(UsuarioActual usuario, ServicioLince servicio) {
+        if (!ReglasNecesidad.soloLasDelConductor(usuario, true)) return false;
+        boolean cupoGuia = cupos.findByServicioIdAndRol(servicio.id(), RolCupo.GUIA).isPresent();
+        List<ServicioLince> delDia;
+        try {
+            delDia = lince.serviciosOficina(servicio.fechaLocal(), servicio.fechaLocal());
+        } catch (RuntimeException e) {
+            log.warn("No se pudo revisar si el tour del servicio {} tiene guía: {}", servicio.id(), e.getMessage());
+            return false;
+        }
+        return ReglasNecesidad.tourConGuia(servicio, delDia, cupoGuia);
     }
 
     @Transactional

@@ -167,6 +167,31 @@ class NecesidadApiTest {
     }
 
     @Test
+    void alConductorDeUnTourConGuiaNoLeLleganLaComidaNiElIdioma() throws Exception {
+        elTourDeHoy();
+        when(lince.serviciosOficina(java.time.LocalDate.of(2026, 11, 20), java.time.LocalDate.of(2026, 11, 20)))
+                .thenReturn(java.util.List.of(excursion(5001, "2026-11-20", "CF", "CF", "RES-1"), guiado(5002, "RES-1")));
+        registrar(5001, necesidad("Pasajero 1", "ALERGIA", "Maní"));
+        registrar(5001, necesidad("Pasajero 2", "MOVILIDAD_REDUCIDA", "Bastón"));
+        registrar(5001, necesidad("Pasajero 3", "SALUD", "Alergia a la penicilina"));
+        registrar(5001, necesidad("Pasajero 4", "IDIOMA", "Solo inglés"));
+
+        mvc.perform(get("/api/servicios/5001/necesidades").with(conductor("uid-carlos", 37)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].tipo").value("MOVILIDAD_REDUCIDA"))
+                .andExpect(jsonPath("$[1].tipo").value("SALUD"));
+        mvc.perform(get("/api/servicios/5002/necesidades").with(guia()))
+                .andExpect(jsonPath("$", hasSize(4)));
+        mvc.perform(get("/api/servicios/5001/necesidades").with(admin()))
+                .andExpect(jsonPath("$", hasSize(4)));
+        mvc.perform(get("/api/servicios/5001/pasajeros").with(conductor("uid-carlos", 37)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ocultas").value(2))
+                .andExpect(jsonPath("$.sinPasajero", hasSize(2)));
+    }
+
+    @Test
     void sinTokenResponde401() throws Exception {
         mvc.perform(get("/api/servicios/5001/necesidades")).andExpect(status().isUnauthorized());
     }

@@ -73,7 +73,7 @@ public class PasajeroService {
     public ListaPasajeros listar(UsuarioActual usuario, long servicioId) {
         ServicioLince servicio = servicio(servicioId);
         acceso.verificarAcceso(usuario, servicio);
-        return lista(servicio);
+        return lista(servicio, acceso.soloLasDelConductor(usuario, servicio));
     }
 
     @Transactional
@@ -153,7 +153,7 @@ public class PasajeroService {
         } else if (!subio) {
             marcada.ifPresent(asistencias::delete);
         }
-        return lista(servicio);
+        return lista(servicio, acceso.soloLasDelConductor(usuario, servicio));
     }
 
     /** Reservas con pasajeros cargados, sin nombres: para el Panel. */
@@ -183,7 +183,7 @@ public class PasajeroService {
         return asistencias.anonimizar(uid);
     }
 
-    private ListaPasajeros lista(ServicioLince servicio) {
+    private ListaPasajeros lista(ServicioLince servicio, boolean soloLasDelConductor) {
         ServicioLince.Pax pax = servicio.pax();
         int adultos = pax == null ? 0 : pax.adultos();
         int ninos = pax == null ? 0 : pax.ninos();
@@ -192,7 +192,7 @@ public class PasajeroService {
         boolean puedeMarcar = puedeMarcar(servicio);
         if (referencia == null) {
             return new ListaPasajeros(FUENTE_COORDINACION, adultos, ninos, total, servicio.pasajeroPrincipal(),
-                    List.of(), List.of(), false);
+                    List.of(), List.of(), false, 0);
         }
         LocalDate hoy = hoy();
         Optional<List<PasajeroApi>> deLaApi = api.de(servicio);
@@ -207,8 +207,13 @@ public class PasajeroService {
 
         Map<Long, List<NecesidadRespuesta>> porPasajero = new LinkedHashMap<>();
         List<NecesidadRespuesta> sinPasajero = new ArrayList<>();
+        int ocultas = 0;
         for (NecesidadPasajero n : necesidades.findByReferenciaReservaAndVenceElGreaterThanEqualOrderByCreadoEnAsc(
                 referencia, hoy)) {
+            if (!ReglasNecesidad.visible(n.getTipo(), soloLasDelConductor)) {
+                ocultas++;
+                continue;
+            }
             if (n.getPasajeroId() != null && ids.contains(n.getPasajeroId())) {
                 porPasajero.computeIfAbsent(n.getPasajeroId(), k -> new ArrayList<>()).add(NecesidadRespuesta.de(n));
             } else {
@@ -219,7 +224,7 @@ public class PasajeroService {
                 .map(p -> respuesta(p, subieron.contains(p.getId()), porPasajero.getOrDefault(p.getId(), List.of())))
                 .toList();
         return new ListaPasajeros(deLaApi.isPresent() ? FUENTE_API : FUENTE_COORDINACION, adultos, ninos, total,
-                servicio.pasajeroPrincipal(), lista, sinPasajero, puedeMarcar);
+                servicio.pasajeroPrincipal(), lista, sinPasajero, puedeMarcar, ocultas);
     }
 
     private void copiarDeLaApi(ServicioLince servicio, String referencia, List<PasajeroApi> lista, LocalDate hoy) {

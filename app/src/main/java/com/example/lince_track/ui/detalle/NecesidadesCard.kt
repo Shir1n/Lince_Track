@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.outlined.MedicalServices
 import com.example.lince_track.R
 import com.example.lince_track.data.NecesidadPasajero
 import com.example.lince_track.data.NecesidadRepository
@@ -47,6 +48,7 @@ import com.example.lince_track.data.TipoNecesidad
 /** Ícono de cada tipo de atención especial (también se usa en el Panel). */
 fun TipoNecesidad.icono(): ImageVector = when (this) {
     TipoNecesidad.MOVILIDAD_REDUCIDA -> Icons.AutoMirrored.Outlined.Accessible
+    TipoNecesidad.SALUD -> Icons.Outlined.MedicalServices
     TipoNecesidad.ALERGIA -> Icons.Outlined.WarningAmber
     TipoNecesidad.ALIMENTACION -> Icons.Outlined.Restaurant
     TipoNecesidad.IDIOMA -> Icons.Outlined.Translate
@@ -57,6 +59,7 @@ fun TipoNecesidad.icono(): ImageVector = when (this) {
 fun TipoNecesidad.etiqueta(): String = stringResource(
     when (this) {
         TipoNecesidad.MOVILIDAD_REDUCIDA -> R.string.necesidad_tipo_movilidad
+        TipoNecesidad.SALUD -> R.string.necesidad_tipo_salud
         TipoNecesidad.ALERGIA -> R.string.necesidad_tipo_alergia
         TipoNecesidad.ALIMENTACION -> R.string.necesidad_tipo_alimentacion
         TipoNecesidad.IDIOMA -> R.string.necesidad_tipo_idioma
