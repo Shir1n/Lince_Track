@@ -1001,6 +1001,12 @@ Only while the app is open: we do not track you in the background. What is sent 
     <string name="pasajero_error">The passenger list could not be loaded.</string>
     <string name="admin_pasajeros_cargados">Passengers %1$d/%2$d</string>
     <string name="admin_sobrecupo">Over capacity: %1$d passengers, %2$d seats</string>
+    <string name="admin_aptitud_idioma">Requires %1$s and the assigned person does not speak it</string>
+    <string name="admin_aptitud_vehiculo">%1$d passengers and their vehicles have up to %2$d seats</string>
+    <string name="admin_evaluacion">★ %1$s</string>
+    <string name="admin_hasta_asientos">up to %1$d seats</string>
+    <string name="admin_candidato_sin_idioma">Does not speak %1$s</string>
+    <string name="admin_candidato_no_cabe">Their vehicle has %1$d seats</string>
     <!-- Post-trip final report -->
     <string name="informe_titulo">Post-trip final report</string>
     <string name="informe_subtitulo_compartido">Shared record between driver and guide</string>

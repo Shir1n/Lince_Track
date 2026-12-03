@@ -49,6 +49,39 @@ object ReglasAptitud {
         }
     }
 
+    /** El rol que atiende la línea: los guiados son del guía; el resto, del conductor. */
+    fun rolDe(servicio: Servicio): Rol = if (servicio.esGuiado) Rol.GUIA else Rol.CONDUCTOR
+
+    /**
+     * Avisos sobre quien trae asignado el servicio en la API, para Coordinación. Si se reasignó, no se sabe quién es
+     * en la API y no avisa. Si el servicio trae vehículo, el cupo lo revisa ReglasVehiculo: aquí no se repite.
+     */
+    fun delAsignado(servicio: Servicio, equipo: Map<Pair<Rol, Long>, PerfilApi>): List<AvisoAptitud> {
+        val id = servicio.responsableId ?: return emptyList()
+        if (servicio.reasignado) return emptyList()
+        val rol = rolDe(servicio)
+        return avisos(servicio, rol, equipo[rol to id])
+            .filterNot { it is AvisoAptitud.VehiculoChico && servicio.vehiculo != null }
+    }
+
+    /** Candidatos para un reemplazo: primero quienes no tienen avisos, luego la mejor evaluación y el nombre. */
+    fun ordenarCandidatos(
+        servicio: Servicio,
+        candidatos: List<PersonaDisponible>,
+        equipo: Map<Pair<Rol, Long>, PerfilApi>
+    ): List<PersonaDisponible> =
+        candidatos.sortedWith(
+            compareBy<PersonaDisponible> { avisosDe(servicio, it, equipo).isNotEmpty() }
+                .thenByDescending { perfilDe(it, equipo)?.evaluacion ?: 0.0 }
+                .thenBy { it.nombre }
+        )
+
+    fun perfilDe(persona: PersonaDisponible, equipo: Map<Pair<Rol, Long>, PerfilApi>): PerfilApi? =
+        persona.idApi?.let { equipo[persona.rol to it] }
+
+    fun avisosDe(servicio: Servicio, persona: PersonaDisponible, equipo: Map<Pair<Rol, Long>, PerfilApi>) =
+        avisos(servicio, persona.rol, perfilDe(persona, equipo))
+
     private fun idioma(servicio: Servicio, perfil: PerfilApi): AvisoAptitud? {
         val codigo = servicio.idiomaCodigo
         if (codigo.isEmpty() || perfil.idiomas.isEmpty() || codigo in perfil.idiomas) return null

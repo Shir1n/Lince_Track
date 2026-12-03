@@ -2,6 +2,7 @@ package com.example.lince_track.data
 
 import com.example.lince_track.data.remote.LinceApi
 import com.example.lince_track.data.remote.LinceApiClient
+import com.example.lince_track.data.remote.dto.PaginaDto
 import com.example.lince_track.util.LinceLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +48,41 @@ class PerfilApiRepository(
         }
     }
 
+    private val _equipo = MutableStateFlow<Map<Pair<Rol, Long>, PerfilApi>>(emptyMap())
+
+    /** Perfil de cada guía (Rol.GUIA, id) y transportista (Rol.CONDUCTOR, id) de la oficina, para Coordinación. */
+    val equipo: StateFlow<Map<Pair<Rol, Long>, PerfilApi>> = _equipo.asStateFlow()
+
+    private val mutexEquipo = Mutex()
+    private var equipoCargado = false
+
+    /** Lee una vez todo el equipo de la oficina (dos listas paginadas). Si falla, lo reintenta la próxima vez. */
+    suspend fun cargarEquipo(oficina: String = EquipoSouthboundRepository.OFICINA) = mutexEquipo.withLock {
+        if (equipoCargado || !hayClave()) return@withLock
+        try {
+            val guias = todasLasPaginas { api().guias(oficina = oficina, page = it, pageSize = PAGINA) }
+            val transportistas = todasLasPaginas { api().transportistas(oficina = oficina, page = it, pageSize = PAGINA) }
+            _equipo.value = guias.associate { (Rol.GUIA to it.id) to PerfilApi.de(it) } +
+                transportistas.associate { (Rol.CONDUCTOR to it.id) to PerfilApi.de(it) }
+            equipoCargado = true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            LinceLogger.w("PERFIL_API", "No se pudo leer el equipo de la API: ${e.message}")
+        }
+    }
+
+    private suspend fun <T> todasLasPaginas(pedir: suspend (Int) -> PaginaDto<T>): List<T> {
+        val todos = mutableListOf<T>()
+        var pagina = 1
+        do {
+            val respuesta = pedir(pagina)
+            todos += respuesta.data
+            pagina++
+        } while (pagina <= respuesta.meta.totalPages && pagina <= MAX_PAGINAS)
+        return todos
+    }
+
     private fun claveDe(usuario: PerfilUsuario?): Pair<Rol, Long>? = when (usuario?.rol) {
         Rol.GUIA -> usuario.guiaId?.let { Rol.GUIA to it }
         Rol.CONDUCTOR -> usuario.transportistaId?.let { Rol.CONDUCTOR to it }
@@ -54,6 +90,9 @@ class PerfilApiRepository(
     }
 
     companion object {
+        private const val PAGINA = 100
+        private const val MAX_PAGINAS = 10
+
         /** La que usa la app: una sola para todas las pantallas. */
         val compartido: PerfilApiRepository by lazy { PerfilApiRepository() }
     }

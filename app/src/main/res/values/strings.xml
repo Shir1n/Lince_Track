@@ -1001,6 +1001,12 @@ Solo con la app abierta: no te seguimos en segundo plano. Lo que se envía (chec
     <string name="pasajero_error">No se pudo cargar la lista de pasajeros.</string>
     <string name="admin_pasajeros_cargados">Pasajeros %1$d/%2$d</string>
     <string name="admin_sobrecupo">No cabe: %1$d pasajeros, %2$d asientos</string>
+    <string name="admin_aptitud_idioma">Pide %1$s y quien lo tiene no lo habla</string>
+    <string name="admin_aptitud_vehiculo">Son %1$d pasajeros y sus vehículos son de hasta %2$d asientos</string>
+    <string name="admin_evaluacion">★ %1$s</string>
+    <string name="admin_hasta_asientos">hasta %1$d asientos</string>
+    <string name="admin_candidato_sin_idioma">No habla %1$s</string>
+    <string name="admin_candidato_no_cabe">Su vehículo es de %1$d asientos</string>
     <!-- Informe final post-viaje -->
     <string name="informe_titulo">Informe final del viaje</string>
     <string name="informe_subtitulo_compartido">Registro compartido entre conductor y guía</string>
