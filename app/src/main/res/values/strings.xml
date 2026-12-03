@@ -847,4 +847,54 @@ Solo con la app abierta: no te seguimos en segundo plano. Lo que se envía (chec
     <string name="bolsa_plazo_dia">Acepta antes del %1$s, %2$s</string>
     <string name="bolsa_tomado">¡Listo! El servicio quedó a tu nombre.</string>
     <string name="error_bolsa_sin_conexion">Sin conexión: no se pudo tomar el servicio. Intenta de nuevo con señal.</string>
+    <!-- Lista de pasajeros (backend propio) -->
+    <string name="pasajeros_titulo">Lista de pasajeros</string>
+    <string name="pasajeros_contador">%1$d/%2$d</string>
+    <string name="pasajeros_agregar">Agregar</string>
+    <string name="pasajeros_cargando">Cargando pasajeros…</string>
+    <string name="pasajeros_vacio_coordinacion">Aún no hay pasajeros cargados. Agrégalos para que el conductor y el guía sepan a quién esperar.</string>
+    <string name="pasajeros_vacio">Coordinación aún no carga la lista de pasajeros.</string>
+    <string name="pasajeros_principal">Pasajero principal: %1$s</string>
+    <string name="pasajeros_faltan">Faltan por cargar: %1$s.</string>
+    <string name="pasajeros_y">" y "</string>
+    <plurals name="pasajeros_adultos">
+        <item quantity="one">%1$d adulto</item>
+        <item quantity="other">%1$d adultos</item>
+    </plurals>
+    <plurals name="pasajeros_ninos">
+        <item quantity="one">%1$d niño</item>
+        <item quantity="other">%1$d niños</item>
+    </plurals>
+    <string name="pasajeros_subieron">Subieron %1$d de %2$d</string>
+    <string name="pasajeros_sin_asignar">Atención especial sin pasajero asignado</string>
+    <string name="pasajeros_de_la_api">Lista entregada por Southbound.</string>
+    <string name="pasajeros_privacidad">Datos personales: solo los ve quien atiende este servicio y se borran unos días después del servicio.</string>
+    <string name="pasajero_tipo_adulto">Adulto</string>
+    <string name="pasajero_tipo_nino">Niño</string>
+    <string name="pasajero_agregar_necesidad">Atención especial</string>
+    <string name="pasajero_editar">Editar</string>
+    <string name="pasajero_eliminar">Eliminar</string>
+    <string name="pasajero_form_nuevo">Agregar pasajero</string>
+    <string name="pasajero_form_editar">Editar pasajero</string>
+    <string name="pasajero_form_nombre">Nombre</string>
+    <string name="pasajero_form_nota">Nota (opcional)</string>
+    <string name="pasajero_form_nota_ejemplo">Ej.: viaja con coche de guagua</string>
+    <string name="pasajero_eliminar_titulo">¿Eliminar a %1$s?</string>
+    <string name="pasajero_eliminar_texto">También se borra su atención especial. No se puede deshacer.</string>
+    <string name="necesidad_form_titulo_de">Atención especial de %1$s</string>
+    <string name="cd_pasajero_opciones">Opciones de %1$s</string>
+    <string name="cd_pasajero_subio">%1$s subió</string>
+    <string name="pasajero_falta_nombre">Indica el nombre del pasajero.</string>
+    <string name="pasajero_nombre_largo">El nombre puede tener a lo más 80 caracteres.</string>
+    <string name="pasajero_nota_larga">La nota puede tener a lo más 200 caracteres.</string>
+    <string name="pasajero_agregado">Pasajero agregado.</string>
+    <string name="pasajero_actualizado">Pasajero actualizado.</string>
+    <string name="pasajero_eliminado">Pasajero eliminado.</string>
+    <string name="pasajero_sin_permiso">Solo quien atiende este servicio ve sus pasajeros.</string>
+    <string name="pasajero_sin_cupo">La reserva ya tiene a todos sus pasajeros.</string>
+    <string name="pasajero_lista_api">La lista viene de Southbound: no se cambia a mano.</string>
+    <string name="pasajero_fuera_de_fecha">La asistencia se marca el día del servicio.</string>
+    <string name="pasajero_servicio_pasado">El servicio ya pasó: no se cargan pasajeros de servicios terminados.</string>
+    <string name="pasajero_error">No se pudo cargar la lista de pasajeros.</string>
+    <string name="admin_pasajeros_cargados">Pasajeros %1$d/%2$d</string>
 </resources>

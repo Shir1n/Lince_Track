@@ -319,6 +319,16 @@ la cuenta de servicio de Firebase (`lince-track-66c55-firebase-adminsdk-*.json`)
 - Siguen, en PR aparte: pasajeros individualizados (Coordinación en el Panel, con sus necesidades) y reporte al terminar
   (botón + chips + nota opcional).
 
+### Pasajeros individualizados (`feature/pasajeros`, 02-12-2026, backend ya publicado)
+- Backend `pasajero/` (detalle en `backend/README.md`): lista por reserva, cupos según `pax` de la API, asistencia
+  ("Subió") por tramo el día del servicio y necesidades por pasajero (`pasajeroId`). Preparado para cuando Southbound
+  entregue la lista: `FuentePasajerosApi` (hoy vacía) la copia y bloquea los cambios a mano.
+- App: `PasajeroRepository`, `ReglasPasajeros` (cupos, faltantes, lista de ejemplo sin clave), `PasajerosViewModel` y
+  `ui/detalle/PasajerosCard` (reemplaza la "Lista del grupo" y la tarjeta "Atención especial"; `NecesidadesCard.kt`
+  quedó con el formulario y la fila de necesidad). El Panel muestra "Pasajeros 2/3" en cada servicio.
+- Backend publicado el 02-12-2026 y probado en el Infinix con Coordinación (agregar, "Subió", atención especial,
+  borrar, contador del Panel) y con Carlos. No cambia reglas ni funciones. La APK del celular es una release de prueba.
+
 ### Check-in con geocerca (PR 53)
 - `RutaMapaScreen` carga del backend las geocercas (`GET /api/geocercas`) y las reglas (`/api/parametros`). El pickup
   es la geocerca cuyo nombre coincide con `servicio.origen` (los 4 lugares de PUX calzan con la API real); el destino,

@@ -28,4 +28,14 @@ public interface NecesidadRepository extends JpaRepository<NecesidadPasajero, Lo
 
     @Transactional
     long deleteByVenceElBefore(LocalDate hoy);
+
+    List<NecesidadPasajero> findByPasajeroId(long pasajeroId);
+
+    @Modifying
+    @Query("update NecesidadPasajero n set n.pasajero = :nombre where n.pasajeroId = :pasajeroId")
+    int renombrar(@Param("pasajeroId") long pasajeroId, @Param("nombre") String nombre);
+
+    @Modifying
+    @Query("delete from NecesidadPasajero n where n.pasajeroId = :pasajeroId")
+    int borrarDelPasajero(@Param("pasajeroId") long pasajeroId);
 }

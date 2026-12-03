@@ -39,5 +39,7 @@ class ServicioLinceJsonTest {
         assertThat(s.esDe(null, 37L)).isFalse();
         assertThat(s.estaCancelado()).isFalse();
         assertThat(s.referenciaReserva()).isEqualTo("WHAB000000");
+        assertThat(s.pax()).isEqualTo(new ServicioLince.Pax(2, 0, 2));
+        assertThat(s.pasajeroPrincipal()).isEqualTo("Demo");
     }
 }

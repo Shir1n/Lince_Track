@@ -9,6 +9,11 @@ import com.example.lince_track.data.remote.dto.HitoDto
 import com.example.lince_track.data.remote.dto.HitoSolicitudDto
 import com.example.lince_track.data.remote.dto.NecesidadDto
 import com.example.lince_track.data.remote.dto.NecesidadSolicitudDto
+import com.example.lince_track.data.remote.dto.AsistenciaSolicitudDto
+import com.example.lince_track.data.remote.dto.ListaPasajerosDto
+import com.example.lince_track.data.remote.dto.PasajeroDto
+import com.example.lince_track.data.remote.dto.PasajeroSolicitudDto
+import com.example.lince_track.data.remote.dto.ResumenPasajerosDto
 import com.example.lince_track.data.remote.dto.ResumenNecesidadesDto
 import com.example.lince_track.data.remote.dto.ParametrosDto
 import com.example.lince_track.data.remote.dto.ResumenHitosDto
@@ -17,6 +22,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -95,4 +101,35 @@ interface BloqueoApi {
 
     @POST("api/cupos/rechazar")
     suspend fun rechazarCupo(@Body solicitud: CupoSolicitudDto): CupoDto
+
+    /** Pasajeros de la reserva del servicio, con sus necesidades y si subieron (administrador o quien lo atiende). */
+    @GET("api/servicios/{servicioId}/pasajeros")
+    suspend fun pasajeros(@Path("servicioId") servicioId: Long): ListaPasajerosDto
+
+    /** Solo el administrador. 409 SIN_CUPO si ya están todos los de la reserva. */
+    @POST("api/servicios/{servicioId}/pasajeros")
+    suspend fun agregarPasajero(
+        @Path("servicioId") servicioId: Long,
+        @Body solicitud: PasajeroSolicitudDto
+    ): PasajeroDto
+
+    /** Solo el administrador. */
+    @PUT("api/pasajeros/{id}")
+    suspend fun actualizarPasajero(@Path("id") id: Long, @Body solicitud: PasajeroSolicitudDto): PasajeroDto
+
+    /** Solo el administrador; borra también sus necesidades. */
+    @DELETE("api/pasajeros/{id}")
+    suspend fun eliminarPasajero(@Path("id") id: Long)
+
+    /** El día del servicio: quien lo atiende o el administrador marca si el pasajero subió. */
+    @PUT("api/servicios/{servicioId}/pasajeros/{pasajeroId}/asistencia")
+    suspend fun marcarAsistencia(
+        @Path("servicioId") servicioId: Long,
+        @Path("pasajeroId") pasajeroId: Long,
+        @Body solicitud: AsistenciaSolicitudDto
+    ): ListaPasajerosDto
+
+    /** Solo el administrador: cuántos pasajeros hay cargados por reserva, sin nombres. */
+    @GET("api/pasajeros/resumen")
+    suspend fun resumenPasajeros(): List<ResumenPasajerosDto>
 }
