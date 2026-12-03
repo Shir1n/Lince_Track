@@ -77,6 +77,8 @@ import com.example.lince_track.ui.components.rememberEnviarIncidencia
 import com.example.lince_track.util.abrirWhatsApp
 import kotlinx.coroutines.launch
 import com.example.lince_track.ui.theme.BarraSuperior
+import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialTarget
 import com.example.lince_track.util.textoUi
 import com.example.lince_track.ui.components.tituloVisible
 import com.example.lince_track.ui.components.nombreVisible
@@ -157,7 +159,9 @@ fun DetalleServicioScreen(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            DetalleTopBar(onBack = onBack)
+            TutorialTarget(TutorialPasos.DETALLE_TOP_BAR) {
+                DetalleTopBar(onBack = onBack)
+            }
 
             Column(
                 modifier = Modifier
@@ -167,9 +171,15 @@ fun DetalleServicioScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                ServiceHeaderCard(servicio)
-                RouteScheduleCard(servicio)
-                PassengersCard(servicio)
+                TutorialTarget(TutorialPasos.DETALLE_CABECERA) {
+                    ServiceHeaderCard(servicio)
+                }
+                TutorialTarget(TutorialPasos.DETALLE_HORARIO) {
+                    RouteScheduleCard(servicio)
+                }
+                TutorialTarget(TutorialPasos.DETALLE_PASAJEROS) {
+                    PassengersCard(servicio)
+                }
                 // Pasajeros con movilidad reducida, alergias, idioma u otra atención (backend propio).
                 NecesidadesCard(
                     servicioId = servicio.id,
@@ -202,14 +212,16 @@ fun DetalleServicioScreen(
                 )
             }
 
-            BottomActions(
-                servicio = servicio,
-                checkin = checkins[servicio.id],
-                procesando = procesando,
-                onConfirm = { operar(volverAlTerminar = false, ServicioRepository::aceptar) },
-                onReject = { showRejectDialog = true },
-                onOpenRoute = { onOpenRoute(servicio.id) }
-            )
+            TutorialTarget(TutorialPasos.DETALLE_ACCIONES) {
+                BottomActions(
+                    servicio = servicio,
+                    checkin = checkins[servicio.id],
+                    procesando = procesando,
+                    onConfirm = { operar(volverAlTerminar = false, ServicioRepository::aceptar) },
+                    onReject = { showRejectDialog = true },
+                    onOpenRoute = { onOpenRoute(servicio.id) }
+                )
+            }
         }
 
         SnackbarHost(

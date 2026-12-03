@@ -86,6 +86,8 @@ import kotlinx.coroutines.launch
 import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.util.textoUi
 import com.example.lince_track.ui.components.tituloVisible
+import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialTarget
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lince_track.data.EquipoSouthboundRepository
 import com.example.lince_track.data.NecesidadRepository
@@ -165,18 +167,20 @@ fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(BarraSuperior.fondo)
-                .padding(horizontal = 16.dp, vertical = 11.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.admin_panel_titulo),
-                color = BarraSuperior.contenido,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
+        TutorialTarget(TutorialPasos.ADMIN_TOP_BAR) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(BarraSuperior.fondo)
+                    .padding(horizontal = 16.dp, vertical = 11.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.admin_panel_titulo),
+                    color = BarraSuperior.contenido,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
 
         Column(
@@ -186,20 +190,24 @@ fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            SelectorFecha(
-                fecha = fecha,
-                hoy = hoy,
-                onElegir = { elegida -> diaElegido = elegida.takeIf { it != hoy }?.toEpochDay() }
-            )
+            TutorialTarget(TutorialPasos.ADMIN_FECHA) {
+                SelectorFecha(
+                    fecha = fecha,
+                    hoy = hoy,
+                    onElegir = { elegida -> diaElegido = elegida.takeIf { it != hoy }?.toEpochDay() }
+                )
+            }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                TotalCard(stringResource(R.string.admin_total_pendientes), totales.pendientes, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f))
-                TotalCard(stringResource(R.string.admin_total_aceptados), totales.aceptados, MaterialTheme.colorScheme.secondary, Modifier.weight(1f))
-                TotalCard(stringResource(R.string.admin_total_terminados), totales.terminados, MaterialTheme.colorScheme.primary, Modifier.weight(1f))
-                TotalCard(stringResource(R.string.admin_total_rechazados), totales.rechazados, MaterialTheme.colorScheme.error, Modifier.weight(1f))
+            TutorialTarget(TutorialPasos.ADMIN_TOTALES) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    TotalCard(stringResource(R.string.admin_total_pendientes), totales.pendientes, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f))
+                    TotalCard(stringResource(R.string.admin_total_aceptados), totales.aceptados, MaterialTheme.colorScheme.secondary, Modifier.weight(1f))
+                    TotalCard(stringResource(R.string.admin_total_terminados), totales.terminados, MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+                    TotalCard(stringResource(R.string.admin_total_rechazados), totales.rechazados, MaterialTheme.colorScheme.error, Modifier.weight(1f))
+                }
             }
 
             // Solicitudes de eliminación de datos (Ley 21.719): solo si hay pendientes.
@@ -284,27 +292,29 @@ fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
                 }
             }
 
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FiltroPanel.entries.forEach { opcion ->
-                    val labelRes = when (opcion) {
-                        FiltroPanel.TODOS -> R.string.admin_filtro_todos
-                        FiltroPanel.PENDIENTES -> R.string.admin_filtro_pendientes
-                        FiltroPanel.ACEPTADOS -> R.string.admin_filtro_aceptados
-                        FiltroPanel.TERMINADOS -> R.string.admin_filtro_terminados
-                        FiltroPanel.RECHAZADOS -> R.string.admin_filtro_rechazados
-                    }
-                    FilterChip(
-                        selected = filtro == opcion,
-                        onClick = { filtro = opcion },
-                        label = { Text(stringResource(labelRes)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.secondary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onSecondary
+            TutorialTarget(TutorialPasos.ADMIN_FILTROS) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FiltroPanel.entries.forEach { opcion ->
+                        val labelRes = when (opcion) {
+                            FiltroPanel.TODOS -> R.string.admin_filtro_todos
+                            FiltroPanel.PENDIENTES -> R.string.admin_filtro_pendientes
+                            FiltroPanel.ACEPTADOS -> R.string.admin_filtro_aceptados
+                            FiltroPanel.TERMINADOS -> R.string.admin_filtro_terminados
+                            FiltroPanel.RECHAZADOS -> R.string.admin_filtro_rechazados
+                        }
+                        FilterChip(
+                            selected = filtro == opcion,
+                            onClick = { filtro = opcion },
+                            label = { Text(stringResource(labelRes)) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.secondary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onSecondary
+                            )
                         )
-                    )
+                    }
                 }
             }
 

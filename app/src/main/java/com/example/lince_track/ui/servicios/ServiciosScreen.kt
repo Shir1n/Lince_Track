@@ -69,6 +69,8 @@ import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.util.textoUi
 import com.example.lince_track.ui.components.tituloVisible
 import com.example.lince_track.ui.components.nombreVisible
+import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialTarget
 
 @Composable
 fun ServiciosScreen(
@@ -111,7 +113,7 @@ fun ServiciosScreen(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            TopBar()
+            TutorialTarget(TutorialPasos.SERVICIOS_TOP_BAR) { TopBar() }
 
             Column(
                 modifier = Modifier
@@ -120,55 +122,74 @@ fun ServiciosScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                SummaryKpiCard(serviciosHoy, ReglasCheckin.terminados(servicios, checkins).size, onVerTerminados)
+                TutorialTarget(TutorialPasos.SERVICIOS_RESUMEN) {
+                    SummaryKpiCard(
+                        serviciosHoy,
+                        ReglasCheckin.terminados(servicios, checkins).size,
+                        onVerTerminados
+                    )
+                }
 
-                Text(
-                    text = stringResource(
-                        R.string.servicios_hoy_titulo,
-                        formatFechaCorta(hoy, androidx.compose.ui.platform.LocalConfiguration.current.locales[0])
-                    ),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                TutorialTarget(TutorialPasos.SERVICIOS_HOY, activo = serviciosHoy.isEmpty() && error != null) {
+                    Text(
+                        text = stringResource(
+                            R.string.servicios_hoy_titulo,
+                            formatFechaCorta(
+                                hoy,
+                                androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+                            )
+                        ),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
 
                 error?.let { AvisoServiciosCard(it) }
 
                 if (serviciosHoy.isEmpty() && error == null) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                    TutorialTarget(TutorialPasos.SERVICIOS_HOY) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.CalendarMonth,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = stringResource(R.string.servicios_hoy_vacio),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CalendarMonth,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = stringResource(R.string.servicios_hoy_vacio),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 } else {
-                    serviciosHoy.forEach { servicio ->
-                        ServicioCard(
-                            servicio = servicio,
-                            procesando = servicio.id in procesandoIds,
-                            onAceptar = { operar(servicio, ServicioRepository::aceptar) },
-                            onRechazar = { rechazoPendiente = servicio },
-                            onClick = { onServiceClick(servicio.id) },
-                            onRouteClick = { onRouteClick(servicio.id) }
-                        )
+                    // El tutorial resalta las acciones del primer servicio pendiente, que es donde
+                    // realmente aparecen los botones de confirmar y rechazar.
+                    val indicePendiente = serviciosHoy.indexOfFirst { it.estado == EstadoServicio.PENDIENTE }
+                    serviciosHoy.forEachIndexed { indice, servicio ->
+                        TutorialTarget(TutorialPasos.SERVICIOS_HOY, activo = indice == 0) {
+                            ServicioCard(
+                                servicio = servicio,
+                                procesando = servicio.id in procesandoIds,
+                                onAceptar = { operar(servicio, ServicioRepository::aceptar) },
+                                onRechazar = { rechazoPendiente = servicio },
+                                onClick = { onServiceClick(servicio.id) },
+                                onRouteClick = { onRouteClick(servicio.id) },
+                                destacarTutorial = indice == indicePendiente
+                            )
+                        }
                     }
                 }
             }
@@ -281,7 +302,9 @@ private fun SummaryKpiCard(servicios: List<Servicio>, terminados: Int, onVerTerm
                 modifier = Modifier.weight(1f)
             )
         }
-        VerTerminadosBoton(terminados, onVerTerminados)
+        TutorialTarget(TutorialPasos.SERVICIOS_TERMINADOS) {
+            VerTerminadosBoton(terminados, onVerTerminados)
+        }
     }
 }
 
@@ -318,7 +341,8 @@ private fun ServicioCard(
     onAceptar: () -> Unit,
     onRechazar: () -> Unit,
     onClick: () -> Unit,
-    onRouteClick: () -> Unit
+    onRouteClick: () -> Unit,
+    destacarTutorial: Boolean = false
 ) {
     Card(
         onClick = onClick,
@@ -385,25 +409,27 @@ private fun ServicioCard(
                                 strokeWidth = 2.dp
                             )
                         } else if (rol != Rol.ADMINISTRADOR) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Button(
-                                    onClick = onAceptar,
-                                    shape = RoundedCornerShape(50),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.secondary
-                                    )
+                            TutorialTarget(TutorialPasos.SERVICIOS_ACCIONES, activo = destacarTutorial) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Text(stringResource(R.string.accion_confirmar), fontWeight = FontWeight.Bold)
-                                }
-                                TextButton(onClick = onRechazar) {
-                                    Text(
-                                        text = stringResource(R.string.accion_rechazar),
-                                        color = MaterialTheme.colorScheme.error,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
+                                    Button(
+                                        onClick = onAceptar,
+                                        shape = RoundedCornerShape(50),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.secondary
+                                        )
+                                    ) {
+                                        Text(stringResource(R.string.accion_confirmar), fontWeight = FontWeight.Bold)
+                                    }
+                                    TextButton(onClick = onRechazar) {
+                                        Text(
+                                            text = stringResource(R.string.accion_rechazar),
+                                            color = MaterialTheme.colorScheme.error,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
                                 }
                             }
                         }

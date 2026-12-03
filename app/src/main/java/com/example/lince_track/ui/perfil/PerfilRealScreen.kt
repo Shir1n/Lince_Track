@@ -84,6 +84,8 @@ import com.example.lince_track.ui.components.AvisoServiciosCard
 import com.example.lince_track.ui.components.EstadoServicioBadge
 import com.example.lince_track.ui.components.SoporteDialog
 import com.example.lince_track.ui.theme.BarraSuperior
+import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialTarget
 import java.time.YearMonth
 import com.example.lince_track.ui.components.tituloVisible
 
@@ -157,14 +159,15 @@ internal fun PerfilRealContenido(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(BarraSuperior.fondo)
-                .height(43.dp)
-                .padding(horizontal = 14.dp),
-            contentAlignment = Alignment.CenterStart
-        ) {
+        TutorialTarget(TutorialPasos.PERFIL_TOP_BAR) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(BarraSuperior.fondo)
+                    .height(43.dp)
+                    .padding(horizontal = 14.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(28.dp)
                     .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(6.dp)),
@@ -203,6 +206,7 @@ internal fun PerfilRealContenido(
                 }
             }
         }
+        }
 
         Column(
             modifier = Modifier
@@ -213,48 +217,50 @@ internal fun PerfilRealContenido(
         ) {
             error?.let { AvisoServiciosCard(it) }
 
-            Tarjeta {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    AvatarPerfil()
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = nombre,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center
-                    )
-                    Text(
-                        text = DatosPerfil.cargo(rol),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (enRuta) {
+            TutorialTarget(TutorialPasos.PERFIL_CABECERA) {
+                Tarjeta {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        AvatarPerfil()
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = stringResource(R.string.perfil_en_ruta),
-                            style = MaterialTheme.typography.labelMedium,
+                            text = nombre,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondary,
-                            modifier = Modifier
-                                .background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(50))
-                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center
                         )
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
-                            .padding(vertical = 10.dp, horizontal = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        MiniDatoPerfil(stringResource(R.string.perfil_cuenta), rolEtiqueta)
-                        MiniDatoPerfil(stringResource(R.string.perfil_oficina), "Puerto Varas")
-                        // El guía no maneja: no tiene vehículo que mostrar.
-                        if (rol != Rol.GUIA) MiniDatoPerfil(stringResource(R.string.perfil_vehiculo), vehiculo?.patente ?: sinDato)
+                        Text(
+                            text = DatosPerfil.cargo(rol),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (enRuta) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(R.string.perfil_en_ruta),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSecondary,
+                                modifier = Modifier
+                                    .background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(50))
+                                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                            )
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
+                                .padding(vertical = 10.dp, horizontal = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            MiniDatoPerfil(stringResource(R.string.perfil_cuenta), rolEtiqueta)
+                            MiniDatoPerfil(stringResource(R.string.perfil_oficina), "Puerto Varas")
+                            // El guía no maneja: no tiene vehículo que mostrar.
+                            if (rol != Rol.GUIA) MiniDatoPerfil(stringResource(R.string.perfil_vehiculo), vehiculo?.patente ?: sinDato)
+                        }
                     }
                 }
             }
@@ -439,29 +445,33 @@ internal fun PerfilRealContenido(
                 }
             }
 
-            Tarjeta {
-                AjustesPerfil(
-                    notificaciones = notificaciones,
-                    onNotificacionesChange = { notificaciones = it },
-                    onOpenSettings = onOpenSettings,
-                    onOpenSupport = { mostrarSoporte = true }
-                )
+            TutorialTarget(TutorialPasos.PERFIL_AJUSTES) {
+                Tarjeta {
+                    AjustesPerfil(
+                        notificaciones = notificaciones,
+                        onNotificacionesChange = { notificaciones = it },
+                        onOpenSettings = onOpenSettings,
+                        onOpenSupport = { mostrarSoporte = true }
+                    )
+                }
             }
 
-            Button(
-                onClick = onLogout,
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.perfil_cerrar_sesion),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onErrorContainer
-                )
+            TutorialTarget(TutorialPasos.PERFIL_CERRAR) {
+                Button(
+                    onClick = onLogout,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.perfil_cerrar_sesion),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
             }
 
             Text(

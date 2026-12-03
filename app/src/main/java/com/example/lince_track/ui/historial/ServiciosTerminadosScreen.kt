@@ -43,6 +43,8 @@ import com.example.lince_track.data.esGuiado
 import com.example.lince_track.data.formatFechaCorta
 import com.example.lince_track.ui.components.AvisoServiciosCard
 import com.example.lince_track.ui.theme.BarraSuperior
+import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialTarget
 import com.example.lince_track.ui.components.tituloVisible
 import com.example.lince_track.ui.components.nombreVisible
 
@@ -66,27 +68,29 @@ fun ServiciosTerminadosScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(51.dp)
-                .background(BarraSuperior.fondo)
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_volver),
-                    tint = BarraSuperior.contenido
+        TutorialTarget(TutorialPasos.TERMINADOS_TOP_BAR) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(51.dp)
+                    .background(BarraSuperior.fondo)
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.cd_volver),
+                        tint = BarraSuperior.contenido
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.terminados_titulo),
+                    color = BarraSuperior.contenido,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
                 )
             }
-            Text(
-                text = stringResource(R.string.terminados_titulo),
-                color = BarraSuperior.contenido,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
         }
 
         Column(
@@ -96,32 +100,40 @@ fun ServiciosTerminadosScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            error?.let { AvisoServiciosCard(it) }
-
-            if (terminados.isEmpty() && error == null) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.History,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.terminados_vacio),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            error?.let {
+                TutorialTarget(TutorialPasos.TERMINADOS_LISTA, activo = terminados.isEmpty()) {
+                    AvisoServiciosCard(it)
                 }
             }
 
-            terminados.forEach { servicio ->
+            if (terminados.isEmpty() && error == null) {
+                TutorialTarget(TutorialPasos.TERMINADOS_LISTA) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.History,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(R.string.terminados_vacio),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            terminados.forEachIndexed { indice, servicio ->
                 checkins[servicio.id]?.let { checkin ->
-                    TerminadoCard(servicio, checkin, onClick = { onServiceClick(servicio.id) })
+                    TutorialTarget(TutorialPasos.TERMINADOS_LISTA, activo = indice == 0) {
+                        TerminadoCard(servicio, checkin, onClick = { onServiceClick(servicio.id) })
+                    }
                 }
             }
         }

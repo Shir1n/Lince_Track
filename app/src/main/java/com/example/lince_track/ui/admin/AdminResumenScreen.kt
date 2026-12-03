@@ -48,6 +48,8 @@ import com.example.lince_track.data.ServicioRepository
 import com.example.lince_track.data.remote.LinceApiClient
 import com.example.lince_track.ui.components.AvisoServiciosCard
 import com.example.lince_track.ui.theme.BarraSuperior
+import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialTarget
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -89,18 +91,20 @@ fun AdminResumenScreen() {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(BarraSuperior.fondo)
-                .padding(horizontal = 16.dp, vertical = 11.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.admin_resumen_titulo),
-                color = BarraSuperior.contenido,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
+        TutorialTarget(TutorialPasos.ADMIN_RESUMEN_TOP_BAR) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(BarraSuperior.fondo)
+                    .padding(horizontal = 16.dp, vertical = 11.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.admin_resumen_titulo),
+                    color = BarraSuperior.contenido,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
 
         Column(
@@ -110,21 +114,23 @@ fun AdminResumenScreen() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PeriodoResumen.entries.forEach { opcion ->
-                    val labelRes = when (opcion) {
-                        PeriodoResumen.HOY -> R.string.admin_periodo_hoy
-                        PeriodoResumen.SIETE_DIAS -> R.string.admin_periodo_7dias
-                    }
-                    FilterChip(
-                        selected = periodo == opcion,
-                        onClick = { periodo = opcion },
-                        label = { Text(stringResource(labelRes)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.secondary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onSecondary
+            TutorialTarget(TutorialPasos.ADMIN_RESUMEN_PERIODO) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PeriodoResumen.entries.forEach { opcion ->
+                        val labelRes = when (opcion) {
+                            PeriodoResumen.HOY -> R.string.admin_periodo_hoy
+                            PeriodoResumen.SIETE_DIAS -> R.string.admin_periodo_7dias
+                        }
+                        FilterChip(
+                            selected = periodo == opcion,
+                            onClick = { periodo = opcion },
+                            label = { Text(stringResource(labelRes)) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.secondary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onSecondary
+                            )
                         )
-                    )
+                    }
                 }
             }
 
@@ -137,7 +143,9 @@ fun AdminResumenScreen() {
                 TarjetaSouthbound(estadoSouthbound, onReintentar = southbound::reintentar)
             }
 
-            Puntualidad(resumen)
+            TutorialTarget(TutorialPasos.ADMIN_RESUMEN_TARJETAS) {
+                Puntualidad(resumen)
+            }
             TarjetaPuntualidadEquipo(estadoEquipo, onReintentar = equipo::reintentar)
             Terminados(resumen)
             Rechazos(resumen)
