@@ -40,6 +40,15 @@ data class Servicio(
     val horaFinEstimada: Boolean = false,
     /** true si la descripción dice "día completo": no se muestra hora de término, porque la API no la trae. */
     val diaCompleto: Boolean = false,
+    /** Código del idioma que pide la API (ES, EN, PT, DE, FR); vacío si no lo exige. */
+    val idiomaCodigo: String = "",
+    /** Pasajeros adultos y niños según la API (`pax`); su suma es [pasajeros]. */
+    val adultos: Int = 0,
+    val ninos: Int = 0,
+    /** Estado de la reserva en Southbound: CF, RQ, WL o XX (vacío si no viene). */
+    val estadoReserva: String = "",
+    /** Cuándo Southbound cambió la asignación por última vez (hora de Chile); null si no lo informa. */
+    val actualizadoApi: java.time.LocalDateTime? = null,
     /** El servicio ya aceptado que choca con este horario: no se puede tomar ni confirmar (ver ReglasTope). */
     val topeCon: Servicio? = null,
     /** Vehículo asignado; la API lo trae solo en TRANSFER y EXCURSION. */

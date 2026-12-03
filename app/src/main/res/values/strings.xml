@@ -197,6 +197,8 @@
     <string name="guia_asignaciones_vacio">No tienes asignaciones para hoy</string>
     <string name="horario_dia_completo">Día completo</string>
     <string name="tope_horario">Tope de horario con %1$s (%2$s)</string>
+    <string name="aptitud_idioma">Pide %1$s y no aparece entre tus idiomas</string>
+    <string name="aptitud_vehiculo">Son %1$d pasajeros y tu vehículo es de %2$d asientos</string>
     <string name="error_tope_horario">No puedes tomarlo: tienes tope de horario con otro servicio.</string>
     <string name="resumen_lista_titulo">%1$s (%2$d)</string>
     <string name="resumen_lista_vacia">No hay servicios aquí.</string>
@@ -225,6 +227,12 @@
     <string name="detalle_error_resolver">No se pudo marcar como resuelta</string>
     <string name="detalle_no_encontrado">Asignación no encontrada</string>
     <string name="detalle_reserva">Reserva: %1$s</string>
+    <string name="reserva_en_solicitud">Reserva en solicitud: la agencia aún no la confirma</string>
+    <string name="reserva_lista_espera">Reserva en lista de espera</string>
+    <string name="reserva_cancelada">Reserva cancelada en Southbound</string>
+    <string name="detalle_actualizado_api">Actualizado en Southbound: %1$s, %2$s</string>
+    <plurals name="detalle_adultos"><item quantity="one">%1$d adulto</item><item quantity="other">%1$d adultos</item></plurals>
+    <plurals name="detalle_ninos"><item quantity="one">%1$d niño</item><item quantity="other">%1$d niños</item></plurals>
     <string name="detalle_tarifa_label">Tarifa: </string>
     <string name="detalle_tarifa_valor">%1$s CLP</string>
     <string name="detalle_ruta_horario">Ruta y Horario</string>

@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.lince_track.ui.components.AvisoTope
+import com.example.lince_track.ui.components.AvisosAptitud
 import com.example.lince_track.ui.components.bordeTope
 import com.example.lince_track.ui.components.coloresTarjeta
 import com.example.lince_track.ui.components.horarioVisible
@@ -330,6 +331,7 @@ private fun ServicioCard(
                 Spacer(modifier = Modifier.height(6.dp))
                 AvisoTope(it)
             }
+            AvisosAptitud(servicio)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = horarioVisible(servicio),

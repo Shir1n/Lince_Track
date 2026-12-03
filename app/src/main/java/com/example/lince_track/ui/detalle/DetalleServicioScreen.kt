@@ -58,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.lince_track.ui.components.AvisoTope
+import com.example.lince_track.ui.components.AvisosAptitud
 import com.example.lince_track.ui.components.terminoVisible
 import com.example.lince_track.R
 import com.example.lince_track.data.AuthRepository
@@ -70,6 +71,10 @@ import com.example.lince_track.data.Rol
 import com.example.lince_track.data.Servicio
 import com.example.lince_track.data.ServicioRepository
 import com.example.lince_track.data.formatHora
+import com.example.lince_track.data.formatFechaCorta
+import com.example.lince_track.data.EstadoReserva
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import com.example.lince_track.data.formatPrecioCLP
 import com.example.lince_track.data.ReglasVehiculo
 import com.example.lince_track.data.TipoVehiculo
@@ -327,6 +332,22 @@ private fun ServiceHeaderCard(servicio: Servicio) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp)
             )
+            // Una reserva sin confirmar puede caerse: se avisa aunque el servicio esté confirmado.
+            val textoReserva = when (EstadoReserva.desde(servicio.estadoReserva)) {
+                EstadoReserva.EN_SOLICITUD -> R.string.reserva_en_solicitud
+                EstadoReserva.LISTA_DE_ESPERA -> R.string.reserva_lista_espera
+                EstadoReserva.CANCELADA -> R.string.reserva_cancelada
+                EstadoReserva.CONFIRMADA -> null
+            }
+            textoReserva?.let {
+                Text(
+                    text = stringResource(it),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
             // Agencia que vendió el servicio (cliente de Southbound), si la API la trae.
             if (servicio.agencia.isNotBlank()) {
                 Text(
@@ -336,6 +357,18 @@ private fun ServiceHeaderCard(servicio: Servicio) {
                         stringResource(R.string.detalle_agencia, servicio.agencia)
                     },
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+            servicio.actualizadoApi?.let { cuando ->
+                Text(
+                    text = stringResource(
+                        R.string.detalle_actualizado_api,
+                        formatFechaCorta(cuando.toLocalDate(), LocalConfiguration.current.locales[0]),
+                        formatHora(cuando.toLocalTime())
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -440,6 +473,16 @@ private fun PassengersCard(servicio: Servicio) {
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
+            // Con niños se separa: pueden necesitar silla o tarifa distinta.
+            if (servicio.ninos > 0) {
+                Text(
+                    text = pluralStringResource(R.plurals.detalle_adultos, servicio.adultos, servicio.adultos) + " · " +
+                        pluralStringResource(R.plurals.detalle_ninos, servicio.ninos, servicio.ninos),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 28.dp, top = 2.dp)
+                )
+            }
 
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -460,6 +503,7 @@ private fun PassengersCard(servicio: Servicio) {
             }
 
             VehiculoInfo(servicio)
+            AvisosAptitud(servicio, espacioArriba = 8.dp)
 
             Spacer(modifier = Modifier.height(14.dp))
 

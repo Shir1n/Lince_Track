@@ -5,6 +5,7 @@ import com.example.lince_track.data.Servicio
 import com.example.lince_track.data.VehiculoServicio
 import com.example.lince_track.data.remote.dto.ServicioDto
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 /**
@@ -82,7 +83,12 @@ object ServicioMapper {
             responsableId = (dto.guia ?: dto.transportista)?.id,
             agencia = dto.cliente?.nombre.orEmpty(),
             agenciaPais = dto.cliente?.pais.orEmpty(),
-            agenciaId = dto.cliente?.id
+            agenciaId = dto.cliente?.id,
+            idiomaCodigo = dto.idiomaRequerido?.codigo?.trim()?.uppercase().orEmpty(),
+            adultos = dto.pax.adultos,
+            ninos = dto.pax.ninos,
+            estadoReserva = dto.reserva.estado.trim(),
+            actualizadoApi = dto.asignacion.actualizadoEn?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
         )
     }
 }
