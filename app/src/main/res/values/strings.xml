@@ -370,6 +370,7 @@
     <string name="perfil_cuenta">Cuenta</string>
     <string name="perfil_oficina">Oficina</string>
     <string name="perfil_vehiculo">Vehículo</string>
+    <string name="perfil_idiomas">Idiomas</string>
     <string name="perfil_sin_dato">Sin información</string>
     <string name="perfil_proximo_servicio">Próximo Servicio</string>
     <string name="perfil_datos_personales">Datos Personales y\nOperativos</string>
@@ -1007,6 +1008,7 @@ Solo con la app abierta: no te seguimos en segundo plano. Lo que se envía (chec
     <string name="admin_hasta_asientos">hasta %1$d asientos</string>
     <string name="admin_candidato_sin_idioma">No habla %1$s</string>
     <string name="admin_candidato_no_cabe">Su vehículo es de %1$d asientos</string>
+    <string name="admin_candidato_inactivo">Inactivo en Southbound</string>
     <!-- Informe final post-viaje -->
     <string name="informe_titulo">Informe final del viaje</string>
     <string name="informe_subtitulo_compartido">Registro compartido entre conductor y guía</string>

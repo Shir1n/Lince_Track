@@ -347,6 +347,22 @@ la cuenta de servicio de Firebase (`lince-track-66c55-firebase-adminsdk-*.json`)
 
 Backend con informe y tope publicado en Cloud Run el 03-12-2026. Falta probar ambos en celulares.
 
+### Datos de la API que antes no se usaban (`feature/datos-api`, 03-12-2026)
+- `Servicio` trae además `idiomaCodigo`, `adultos`, `ninos`, `estadoReserva` y `actualizadoApi` (`ServicioMapper`). La línea
+  "sin guía" toma el idioma del guiado del mismo tour (`ReglasCompanero`).
+- **Avisos de aptitud** (`ReglasAptitud`, `ui/components/Aptitud.kt`), que no bloquean: al guía, si el guiado pide un idioma
+  que no tiene en `/guias/{id}`; al conductor, si el grupo no cabe en su vehículo más grande (`/transportistas/{id}`). Se
+  ven en inicio, bolsa, calendario y detalle. `PerfilApiRepository.compartido` lee el perfil de la cuenta una vez.
+- **Coordinación:** `PerfilApiRepository.cargarEquipo` lee `/guias` y `/transportistas` de PUX una vez. El Panel avisa si
+  quien tiene el servicio no habla el idioma (o no le cabe el grupo cuando el servicio no trae vehículo). Al elegir
+  reemplazo, cada persona muestra evaluación, idiomas o asientos y sus avisos; primero quienes cumplen, luego la mejor
+  evaluación, y los inactivos al final.
+- **Detalle:** vehículo y sobrecupo (`ReglasVehiculo`), adultos y niños si hay niños, reserva en solicitud, lista de espera
+  o cancelada (`EstadoReserva`) y "Actualizado en Southbound". El perfil usa la evaluación de la API (si no hay, queda la
+  de ejemplo) y el guía ve sus idiomas.
+- Con datos reales: Alfredo (guía 35) habla ES y DE, y hay muchos guiados en inglés; Patricio (43) tiene un sedán de 3
+  asientos. Sirve para mostrar los avisos en la demo.
+
 ### Check-in con geocerca (PR 53)
 - `RutaMapaScreen` carga del backend las geocercas (`GET /api/geocercas`) y las reglas (`/api/parametros`). El pickup
   es la geocerca cuyo nombre coincide con `servicio.origen` (los 4 lugares de PUX calzan con la API real); el destino,

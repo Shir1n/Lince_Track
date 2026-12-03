@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AirportShuttle
+import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +53,7 @@ fun AvisosAptitud(servicio: Servicio, modifier: Modifier = Modifier, espacioArri
                     imageVector = when (aviso) {
                         is AvisoAptitud.IdiomaFaltante -> Icons.Outlined.Translate
                         is AvisoAptitud.VehiculoChico -> Icons.Outlined.AirportShuttle
+                        AvisoAptitud.Inactiva -> Icons.Outlined.PersonOff
                     },
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.tertiary,
@@ -63,6 +65,7 @@ fun AvisosAptitud(servicio: Servicio, modifier: Modifier = Modifier, espacioArri
                         is AvisoAptitud.IdiomaFaltante -> stringResource(R.string.aptitud_idioma, aviso.idioma)
                         is AvisoAptitud.VehiculoChico ->
                             stringResource(R.string.aptitud_vehiculo, aviso.pasajeros, aviso.capacidad)
+                        AvisoAptitud.Inactiva -> stringResource(R.string.admin_candidato_inactivo)
                     },
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,

@@ -370,6 +370,7 @@
     <string name="perfil_cuenta">Account</string>
     <string name="perfil_oficina">Office</string>
     <string name="perfil_vehiculo">Vehicle</string>
+    <string name="perfil_idiomas">Languages</string>
     <string name="perfil_sin_dato">No information</string>
     <string name="perfil_proximo_servicio">Next Service</string>
     <string name="perfil_datos_personales">Personal &amp;\nOperational Data</string>
@@ -1007,6 +1008,7 @@ Only while the app is open: we do not track you in the background. What is sent 
     <string name="admin_hasta_asientos">up to %1$d seats</string>
     <string name="admin_candidato_sin_idioma">Does not speak %1$s</string>
     <string name="admin_candidato_no_cabe">Their vehicle has %1$d seats</string>
+    <string name="admin_candidato_inactivo">Inactive in Southbound</string>
     <!-- Post-trip final report -->
     <string name="informe_titulo">Post-trip final report</string>
     <string name="informe_subtitulo_compartido">Shared record between driver and guide</string>

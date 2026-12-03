@@ -32,12 +32,24 @@ object ReglasCompanero {
         val companero = buscar(servicio, candidatos) ?: return servicio
         val aceptado = companero.estado == EstadoServicio.ACEPTADO
         val conTelefono = servicio.copy(telefonoCompanero = if (aceptado) companero.telefonoResponsable else "")
+            .conIdiomaDe(companero)
         return if (servicio.esGuiado) {
             conTelefono.copy(conductor = if (aceptado) companero.conductor else SIN_ASIGNAR)
         } else {
             conTelefono.copy(guia = if (aceptado) companero.guia else SIN_ASIGNAR)
         }
     }
+
+    /**
+     * La línea del transporte ("<tour>, sin guía") no trae idioma; el guiado del mismo tour sí. Se copia para que el
+     * conductor sepa en qué idioma es el grupo.
+     */
+    private fun Servicio.conIdiomaDe(companero: Servicio): Servicio =
+        if (idiomaCodigo.isEmpty() && companero.idiomaCodigo.isNotEmpty()) {
+            copy(idiomaCodigo = companero.idiomaCodigo, idiomaTour = companero.idiomaTour)
+        } else {
+            this
+        }
 
     /** Aplica al servicio de otra persona lo que ella publicó: su estado, su teléfono y su nombre real. */
     fun aplicarPublicado(companero: Servicio, publicado: RespuestaServicio?): Servicio {

@@ -701,6 +701,7 @@ private fun CandidatoFila(
                 text = when (aviso) {
                     is AvisoAptitud.IdiomaFaltante -> stringResource(R.string.admin_candidato_sin_idioma, aviso.idioma)
                     is AvisoAptitud.VehiculoChico -> stringResource(R.string.admin_candidato_no_cabe, aviso.capacidad)
+                    AvisoAptitud.Inactiva -> stringResource(R.string.admin_candidato_inactivo)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
@@ -795,6 +796,7 @@ private fun FilaCard(
                         is AvisoAptitud.IdiomaFaltante -> stringResource(R.string.admin_aptitud_idioma, aviso.idioma)
                         is AvisoAptitud.VehiculoChico ->
                             stringResource(R.string.admin_aptitud_vehiculo, aviso.pasajeros, aviso.capacidad)
+                        AvisoAptitud.Inactiva -> stringResource(R.string.admin_candidato_inactivo)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,

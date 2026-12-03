@@ -10,17 +10,25 @@ import com.example.lince_track.data.remote.dto.TransportistaDto
 data class PerfilApi(
     val idiomas: Set<String> = emptySet(),
     val capacidades: List<Int> = emptyList(),
-    val evaluacion: Double? = null
+    val evaluacion: Double? = null,
+    /** false si Southbound la marca inactiva. */
+    val activo: Boolean = true,
+    /** Servicios que ha hecho según la API; solo viene al pedir a la persona por su id. */
+    val totalServicios: Int? = null
 ) {
     companion object {
         fun de(dto: GuiaDto) = PerfilApi(
             idiomas = dto.idiomas.map { it.codigo.trim().uppercase() }.filter { it.isNotEmpty() }.toSet(),
-            evaluacion = dto.evaluacionPromedio.takeIf { it > 0 }
+            evaluacion = dto.evaluacionPromedio.takeIf { it > 0 },
+            activo = dto.activo,
+            totalServicios = dto.totalServicios
         )
 
         fun de(dto: TransportistaDto) = PerfilApi(
             capacidades = dto.vehiculos.map { it.capacidad }.filter { it > 0 },
-            evaluacion = dto.evaluacionPromedio.takeIf { it > 0 }
+            evaluacion = dto.evaluacionPromedio.takeIf { it > 0 },
+            activo = dto.activo,
+            totalServicios = dto.totalServicios
         )
     }
 }
@@ -32,6 +40,9 @@ sealed interface AvisoAptitud {
 
     /** El grupo no cabe en el vehículo más grande del transportista. */
     data class VehiculoChico(val pasajeros: Int, val capacidad: Int) : AvisoAptitud
+
+    /** Southbound la tiene inactiva: solo se avisa a Coordinación al elegir un reemplazo. */
+    data object Inactiva : AvisoAptitud
 }
 
 object ReglasAptitud {
@@ -71,7 +82,8 @@ object ReglasAptitud {
         equipo: Map<Pair<Rol, Long>, PerfilApi>
     ): List<PersonaDisponible> =
         candidatos.sortedWith(
-            compareBy<PersonaDisponible> { avisosDe(servicio, it, equipo).isNotEmpty() }
+            compareBy<PersonaDisponible> { perfilDe(it, equipo)?.activo == false }
+                .thenBy { avisosDe(servicio, it, equipo).isNotEmpty() }
                 .thenByDescending { perfilDe(it, equipo)?.evaluacion ?: 0.0 }
                 .thenBy { it.nombre }
         )
@@ -79,8 +91,11 @@ object ReglasAptitud {
     fun perfilDe(persona: PersonaDisponible, equipo: Map<Pair<Rol, Long>, PerfilApi>): PerfilApi? =
         persona.idApi?.let { equipo[persona.rol to it] }
 
-    fun avisosDe(servicio: Servicio, persona: PersonaDisponible, equipo: Map<Pair<Rol, Long>, PerfilApi>) =
-        avisos(servicio, persona.rol, perfilDe(persona, equipo))
+    fun avisosDe(servicio: Servicio, persona: PersonaDisponible, equipo: Map<Pair<Rol, Long>, PerfilApi>): List<AvisoAptitud> {
+        val perfil = perfilDe(persona, equipo)
+        val inactiva = if (perfil?.activo == false) listOf(AvisoAptitud.Inactiva) else emptyList()
+        return inactiva + avisos(servicio, persona.rol, perfil)
+    }
 
     private fun idioma(servicio: Servicio, perfil: PerfilApi): AvisoAptitud? {
         val codigo = servicio.idiomaCodigo

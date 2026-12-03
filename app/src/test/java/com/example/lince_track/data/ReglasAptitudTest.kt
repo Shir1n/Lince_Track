@@ -92,4 +92,15 @@ class ReglasAptitudTest {
         assertEquals(4.82, ReglasAptitud.perfilDe(alfredo, equipo)!!.evaluacion!!, 0.0)
         assertNull(ReglasAptitud.perfilDe(alfredo.copy(idApi = null), equipo))
     }
+
+    @Test
+    fun quienEstaInactivoEnSouthboundQuedaAlFinalConSuAviso() {
+        val activo = PersonaDisponible("u33", "Ana", Rol.GUIA, 33)
+        val inactivo = PersonaDisponible("u40", "Aaron", Rol.GUIA, 40)
+        val conInactivo = equipo + ((Rol.GUIA to 40L) to PerfilApi(idiomas = setOf("EN"), evaluacion = 5.0, activo = false))
+        assertEquals(listOf("Ana", "Aaron"), ReglasAptitud.ordenarCandidatos(guiadoEnIngles, listOf(inactivo, activo), conInactivo).map { it.nombre })
+        assertEquals(listOf(AvisoAptitud.Inactiva), ReglasAptitud.avisosDe(guiadoEnIngles, inactivo, conInactivo))
+        assertEquals(false, PerfilApi.de(GuiaDto(40, activo = false, totalServicios = 12)).activo)
+        assertEquals(12, PerfilApi.de(TransportistaDto(43, totalServicios = 12)).totalServicios)
+    }
 }
