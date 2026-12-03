@@ -291,7 +291,7 @@ la cuenta de servicio de Firebase (`lince-track-66c55-firebase-adminsdk-*.json`)
 - Para probar sin token de administrador, la base H2 local se puede editar con el `h2-*.jar` de la caché de Gradle
   (`org.h2.tools.Shell`, usuario `sa` sin contraseña; `AUTO_SERVER=TRUE` permite hacerlo con el backend corriendo).
 
-### Bolsa de servicios (`feature/bolsa-servicios`, 02-12-2026, sin publicar)
+### Bolsa de servicios (PR 74 y 77, publicada el 02-12-2026)
 - Pedido de Shir1n: conductores y guías ven toda la oficina; cada servicio tiene un cupo de conductor y uno de guía (ninguno
   obligatorio); lo asignado tiene un plazo para aceptarlo y, si vence o se rechaza, lo toma el primero de ese rol.
 - Backend (`cupo/`, detalle en `backend/README.md`): `GET /api/cupos`, `POST /api/cupos/aceptar` y `/rechazar`. Decide el
@@ -328,6 +328,24 @@ la cuenta de servicio de Firebase (`lince-track-66c55-firebase-adminsdk-*.json`)
   quedó con el formulario y la fila de necesidad). El Panel muestra "Pasajeros 2/3" en cada servicio.
 - Backend publicado el 02-12-2026 y probado en el Infinix con Coordinación (agregar, "Subió", atención especial,
   borrar, contador del Panel) y con Carlos. No cambia reglas ni funciones. La APK del celular es una release de prueba.
+
+### Tope de horario (PR 83, Luciano)
+- No se puede tomar ni aceptar un servicio que se cruce con otro que la persona ya tiene ese día. Un horario que apenas
+  toca a otro también es tope, y un tour "día completo" (en la descripción) bloquea toda la fecha.
+- La regla está en los dos lados, con el mismo criterio: la app (`ReglasTope`, `ui/components/TopeHorario.kt`) lo pinta
+  en rojo y desactiva "Tomar"; el backend (`ReglasCupo.seCruzan`, `CupoService`) responde 409 `TOPE_HORARIO`. Si se
+  cambia una, cambiar la otra.
+
+### Informe post-viaje (PR 82)
+- Tras el check-out, el conductor y el guía llenan un informe (`ui/detalle/InformeViajeCard`, `InformeRepository`,
+  `ReglasInforme`). Se guarda en el backend, en Cloud SQL (`informe/`, tabla del informe): `PUT` y
+  `GET /api/servicios/{id}/informes` (exige check-out previo), y para Coordinación `GET /api/informes` y
+  `/api/informes/resumen`. Coordinación los ve en `AdminInformesScreen` y los exporta a PDF (`InformePdfGenerator`).
+- Correo opcional con Resend (`lince.correo.resend-api-key` y `lince.correo.destino-operaciones`): sin esas variables
+  no envía nada y lo demás funciona. Hoy Cloud Run no las tiene.
+- Al aprobar una eliminación de datos, `PrivacidadService` anonimiza los informes de esa persona.
+
+Backend con informe y tope publicado en Cloud Run el 03-12-2026. Falta probar ambos en celulares.
 
 ### Check-in con geocerca (PR 53)
 - `RutaMapaScreen` carga del backend las geocercas (`GET /api/geocercas`) y las reglas (`/api/parametros`). El pickup
