@@ -136,5 +136,6 @@ class NecesidadRepositoryTest {
     fun laReferenciaDeUnServicioSeLeeSinElNumeral() {
         assertEquals("WHAB000000", NecesidadRepository.referenciaDe(Datos.servicio(3008).copy(reserva = "#WHAB000000")))
         assertEquals(TipoNecesidad.IDIOMA, TipoNecesidad.desde(" IDIOMA "))
+        assertEquals(TipoNecesidad.SALUD, TipoNecesidad.desde("SALUD"))
     }
 }

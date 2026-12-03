@@ -183,6 +183,12 @@ referencia de reserva: el conductor y el guía de un tour ven la misma).
 - `PUT /api/servicios/{id}/pasajeros/{pasajeroId}/asistencia` con `{ subio }`: solo el día del servicio (si no, 422
   `FUERA_DE_FECHA`). El tramo es fecha y hora del pickup, así que el EX y el GS del tour comparten lo marcado.
 - `POST /api/servicios/{id}/necesidades` acepta `pasajeroId` (opcional): la necesidad queda bajo ese pasajero.
+- **Qué ve cada rol:** al conductor de un tour con guía (línea guiada compañera o cupo de guía tomado) no se le envían
+  `ALERGIA` (alimentaria), `ALIMENTACION` ni `IDIOMA`, que atiende el guía; `ListaPasajeros.ocultas` dice cuántas son.
+  Ve `MOVILIDAD_REDUCIDA`, `SALUD` (emergencias: medicamentos, picaduras, diabetes) y `OTRO`. Sin guía (transfers,
+  excursiones solas) y para el guía y Coordinación, todas (`TipoNecesidad.paraConductorConGuia`, `ReglasNecesidad`).
+- `AjusteTipoNecesidad` quita al partir la lista fija de tipos que Hibernate dejó en la columna (CHECK en PostgreSQL,
+  ENUM en H2): sin eso, un tipo nuevo como `SALUD` da error al guardar.
 - `GET /api/pasajeros/resumen` (administrador): cuántos hay cargados por reserva, sin nombres (contador del Panel).
 - Vencen como las necesidades (`lince.privacidad.dias-retencion-necesidades`, hasta el último servicio de la reserva)
   y se borran a las 04:05. Al aprobar una solicitud de privacidad, las asistencias quedan sin `marcadoPor`.

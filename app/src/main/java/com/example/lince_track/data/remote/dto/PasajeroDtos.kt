@@ -26,7 +26,8 @@ data class ListaPasajerosDto(
     val principal: String? = null,
     val pasajeros: List<PasajeroDto> = emptyList(),
     val sinPasajero: List<NecesidadDto> = emptyList(),
-    val puedeMarcar: Boolean = false
+    val puedeMarcar: Boolean = false,
+    val ocultas: Int = 0
 )
 
 @Serializable

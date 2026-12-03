@@ -252,6 +252,10 @@ private fun ContenidoLista(
         )
     }
 
+    if (lista.ocultas > 0) {
+        TextoSuave(pluralStringResource(R.plurals.pasajeros_ocultas, lista.ocultas, lista.ocultas))
+    }
+
     if (editable) {
         val (adultos, ninos) = ReglasPasajeros.faltan(lista)
         val partes = buildList {

@@ -328,6 +328,12 @@ la cuenta de servicio de Firebase (`lince-track-66c55-firebase-adminsdk-*.json`)
   quedó con el formulario y la fila de necesidad). El Panel muestra "Pasajeros 2/3" en cada servicio.
 - Backend publicado el 02-12-2026 y probado en el Infinix con Coordinación (agregar, "Subió", atención especial,
   borrar, contador del Panel) y con Carlos. No cambia reglas ni funciones. La APK del celular es una release de prueba.
+- **Necesidades por rol** (`feature/necesidades-por-rol`, backend publicado el 03-12-2026, revisión 00010): el conductor
+  de un tour con guía no recibe alergias alimentarias, dieta ni idioma (las atiende el guía) y ve "N indicaciones… las
+  atiende el guía"; sí ve movilidad, el tipo nuevo `SALUD` (emergencias) y otro. Sin guía las ve todas. Detalle en
+  `backend/README.md`.
+- **Datos inventados para la demo (03-12-2026):** 35 pasajeros con necesidades en las reservas de los servicios 3493,
+  3496, 3505, 3510, 3622, 3668, 3683, 3792, 3805 y 3968 (Cloud SQL). Borrarlos en la limpieza final.
 
 ### Tope de horario (PR 83, Luciano)
 - No se puede tomar ni aceptar un servicio que se cruce con otro que la persona ya tiene ese día. Un horario que apenas

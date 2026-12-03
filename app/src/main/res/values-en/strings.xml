@@ -921,7 +921,12 @@ Only while the app is open: we do not track you in the background. What is sent 
     <string name="necesidades_vacio">No passengers with special assistance registered.</string>
     <string name="necesidades_privacidad">Sensitive data: only the staff assigned to this service can see it, and it is deleted a few days after the service.</string>
     <string name="necesidad_tipo_movilidad">Reduced mobility</string>
-    <string name="necesidad_tipo_alergia">Allergy</string>
+    <plurals name="pasajeros_ocultas">
+        <item quantity="one">%d food or language note is handled by the guide</item>
+        <item quantity="other">%d food or language notes are handled by the guide</item>
+    </plurals>
+    <string name="necesidad_tipo_salud">Health / emergency</string>
+    <string name="necesidad_tipo_alergia">Food allergy</string>
     <string name="necesidad_tipo_alimentacion">Diet</string>
     <string name="necesidad_tipo_idioma">Language</string>
     <string name="necesidad_tipo_otro">Other</string>

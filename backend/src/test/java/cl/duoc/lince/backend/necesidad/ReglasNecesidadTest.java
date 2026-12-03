@@ -6,6 +6,7 @@ import cl.duoc.lince.backend.lince.ServicioLince;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -68,5 +69,39 @@ class ReglasNecesidadTest {
         assertThat(servicio("CF", "RQ", "  ").referenciaReserva()).isNull();
         assertThat(new ServicioLince(1, "TRANSFER", "2026-11-20", "08:30", "A", "B", "CF", null, null, null)
                 .referenciaReserva()).isNull();
+    }
+
+    static ServicioLince linea(long id, String tipo, String hora, String referencia) {
+        return new ServicioLince(id, tipo, "2026-12-06", hora, "A", "B", "CF", null, null,
+                new ServicioLince.Asignacion("RQ"), new ServicioLince.Reserva(referencia));
+    }
+
+    @Test
+    void elTourTieneGuiaSiHayLineaGuiadaOCupoDeGuiaTomado() {
+        ServicioLince sinGuia = linea(3622, "EXCURSION", "13:30", "R1");
+        ServicioLince guiado = linea(3623, "GUIDED_SERVICE", "13:30", "R1");
+        ServicioLince otraReserva = linea(3624, "GUIDED_SERVICE", "13:30", "R2");
+        assertThat(ReglasNecesidad.tourConGuia(sinGuia, List.of(sinGuia, guiado), false)).isTrue();
+        assertThat(ReglasNecesidad.tourConGuia(sinGuia, List.of(sinGuia, otraReserva), false)).isFalse();
+        assertThat(ReglasNecesidad.tourConGuia(sinGuia, List.of(sinGuia), true)).isTrue();
+        assertThat(ReglasNecesidad.tourConGuia(linea(3792, "TRANSFER", "05:30", "R3"), List.of(), false)).isFalse();
+        assertThat(ReglasNecesidad.tourConGuia(guiado, List.of(guiado), false)).isTrue();
+    }
+
+    @Test
+    void soloAlConductorDeUnTourConGuiaSeLeOcultaLaComidaYElIdioma() {
+        UsuarioActual guia = new UsuarioActual("uid-alfredo", "guia", null, 35L);
+        assertThat(ReglasNecesidad.soloLasDelConductor(CONDUCTOR, true)).isTrue();
+        assertThat(ReglasNecesidad.soloLasDelConductor(CONDUCTOR, false)).isFalse();
+        assertThat(ReglasNecesidad.soloLasDelConductor(guia, true)).isFalse();
+        assertThat(ReglasNecesidad.soloLasDelConductor(ADMIN, true)).isFalse();
+
+        assertThat(ReglasNecesidad.visible(TipoNecesidad.MOVILIDAD_REDUCIDA, true)).isTrue();
+        assertThat(ReglasNecesidad.visible(TipoNecesidad.SALUD, true)).isTrue();
+        assertThat(ReglasNecesidad.visible(TipoNecesidad.OTRO, true)).isTrue();
+        assertThat(ReglasNecesidad.visible(TipoNecesidad.ALERGIA, true)).isFalse();
+        assertThat(ReglasNecesidad.visible(TipoNecesidad.ALIMENTACION, true)).isFalse();
+        assertThat(ReglasNecesidad.visible(TipoNecesidad.IDIOMA, true)).isFalse();
+        for (TipoNecesidad tipo : TipoNecesidad.values()) assertThat(ReglasNecesidad.visible(tipo, false)).isTrue();
     }
 }

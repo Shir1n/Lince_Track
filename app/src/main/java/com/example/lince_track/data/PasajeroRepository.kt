@@ -93,5 +93,6 @@ private fun ListaPasajerosDto.aDominio() = ListaPasajeros(
     pasajeros = pasajeros.map { it.aDominio() },
     sinPasajero = sinPasajero.map { it.aDominio() },
     deLaApi = fuente == PasajeroRepository.ORIGEN_API,
-    puedeMarcar = puedeMarcar
+    puedeMarcar = puedeMarcar,
+    ocultas = ocultas.coerceAtLeast(0)
 )

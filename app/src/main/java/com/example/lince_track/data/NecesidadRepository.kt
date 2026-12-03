@@ -8,9 +8,13 @@ import com.example.lince_track.data.remote.dto.NecesidadSolicitudDto
 import kotlinx.coroutines.CancellationException
 import java.time.LocalDate
 
-/** Qué atención especial necesita un pasajero. Los códigos son los del backend. */
+/**
+ * Qué atención especial necesita un pasajero. Los códigos son los del backend. ALERGIA es alimentaria; SALUD, lo que
+ * puede ser una emergencia (medicamentos, picaduras, diabetes). Al conductor de un tour con guía el backend no le envía
+ * ALERGIA, ALIMENTACION ni IDIOMA: los atiende el guía.
+ */
 enum class TipoNecesidad {
-    MOVILIDAD_REDUCIDA, ALERGIA, ALIMENTACION, IDIOMA, OTRO;
+    MOVILIDAD_REDUCIDA, SALUD, ALERGIA, ALIMENTACION, IDIOMA, OTRO;
 
     companion object {
         /** Un código desconocido (si el backend agrega uno) se muestra como OTRO en vez de fallar. */

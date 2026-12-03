@@ -46,7 +46,8 @@ class PasajeroRepositoryTest {
             PasajeroDto(11, "Tomás", "NINO", origen = "API")
         ),
         sinPasajero = listOf(NecesidadDto(8, "Pasajero 3", "IDIOMA", "Inglés")),
-        puedeMarcar = true
+        puedeMarcar = true,
+        ocultas = 2
     )
 
     @Test
@@ -58,6 +59,7 @@ class PasajeroRepositoryTest {
         assertEquals(3, lista.total)
         assertEquals(null, lista.principal)
         assertTrue(lista.puedeMarcar)
+        assertEquals(2, lista.ocultas)
         assertFalse(lista.deLaApi)
         val ana = lista.pasajeros[0]
         assertEquals(null, ana.nota)
