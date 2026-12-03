@@ -34,8 +34,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Bolsa de servicios: cada servicio tiene un cupo de conductor y uno de guÃ­a. Quien lo tiene asignado (por la API de
- * Southbound o por un reemplazo de CoordinaciÃ³n) tiene un plazo para aceptarlo; si lo rechaza o se le vence, el cupo
+ * Bolsa de servicios: cada servicio tiene un cupo de conductor y uno de guía. Quien lo tiene asignado (por la API de
+ * Southbound o por un reemplazo de Coordinación) tiene un plazo para aceptarlo; si lo rechaza o se le vence, el cupo
  * queda libre y lo toma el primero de ese rol que lo acepte. Lo tomado se publica en Firestore (cupos/{cupoId}) para
  * que todas las cuentas lo vean al instante.
  */
@@ -45,7 +45,7 @@ public class CupoService {
     private static final Logger log = LoggerFactory.getLogger(CupoService.class);
     /** Los servicios de la oficina se guardan un rato para no consultar la API en cada solicitud. */
     private static final Duration DURACION_CACHE = Duration.ofSeconds(60);
-    /** Rango mÃ¡ximo que se puede pedir de una vez (la app carga hoy-7 a hoy+30). */
+    /** Rango máximo que se puede pedir de una vez (la app carga hoy-7 a hoy+30). */
     static final int MAX_DIAS = 45;
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -88,7 +88,7 @@ public class CupoService {
         }
         if (ChronoUnit.DAYS.between(desde, hasta) > MAX_DIAS) {
             throw new ErrorNegocio(HttpStatus.BAD_REQUEST, "RANGO_INVALIDO",
-                    "El rango puede ser de a lo mÃ¡s " + MAX_DIAS + " dÃ­as.");
+                    "El rango puede ser de a lo más " + MAX_DIAS + " días.");
         }
         List<ServicioLince> oficina = oficina(desde, hasta);
         List<Long> ids = oficina.stream().map(ServicioLince::id).toList();
@@ -138,24 +138,24 @@ public class CupoService {
 
         switch (c.estado()) {
             case CERRADO -> throw ErrorNegocio.conflicto("SERVICIO_CERRADO",
-                    "El servicio estÃ¡ cancelado o ya partiÃ³.");
+                    "El servicio está cancelado o ya partió.");
             case TOMADO -> {
                 if (previo != null && usuario.uid().equals(previo.getUid())) return c.vista();
                 // Confirmado en la API (CF) para esta persona: aceptarlo en la app solo lo registra.
                 if (!(previo == null && esElAsignado)) {
-                    throw ErrorNegocio.conflicto("CUPO_TOMADO", "Otra persona ya tomÃ³ este servicio.");
+                    throw ErrorNegocio.conflicto("CUPO_TOMADO", "Otra persona ya tomó este servicio.");
                 }
             }
             case RESERVADO -> {
                 if (!esElAsignado) {
-                    throw ErrorNegocio.conflicto("CUPO_RESERVADO", "El servicio estÃ¡ reservado para quien lo tiene "
+                    throw ErrorNegocio.conflicto("CUPO_RESERVADO", "El servicio está reservado para quien lo tiene "
                             + "asignado hasta las " + HORA.format(c.plazo().atZone(zona)) + ".");
                 }
             }
             case LIBRE -> { }
         }
 
-        // Quien lo tenÃ­a antes de un reemplazo de CoordinaciÃ³n deja de tenerlo.
+        // Quien lo tenía antes de un reemplazo de Coordinación deja de tenerlo.
         if (previo != null) {
             tomados.delete(previo);
             tomados.flush();
@@ -166,7 +166,7 @@ public class CupoService {
             nuevo = tomados.saveAndFlush(new CupoTomado(s.id(), rol, usuario.uid(), persona.nombre(),
                     Instant.now(reloj)));
         } catch (DataIntegrityViolationException e) {
-            throw ErrorNegocio.conflicto("CUPO_TOMADO", "Otra persona ya tomÃ³ este servicio.");
+            throw ErrorNegocio.conflicto("CUPO_TOMADO", "Otra persona ya tomó este servicio.");
         }
         String cupoId = ReglasCupo.cupoId(s, rol);
         try {
@@ -179,7 +179,7 @@ public class CupoService {
                 nuevo.getNombre(), c.asignadoIdApi(), c.asignadoUid(), c.plazo());
     }
 
-    /** Rechazar es definitivo para esa persona. Si lo tenÃ­a tomado o asignado, el cupo vuelve a la bolsa. */
+    /** Rechazar es definitivo para esa persona. Si lo tenía tomado o asignado, el cupo vuelve a la bolsa. */
     @Transactional
     public CupoVista rechazar(UsuarioActual usuario, CupoSolicitud solicitud) {
         RolCupo rol = rolDe(usuario, solicitud);
@@ -204,9 +204,9 @@ public class CupoService {
         return calcular(s, rol, contextoDe(s, rol)).vista();
     }
 
-    // ---------- CÃ¡lculo ----------
+    // ---------- Cálculo ----------
 
-    /** Lo ya leÃ­do de la base y de Firestore para calcular varios cupos sin repetir consultas. */
+    /** Lo ya leído de la base y de Firestore para calcular varios cupos sin repetir consultas. */
     private record Contexto(
             Map<String, CupoTomado> tomados,
             List<CupoRechazo> rechazos,
@@ -283,9 +283,9 @@ public class CupoService {
     }
 
     /**
-     * Si el plazo de quien tenÃ­a asignado el cupo venciÃ³ sin que lo aceptara, se le avisa (y a CoordinaciÃ³n) una sola
-     * vez. No se avisa cuando el plazo venciÃ³ en el mismo momento de asignarse (se asignÃ³ con menos anticipaciÃ³n que
-     * el tope): ahÃ­ nunca tuvo tiempo y el aviso solo serÃ­a ruido.
+     * Si el plazo de quien tenía asignado el cupo venció sin que lo aceptara, se le avisa (y a Coordinación) una sola
+     * vez. No se avisa cuando el plazo venció en el mismo momento de asignarse (se asignó con menos anticipación que
+     * el tope): ahí nunca tuvo tiempo y el aviso solo sería ruido.
      */
     private void avisarSiVencio(ServicioLince s, RolCupo rol, Calculo c) {
         CupoPlazo fila = c.filaPlazo();
@@ -303,7 +303,7 @@ public class CupoService {
         }
     }
 
-    /** QuiÃ©n tiene el otro cupo del tour, para avisarle que ya tiene compaÃ±ero. */
+    /** Quién tiene el otro cupo del tour, para avisarle que ya tiene compañero. */
     private String companeroUid(ServicioLince s, RolCupo rol, List<ServicioLince> delDia) {
         RolCupo otro = rol.otro();
         ServicioLince linea = otro == ReglasCupo.rolNatural(s) ? s : ReglasCupo.companero(s, delDia).orElse(s);
@@ -325,7 +325,7 @@ public class CupoService {
     private RolCupo rolDe(UsuarioActual usuario, CupoSolicitud solicitud) {
         RolCupo rol = RolCupo.desdeClaim(usuario.rol());
         if (rol == null) {
-            throw ErrorNegocio.prohibido("Solo conductores y guÃ­as toman servicios.");
+            throw ErrorNegocio.prohibido("Solo conductores y guías toman servicios.");
         }
         if (rol != RolCupo.desdeClaim(solicitud.rol())) {
             throw ErrorNegocio.prohibido("Solo puedes tomar el cupo de tu rol (" + rol.claim() + ").");
@@ -366,7 +366,7 @@ public class CupoService {
         return servicioId + "|" + rol;
     }
 
-    /** Para la eliminaciÃ³n de datos (Ley 21.719): lo que la persona tomÃ³ o rechazÃ³. */
+    /** Para la eliminación de datos (Ley 21.719): lo que la persona tomó o rechazó. */
     @Transactional
     public long borrarDe(String uid) {
         List<CupoTomado> suyos = tomados.findByUid(uid);

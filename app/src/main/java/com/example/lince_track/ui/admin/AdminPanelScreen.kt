@@ -91,6 +91,7 @@ import com.example.lince_track.ui.tutorial.TutorialTarget
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lince_track.data.EquipoSouthboundRepository
 import com.example.lince_track.data.NecesidadRepository
+import com.example.lince_track.data.PasajeroRepository
 import com.example.lince_track.data.ResumenNecesidad
 import com.example.lince_track.ui.detalle.icono
 
@@ -145,6 +146,9 @@ fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
     // donde se agregan. Si falla, las filas simplemente no lo marcan: el detalle sí muestra el error.
     var necesidadesPorReserva by remember { mutableStateOf<Map<String, ResumenNecesidad>>(emptyMap()) }
     LaunchedEffect(Unit) { NecesidadRepository().resumen().onSuccess { necesidadesPorReserva = it } }
+    // Cuántos pasajeros hay cargados por reserva (null si no se pudo consultar: no se muestra el contador).
+    var pasajerosPorReserva by remember { mutableStateOf<Map<String, Int>?>(null) }
+    LaunchedEffect(Unit) { PasajeroRepository().resumen().onSuccess { pasajerosPorReserva = it } }
 
     fun mostrarResultado(resultado: Result<String?>, exito: String? = null) {
         scope.launch {
@@ -339,7 +343,8 @@ fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
                     fila = fila,
                     onClick = { onServiceClick(fila.servicio.id) },
                     onReasignar = { porReasignar = fila.servicio },
-                    necesidades = necesidadesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)]
+                    necesidades = necesidadesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)],
+                    pasajerosCargados = pasajerosPorReserva?.let { it[NecesidadRepository.referenciaDe(fila.servicio)] ?: 0 }
                 )
             }
 
@@ -356,7 +361,8 @@ fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
                         onClick = { onServiceClick(fila.servicio.id) },
                         onReasignar = { porReasignar = fila.servicio },
                         fecha = formatFechaCorta(fila.servicio.fecha, LocalConfiguration.current.locales[0]),
-                        necesidades = necesidadesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)]
+                        necesidades = necesidadesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)],
+                        pasajerosCargados = pasajerosPorReserva?.let { it[NecesidadRepository.referenciaDe(fila.servicio)] ?: 0 }
                     )
                 }
             }
@@ -626,7 +632,9 @@ private fun FilaCard(
     onClick: () -> Unit,
     onReasignar: () -> Unit,
     fecha: String? = null,
-    necesidades: ResumenNecesidad? = null
+    necesidades: ResumenNecesidad? = null,
+    /** Pasajeros cargados en la reserva; null si no se sabe. */
+    pasajerosCargados: Int? = null
 ) {
     val servicio = fila.servicio
     Card(
@@ -662,6 +670,16 @@ private fun FilaCard(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.secondary
+                )
+            }
+            if (pasajerosCargados != null && servicio.pasajeros > 0) {
+                Spacer(modifier = Modifier.height(4.dp))
+                val completos = pasajerosCargados >= servicio.pasajeros
+                Text(
+                    text = stringResource(R.string.admin_pasajeros_cargados, pasajerosCargados, servicio.pasajeros),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (completos) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             if (necesidades != null) {

@@ -11,6 +11,8 @@ import cl.duoc.lince.backend.comun.UsuarioActual;
 import cl.duoc.lince.backend.config.LinceProperties;
 import cl.duoc.lince.backend.lince.LinceClient;
 import cl.duoc.lince.backend.lince.ServicioLince;
+import cl.duoc.lince.backend.pasajero.Pasajero;
+import cl.duoc.lince.backend.pasajero.PasajeroRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,8 +31,8 @@ import java.util.Optional;
 import java.util.Map;
 
 /**
- * Necesidades especiales de los pasajeros de una reserva. Solo CoordinaciÃ³n las registra y borra; el conductor y el
- * guÃ­a las ven mientras atienden ese servicio (mismas reglas de dueÃ±o que los hitos).
+ * Necesidades especiales de los pasajeros de una reserva. Solo Coordinación las registra y borra; el conductor y el
+ * guía las ven mientras atienden ese servicio (mismas reglas de dueño que los hitos).
  *
  * Nunca se escriben el nombre del pasajero ni el detalle en el log: pueden ser datos de salud.
  */
@@ -46,12 +48,14 @@ public class NecesidadService {
     private final Clock reloj;
     private final int diasRetencion;
     private final CupoTomadoRepository cupos;
+    private final PasajeroRepository pasajeros;
 
     public NecesidadService(NecesidadRepository necesidades, LinceClient lince, AsignacionesClient asignaciones,
                             LinceProperties propiedades, Clock reloj,
                             @Value("${lince.privacidad.dias-retencion-necesidades:3}") int diasRetencion,
-                            CupoTomadoRepository cupos) {
+                            CupoTomadoRepository cupos, PasajeroRepository pasajeros) {
         this.cupos = cupos;
+        this.pasajeros = pasajeros;
         this.necesidades = necesidades;
         this.lince = lince;
         this.asignaciones = asignaciones;
@@ -62,6 +66,18 @@ public class NecesidadService {
 
     public List<NecesidadRespuesta> listar(UsuarioActual usuario, long servicioId) {
         ServicioLince servicio = servicio(servicioId);
+        verificarAcceso(usuario, servicio);
+        String referencia = servicio.referenciaReserva();
+        if (referencia == null) return List.of();
+        return necesidades.findByReferenciaReservaAndVenceElGreaterThanEqualOrderByCreadoEnAsc(referencia, hoy())
+                .stream()
+                .map(NecesidadRespuesta::de)
+                .toList();
+    }
+
+    /** Lanza 403 si la persona no atiende el servicio (también lo usan los pasajeros). */
+    public void verificarAcceso(UsuarioActual usuario, ServicioLince servicio) {
+        long servicioId = servicio.id();
         RolCupo rol = RolCupo.desdeClaim(usuario.rol());
         boolean cupoExtra = rol != null && rol != ReglasCupo.rolNatural(servicio);
         Optional<Reemplazo> reemplazo = cupoExtra
@@ -71,14 +87,8 @@ public class NecesidadService {
                 ? Optional.empty()
                 : cupos.findByServicioIdAndRol(servicioId, rol).map(CupoTomado::getUid);
         if (!ReglasNecesidad.puedeVer(usuario, servicio, reemplazo, tomadoPor)) {
-            throw ErrorNegocio.prohibido("Solo quien atiende este servicio ve las necesidades de sus pasajeros.");
+            throw ErrorNegocio.prohibido("Solo quien atiende este servicio ve los pasajeros y sus necesidades.");
         }
-        String referencia = servicio.referenciaReserva();
-        if (referencia == null) return List.of();
-        return necesidades.findByReferenciaReservaAndVenceElGreaterThanEqualOrderByCreadoEnAsc(referencia, hoy())
-                .stream()
-                .map(NecesidadRespuesta::de)
-                .toList();
     }
 
     @Transactional
@@ -99,17 +109,26 @@ public class NecesidadService {
         LocalDate vence = ReglasNecesidad.venceEl(servicio.fechaLocal(), diasRetencion);
         if (!ReglasNecesidad.vigente(vence, hoy)) {
             throw new ErrorNegocio(HttpStatus.UNPROCESSABLE_CONTENT, "SERVICIO_PASADO",
-                    "El servicio ya pasÃ³: no se registran necesidades de servicios terminados.");
+                    "El servicio ya pasó: no se registran necesidades de servicios terminados.");
         }
-        // Si la reserva tiene otro servicio mÃ¡s adelante, todas duran hasta el Ãºltimo.
+        // Si la reserva tiene otro servicio más adelante, todas duran hasta el último.
         LocalDate ultimo = necesidades.ultimoVencimiento(referencia).orElse(vence);
         if (ultimo.isAfter(vence)) {
             vence = ultimo;
         } else {
             necesidades.extenderVencimiento(referencia, vence);
         }
-        NecesidadPasajero guardada = necesidades.save(new NecesidadPasajero(
-                referencia, servicioId, pasajero, s.tipo(), detalle, vence, usuario.uid(), Instant.now(reloj)));
+        Pasajero dePasajero = null;
+        if (s.pasajeroId() != null) {
+            dePasajero = pasajeros.findById(s.pasajeroId())
+                    .filter(p -> referencia.equals(p.getReferenciaReserva()))
+                    .orElseThrow(() -> ErrorNegocio.noEncontrado("El pasajero"));
+            pasajero = dePasajero.getNombre();
+        }
+        NecesidadPasajero nueva = new NecesidadPasajero(
+                referencia, servicioId, pasajero, s.tipo(), detalle, vence, usuario.uid(), Instant.now(reloj));
+        if (dePasajero != null) nueva.setPasajeroId(dePasajero.getId());
+        NecesidadPasajero guardada = necesidades.save(nueva);
         log.info("Necesidad especial registrada: servicio {} tipo {}", servicioId, s.tipo());
         return NecesidadRespuesta.de(guardada);
     }
@@ -133,8 +152,8 @@ public class NecesidadService {
     }
 
     /**
-     * Borra las vencidas todos los dÃ­as a las 04:00. En Cloud Run la instancia puede estar apagada a esa hora: por eso
-     * tambiÃ©n se llama al registrar una nueva, y las vencidas nunca se muestran aunque sigan en la base.
+     * Borra las vencidas todos los días a las 04:00. En Cloud Run la instancia puede estar apagada a esa hora: por eso
+     * también se llama al registrar una nueva, y las vencidas nunca se muestran aunque sigan en la base.
      */
     @Scheduled(cron = "0 0 4 * * *", zone = "America/Santiago")
     @Transactional

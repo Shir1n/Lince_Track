@@ -167,6 +167,29 @@ del otro rol, con id `"<id>-G"` (guía de un transfer o excursión) o `"<id>-C"`
 - El check-in, la posición y las necesidades de un cupo tomado de la bolsa son de quien lo tomó (`ReglasDueno`).
 - En la nube, la cuenta de servicio de Cloud Run ya tiene `roles/datastore.user` (lee y escribe Firestore).
 
+## Pasajeros (`/api/servicios/{id}/pasajeros`)
+
+La API de Southbound solo trae cuántos pasajeros tiene la reserva (`pax`: adultos, niños y total) y el nombre del
+principal (`reserva.nombre`). Mientras no entregue la lista, Coordinación la carga aquí (tabla `pasajeros`, por
+referencia de reserva: el conductor y el guía de un tour ven la misma).
+
+- `GET /api/servicios/{id}/pasajeros` (administrador o quien atiende el servicio): `fuente` (`COORDINACION` o `API`),
+  `adultos`, `ninos`, `total`, `principal`, los `pasajeros` (cada uno con sus `necesidades` y si `subio` en este tramo),
+  las necesidades `sinPasajero` (registradas antes de la lista) y `puedeMarcar` (hoy es el día del servicio).
+- `POST` (solo administrador) con `{ nombre, tipo: ADULTO|NINO, nota? }`: 409 `SIN_CUPO` si ya están todos según `pax`
+  (si adultos y niños suman el total se respeta cada uno; sin total no hay límite) y 422 `SERVICIO_PASADO`.
+  `PUT /api/pasajeros/{id}` cambia nombre, tipo o nota (al renombrar se actualizan sus necesidades) y `DELETE` lo borra
+  con sus necesidades y asistencias.
+- `PUT /api/servicios/{id}/pasajeros/{pasajeroId}/asistencia` con `{ subio }`: solo el día del servicio (si no, 422
+  `FUERA_DE_FECHA`). El tramo es fecha y hora del pickup, así que el EX y el GS del tour comparten lo marcado.
+- `POST /api/servicios/{id}/necesidades` acepta `pasajeroId` (opcional): la necesidad queda bajo ese pasajero.
+- `GET /api/pasajeros/resumen` (administrador): cuántos hay cargados por reserva, sin nombres (contador del Panel).
+- Vencen como las necesidades (`lince.privacidad.dias-retencion-necesidades`, hasta el último servicio de la reserva)
+  y se borran a las 04:05. Al aprobar una solicitud de privacidad, las asistencias quedan sin `marcadoPor`.
+- **Cuando la API traiga la lista:** basta con implementar `FuentePasajerosApi` (hoy `SinListaEnApi` responde vacío).
+  El backend la copia con `idExterno` al consultar, borra lo cargado a mano y responde 409 `LISTA_DE_LA_API` si se
+  intenta agregar, borrar o renombrar; la nota y las necesidades siguen siendo de Coordinación.
+
 ## Reemplazos (asignaciones en Firestore)
 
 Cuando el administrador envía a otra persona, la app guarda `asignaciones/{servicioId}` en Firestore. El backend lo

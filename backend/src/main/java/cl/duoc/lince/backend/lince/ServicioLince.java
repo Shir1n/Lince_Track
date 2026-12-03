@@ -19,13 +19,22 @@ public record ServicioLince(
         Persona guia,
         Persona transportista,
         Asignacion asignacion,
-        Reserva reserva
+        Reserva reserva,
+        Pax pax
 ) {
+
+    /** Sin la cantidad de pasajeros: para los tests y usos que no la necesitan. */
+    public ServicioLince(long id, String tipo, String fecha, String horaPickup, String pickup, String dropoff,
+                         String estadoServicio, Persona guia, Persona transportista, Asignacion asignacion,
+                         Reserva reserva) {
+        this(id, tipo, fecha, horaPickup, pickup, dropoff, estadoServicio, guia, transportista, asignacion, reserva,
+                null);
+    }
 
     /** Sin reserva: para los tests y usos que no la necesitan. */
     public ServicioLince(long id, String tipo, String fecha, String horaPickup, String pickup, String dropoff,
                          String estadoServicio, Persona guia, Persona transportista, Asignacion asignacion) {
-        this(id, tipo, fecha, horaPickup, pickup, dropoff, estadoServicio, guia, transportista, asignacion, null);
+        this(id, tipo, fecha, horaPickup, pickup, dropoff, estadoServicio, guia, transportista, asignacion, null, null);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -36,7 +45,25 @@ public record ServicioLince(
      * reserva, así que la referencia une al conductor y al guía.
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Reserva(String referencia) {}
+    public record Reserva(String referencia, String nombre) {
+        public Reserva(String referencia) {
+            this(referencia, null);
+        }
+    }
+
+    /** Cuántos pasajeros trae la reserva. La API aún no trae la lista con sus nombres (solo el principal). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Pax(int adultos, int ninos, int total) {}
+
+    /**
+     * Nombre del pasajero principal (BkgName), o null si no viene. La API le agrega el tamaño del grupo ("Oliveira
+     * Helen x12"): se quita para proponerlo como nombre.
+     */
+    public String pasajeroPrincipal() {
+        if (reserva == null || reserva.nombre() == null) return null;
+        String nombre = reserva.nombre().trim().replaceAll("\\s+[xX]\\d+$", "").trim();
+        return nombre.isEmpty() ? null : nombre;
+    }
 
     /** Referencia de la reserva sin espacios, o null si la API no la trae. */
     public String referenciaReserva() {

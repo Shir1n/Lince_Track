@@ -11,7 +11,9 @@ data class NecesidadDto(
     val tipo: String = "",
     val detalle: String = "",
     /** Último día en que se muestra (AAAA-MM-DD); después el backend la borra. */
-    val venceEl: String? = null
+    val venceEl: String? = null,
+    /** Pasajero de la lista al que pertenece; null en las registradas antes de la lista. */
+    val pasajeroId: Long? = null
 )
 
 /** Lo que envía Coordinación al registrar una necesidad. */
@@ -19,7 +21,8 @@ data class NecesidadDto(
 data class NecesidadSolicitudDto(
     val pasajero: String,
     val tipo: String,
-    val detalle: String
+    val detalle: String,
+    val pasajeroId: Long? = null
 )
 
 /** Reserva con necesidades vigentes, sin el detalle (para marcar servicios en el Panel). */
