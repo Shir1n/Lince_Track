@@ -61,7 +61,10 @@ class ViewModelsTest {
     private var respuestaAceptar: suspend (String) -> Result<String?> = { Result.success(null) }
     private var respuestaRechazar: suspend (MotivoRechazo) -> Result<String?> = { Result.success(null) }
 
+    private val bolsa = MutableStateFlow<List<Servicio>>(emptyList())
+
     private fun agenda() = AgendaViewModel(
+        disponibles = bolsa,
         servicios = MutableStateFlow(listOf(servicio)),
         aceptarServicio = { id -> aceptados += id; respuestaAceptar(id) },
         rechazarServicio = { _, motivo, _ -> respuestaRechazar(motivo) },
@@ -70,6 +73,30 @@ class ViewModelsTest {
         hoy = { hoy },
         autoCargarBloqueos = false
     )
+
+    @Test
+    fun elCalendarioMuestraLoDeLaBolsaYTomarloAvisa() = runTest(dispatcher) {
+        val libre = Datos.servicio(3100).copy(enBolsa = true)
+        val vm = agenda()
+        assertEquals(listOf(servicio), vm.delCalendario.value)
+
+        // Lo disponible se suma; si ya es de la persona, no se repite.
+        bolsa.value = listOf(libre, servicio.copy(enBolsa = true))
+        advanceUntilIdle()
+        assertEquals(listOf(servicio, libre), vm.delCalendario.value)
+        assertEquals(listOf(servicio), vm.servicios.value)
+
+        vm.tomar(libre)
+        advanceUntilIdle()
+        assertEquals(listOf("3100"), aceptados)
+        assertEquals(UiText.StringResource(R.string.bolsa_tomado), vm.message.value)
+
+        // Aceptar lo asignado no muestra el aviso de la bolsa.
+        vm.limpiarMensaje()
+        vm.aceptar(servicio)
+        advanceUntilIdle()
+        assertNull(vm.message.value)
+    }
 
     @Test
     fun laAgendaPartEnHoyYNavegaEntreMeses() {

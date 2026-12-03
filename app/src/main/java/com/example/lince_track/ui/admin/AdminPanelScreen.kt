@@ -94,6 +94,7 @@ import com.example.lince_track.data.EquipoSouthboundRepository
 import com.example.lince_track.data.NecesidadRepository
 import com.example.lince_track.data.PasajeroRepository
 import com.example.lince_track.data.ResumenNecesidad
+import com.example.lince_track.data.ReglasVehiculo
 import com.example.lince_track.ui.detalle.icono
 
 /**
@@ -723,6 +724,15 @@ private fun FilaCard(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.secondary
+                )
+            }
+            if (ReglasVehiculo.sobrecupo(servicio) > 0) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.admin_sobrecupo, servicio.pasajeros, servicio.vehiculo?.capacidad ?: 0),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.error
                 )
             }
             if (pasajerosCargados != null && servicio.pasajeros > 0) {

@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -68,6 +69,8 @@ import com.example.lince_track.data.Servicio
 import com.example.lince_track.data.ServicioRepository
 import com.example.lince_track.data.formatHora
 import com.example.lince_track.data.formatPrecioCLP
+import com.example.lince_track.data.ReglasVehiculo
+import com.example.lince_track.data.TipoVehiculo
 import com.example.lince_track.ui.components.EstadoServicioBadge
 import com.example.lince_track.ui.components.UltimaPosicionCard
 import com.example.lince_track.ui.components.IncidenciaCard
@@ -450,6 +453,8 @@ private fun PassengersCard(servicio: Servicio) {
                 )
             }
 
+            VehiculoInfo(servicio)
+
             Spacer(modifier = Modifier.height(14.dp))
 
 
@@ -538,6 +543,64 @@ private fun PassengersCard(servicio: Servicio) {
                     )
                 }
             }
+        }
+    }
+}
+
+/** Vehículo que trae la API (tipo, patente y asientos) y un aviso si el grupo no cabe. */
+@Composable
+private fun VehiculoInfo(servicio: Servicio) {
+    val vehiculo = servicio.vehiculo ?: return
+    val tipo = when (TipoVehiculo.desde(vehiculo.tipo)) {
+        TipoVehiculo.SEDAN -> stringResource(R.string.vehiculo_sedan)
+        TipoVehiculo.VAN -> stringResource(R.string.vehiculo_van)
+        TipoVehiculo.MINIBUS -> stringResource(R.string.vehiculo_minibus)
+        TipoVehiculo.BUS -> stringResource(R.string.vehiculo_bus)
+        TipoVehiculo.OTRO -> vehiculo.tipo.trim()
+    }
+    val asientos = vehiculo.capacidad.takeIf { it > 0 }?.let { stringResource(R.string.vehiculo_asientos, it) }
+    val texto = listOf(tipo, vehiculo.patente.trim(), asientos.orEmpty()).filter { it.isNotBlank() }.joinToString(" · ")
+    if (texto.isBlank()) return
+
+    Spacer(modifier = Modifier.height(8.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = Icons.Outlined.DirectionsCar,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.secondary,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = texto,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+
+    if (ReglasVehiculo.sobrecupo(servicio) > 0) {
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(10.dp))
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Warning,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.detalle_sobrecupo, servicio.pasajeros, vehiculo.capacidad),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onErrorContainer
+            )
         }
     }
 }
