@@ -925,6 +925,7 @@ Solo con la app abierta: no te seguimos en segundo plano. Lo que se envía (chec
     <string name="bolsa_disponibles">Disponibles para tomar (%1$d)</string>
     <string name="bolsa_disponibles_ayuda">Servicios de la oficina sin nadie. El primero que acepta se lo queda.</string>
     <string name="bolsa_tomar">Tomar</string>
+    <string name="agenda_disponible_bolsa">Disponible para tomar: el primero que acepta se lo queda</string>
     <string name="bolsa_ver_todos">Ver todos (%1$d)</string>
     <string name="bolsa_ver_menos">Ver menos</string>
     <string name="bolsa_pasajeros_origen">%1$d pax · %2$s</string>

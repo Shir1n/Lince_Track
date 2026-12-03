@@ -81,6 +81,7 @@ import com.example.lince_track.data.formatPrecioCLP
 import com.example.lince_track.data.servicios.ServicioMapper
 import com.example.lince_track.ui.agenda.AgendaViewModel
 import com.example.lince_track.ui.components.EstadoServicioBadge
+import com.example.lince_track.ui.components.PlazoAceptarChip
 import com.example.lince_track.ui.components.RejectServicioDialog
 import java.time.LocalDate
 import java.time.YearMonth
@@ -115,6 +116,8 @@ fun CalendarioScreen(
     rol: Rol? = null
 ) {
     val servicios by viewModel.servicios.collectAsState()
+    // Lo de la persona más lo disponible en la bolsa (los puntos del mes y la agenda del día).
+    val delCalendario by viewModel.delCalendario.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
     val month by viewModel.month.collectAsState()
     val processingIds by viewModel.processingIds.collectAsState()
@@ -138,7 +141,7 @@ fun CalendarioScreen(
         }
     }
 
-    val serviciosPorFecha = remember(servicios) { servicios.groupBy { it.fecha } }
+    val serviciosPorFecha = remember(delCalendario) { delCalendario.groupBy { it.fecha } }
     // El administrador ve servicios de varias personas: que coincidan en hora no es un conflicto.
     val rolSesion by AuthRepository.rolActual.collectAsState()
     val rolActual = rol ?: rolSesion
@@ -213,11 +216,11 @@ fun CalendarioScreen(
                 TutorialTarget(TutorialPasos.CALENDARIO_DIA) {
                     AgendaDelDia(
                         fecha = selectedDate,
-                        servicios = servicios,
+                        servicios = delCalendario,
                         filtro = filtro,
                         conflictoIds = conflictos,
                         processingIds = processingIds,
-                        onAceptar = viewModel::aceptar,
+                        onAceptar = { if (it.enBolsa) viewModel.tomar(it) else viewModel.aceptar(it) },
                         onRechazar = { rechazoPendiente = it },
                         onVerDetalle = onServiceClick
                     )
@@ -929,6 +932,21 @@ private fun AgendaCard(
                 )
             }
 
+            if (servicio.enBolsa) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.agenda_disponible_bolsa),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            } else {
+                servicio.plazoAceptar?.let { plazo ->
+                    Spacer(modifier = Modifier.height(8.dp))
+                    PlazoAceptarChip(plazo)
+                }
+            }
+
             if (enConflicto && servicio.estado == EstadoServicio.ACEPTADO) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -983,9 +1001,13 @@ private fun AgendaCard(
                                     containerColor = MaterialTheme.colorScheme.secondary
                                 )
                             ) {
-                                Text(stringResource(R.string.accion_aceptar), fontWeight = FontWeight.Bold)
+                                Text(
+                                    stringResource(if (servicio.enBolsa) R.string.bolsa_tomar else R.string.accion_aceptar),
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
-                            OutlinedButton(
+                            // Lo de la bolsa no se rechaza: simplemente no se toma.
+                            if (!servicio.enBolsa) OutlinedButton(
                                 onClick = onRechazar,
                                 shape = RoundedCornerShape(50),
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
