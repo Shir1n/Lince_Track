@@ -38,7 +38,8 @@ fun PestanasPrincipales(
     onServiceClick: (String) -> Unit,
     onRouteClick: (String) -> Unit,
     onLogout: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenInformes: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     BackHandler(enabled = pagerState.currentPage != 0) {
@@ -52,7 +53,10 @@ fun PestanasPrincipales(
         when (rol) {
             Rol.ADMINISTRADOR -> {
                 when (pagina) {
-                    0 -> AdminPanelScreen(onServiceClick = onServiceClick)
+                    0 -> AdminPanelScreen(
+                        onServiceClick = onServiceClick,
+                        onOpenInformes = onOpenInformes
+                    )
                     1 -> AdminResumenScreen()
                     2 -> CalendarioScreen(onServiceClick = onServiceClick)
                     else -> AdminPerfilScreen(onLogout = onLogout, onOpenSettings = onOpenSettings)

@@ -217,6 +217,18 @@ fun DetalleServicioScreen(
                         Unit
                     }.takeIf { rolActual == Rol.ADMINISTRADOR }
                 )
+                rolActual?.let { rol ->
+                    if (!servicio.enBolsa && com.example.lince_track.data.ReglasInforme.debeMostrarTarjeta(rol, checkins[servicio.id])) {
+                        TutorialTarget(TutorialPasos.DETALLE_INFORME) {
+                            InformeViajeCard(
+                                servicio = servicio,
+                                checkin = checkins[servicio.id],
+                                rolActual = rol,
+                                onMensaje = { texto -> scope.launch { snackbarHostState.showSnackbar(texto) } }
+                            )
+                        }
+                    }
+                }
             }
 
             TutorialTarget(TutorialPasos.DETALLE_ACCIONES) {

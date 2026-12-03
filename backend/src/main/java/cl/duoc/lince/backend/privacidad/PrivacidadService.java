@@ -3,6 +3,7 @@ package cl.duoc.lince.backend.privacidad;
 import cl.duoc.lince.backend.cupo.CupoService;
 import cl.duoc.lince.backend.bloqueo.BloqueoRepository;
 import cl.duoc.lince.backend.hito.HitoRepository;
+import cl.duoc.lince.backend.informe.InformeService;
 import cl.duoc.lince.backend.pasajero.PasajeroService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,10 +20,12 @@ public class PrivacidadService {
 
     private final CupoService cupos;
     private final PasajeroService pasajeros;
+    private final InformeService informes;
 
     public PrivacidadService(HitoRepository hitos, BloqueoRepository bloqueos, CupoService cupos,
-                             PasajeroService pasajeros) {
+                             PasajeroService pasajeros, InformeService informes) {
         this.pasajeros = pasajeros;
+        this.informes = informes;
         this.hitos = hitos;
         this.bloqueos = bloqueos;
         this.cupos = cupos;
@@ -38,9 +41,10 @@ public class PrivacidadService {
         long cantidadBloqueos = bloqueos.deleteByUid(uid);
         long cantidadCupos = cupos.borrarDe(uid);
         long asistencias = pasajeros.borrarDe(uid);
+        long informesAnonimizados = informes.anonimizarDe(uid);
         // Sin coordenadas ni nombres en el log: solo cuántos registros se borraron.
-        log.info("Datos borrados por solicitud de privacidad: {} hitos, {} bloqueos, {} cupos y {} asistencias anonimizadas",
-                cantidadHitos, cantidadBloqueos, cantidadCupos, asistencias);
+        log.info("Datos borrados por solicitud de privacidad: {} hitos, {} bloqueos, {} cupos, {} asistencias y {} informes anonimizados",
+                cantidadHitos, cantidadBloqueos, cantidadCupos, asistencias, informesAnonimizados);
         return new DatosBorrados(uid, cantidadHitos, cantidadBloqueos);
     }
 }

@@ -13,4 +13,10 @@ public final class HitosDePrueba {
         hito.asignarResultado(ResultadoHito.VERIFICADO);
         return hito;
     }
+
+    public static Hito checkOut(String clave, String uid, long servicioId, Instant registradoEn) {
+        Hito hito = new Hito(clave, uid, servicioId, TipoHito.CHECK_OUT, -41.3167, -72.9833, 8, registradoEn);
+        hito.asignarResultado(ResultadoHito.VERIFICADO);
+        return hito;
+    }
 }

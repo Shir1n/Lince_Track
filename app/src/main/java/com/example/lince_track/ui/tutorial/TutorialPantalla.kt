@@ -15,6 +15,7 @@ enum class TutorialPantalla(val clave: String) {
     PERFIL("perfil"),
     ADMIN_RESUMEN("admin_resumen"),
     ADMIN_PERFIL("admin_perfil"),
+    ADMIN_INFORMES("admin_informes"),
     TERMINADOS("terminados"),
     DETALLE("detalle"),
     RUTA("ruta"),

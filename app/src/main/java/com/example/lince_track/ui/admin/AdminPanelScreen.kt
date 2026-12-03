@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
@@ -101,7 +102,10 @@ import com.example.lince_track.ui.detalle.icono
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
+fun AdminPanelScreen(
+    onServiceClick: (String) -> Unit = {},
+    onOpenInformes: () -> Unit = {}
+) {
     val servicios by ServicioRepository.servicios.collectAsState()
     val respuestas by ServicioRepository.respuestas.collectAsState()
     val checkins by ServicioRepository.checkins.collectAsState()
@@ -149,6 +153,8 @@ fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
     // Cuántos pasajeros hay cargados por reserva (null si no se pudo consultar: no se muestra el contador).
     var pasajerosPorReserva by remember { mutableStateOf<Map<String, Int>?>(null) }
     LaunchedEffect(Unit) { PasajeroRepository().resumen().onSuccess { pasajerosPorReserva = it } }
+    var informesPorReserva by remember { mutableStateOf<Map<String, com.example.lince_track.data.ResumenInformeReserva>>(emptyMap()) }
+    LaunchedEffect(Unit) { com.example.lince_track.data.InformeRepository().resumen().onSuccess { informesPorReserva = it } }
 
     fun mostrarResultado(resultado: Result<String?>, exito: String? = null) {
         scope.launch {
@@ -216,6 +222,50 @@ fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
 
             // Solicitudes de eliminación de datos (Ley 21.719): solo si hay pendientes.
             SolicitudesPrivacidadAdmin()
+
+            // Acceso directo a la bandeja de Informes Post-Viaje (Por persona y Por viaje).
+            val totalInformes = informesPorReserva.values.sumOf { it.total }
+            TutorialTarget(TutorialPasos.ADMIN_INFORMES_CARD) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onOpenInformes),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Description,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.admin_informes_titulo),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = if (totalInformes > 0) {
+                                    stringResource(R.string.admin_informes_entrada_conteo, totalInformes, informesPorReserva.size)
+                                } else {
+                                    stringResource(R.string.admin_informes_entrada_sub)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
 
             if (incidenciasAbiertas.isNotEmpty()) {
                 Text(
@@ -344,7 +394,8 @@ fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
                     onClick = { onServiceClick(fila.servicio.id) },
                     onReasignar = { porReasignar = fila.servicio },
                     necesidades = necesidadesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)],
-                    pasajerosCargados = pasajerosPorReserva?.let { it[NecesidadRepository.referenciaDe(fila.servicio)] ?: 0 }
+                    pasajerosCargados = pasajerosPorReserva?.let { it[NecesidadRepository.referenciaDe(fila.servicio)] ?: 0 },
+                    informesRecibidos = informesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)]?.total ?: 0
                 )
             }
 
@@ -362,7 +413,8 @@ fun AdminPanelScreen(onServiceClick: (String) -> Unit = {}) {
                         onReasignar = { porReasignar = fila.servicio },
                         fecha = formatFechaCorta(fila.servicio.fecha, LocalConfiguration.current.locales[0]),
                         necesidades = necesidadesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)],
-                        pasajerosCargados = pasajerosPorReserva?.let { it[NecesidadRepository.referenciaDe(fila.servicio)] ?: 0 }
+                        pasajerosCargados = pasajerosPorReserva?.let { it[NecesidadRepository.referenciaDe(fila.servicio)] ?: 0 },
+                        informesRecibidos = informesPorReserva[NecesidadRepository.referenciaDe(fila.servicio)]?.total ?: 0
                     )
                 }
             }
@@ -634,7 +686,8 @@ private fun FilaCard(
     fecha: String? = null,
     necesidades: ResumenNecesidad? = null,
     /** Pasajeros cargados en la reserva; null si no se sabe. */
-    pasajerosCargados: Int? = null
+    pasajerosCargados: Int? = null,
+    informesRecibidos: Int = 0
 ) {
     val servicio = fila.servicio
     Card(
@@ -680,6 +733,15 @@ private fun FilaCard(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = if (completos) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (informesRecibidos > 0) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.admin_informes_badge, informesRecibidos),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
             if (necesidades != null) {
