@@ -53,10 +53,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.example.lince_track.data.AuthRepository
 import com.example.lince_track.data.Rol
+import com.example.lince_track.data.privacidad.PrivacidadRepository
 import com.example.lince_track.data.version.ControlVersionRepository
 import com.example.lince_track.data.version.EstadoAvisoVersion
 import com.example.lince_track.ui.admin.AdminPanelScreen
@@ -76,6 +78,13 @@ import com.example.lince_track.ui.perfil.PerfilRealScreen
 import com.example.lince_track.ui.ruta.RutaMapaScreen
 import com.example.lince_track.ui.theme.BarraSuperior
 import com.example.lince_track.ui.theme.SinEscalaDeLaApp
+import com.example.lince_track.ui.tutorial.TutorialController
+import com.example.lince_track.ui.tutorial.TutorialPantalla
+import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialTarget
+import com.example.lince_track.ui.tutorial.debeMostrarTutorial
+import com.example.lince_track.ui.tutorial.reiniciarTutoriales
+import kotlinx.coroutines.delay
 
 private fun getBottomNavIndex(route: String?): Int {
     return when (route) {
@@ -174,6 +183,49 @@ internal fun bottomNavItems(rol: Rol?): List<BottomNavItem> = when (rol) {
     )
 }
 
+/** Pantalla del tutorial que corresponde a la ruta y a la página actual del pager. */
+private fun pantallaTutorial(rol: Rol?, route: String?, pagina: Int): TutorialPantalla? {
+    if (route == Routes.MAIN) {
+        return when (rol) {
+            Rol.ADMINISTRADOR -> when (pagina) {
+                0 -> TutorialPantalla.ADMIN_PANEL
+                1 -> TutorialPantalla.ADMIN_RESUMEN
+                2 -> TutorialPantalla.CALENDARIO
+                else -> TutorialPantalla.ADMIN_PERFIL
+            }
+            Rol.GUIA -> when (pagina) {
+                0 -> TutorialPantalla.GUIA_ASIGNACIONES
+                1 -> TutorialPantalla.CALENDARIO
+                2 -> TutorialPantalla.ALERTAS
+                else -> TutorialPantalla.PERFIL
+            }
+            else -> when (pagina) {
+                0 -> TutorialPantalla.SERVICIOS
+                1 -> TutorialPantalla.CALENDARIO
+                2 -> TutorialPantalla.ALERTAS
+                else -> TutorialPantalla.PERFIL
+            }
+        }
+    }
+
+    return when (route) {
+        Routes.DETALLE_SERVICIO -> TutorialPantalla.DETALLE
+        Routes.RUTA_MAPA -> TutorialPantalla.RUTA
+        Routes.TERMINADOS -> TutorialPantalla.TERMINADOS
+        Routes.AJUSTES -> TutorialPantalla.AJUSTES
+        Routes.SERVICIOS -> TutorialPantalla.SERVICIOS
+        Routes.CALENDARIO -> TutorialPantalla.CALENDARIO
+        Routes.ALERTAS -> TutorialPantalla.ALERTAS
+        Routes.PERFIL -> TutorialPantalla.PERFIL
+        Routes.ADMIN_RESUMEN -> TutorialPantalla.ADMIN_RESUMEN
+        Routes.ADMIN_PERFIL -> TutorialPantalla.ADMIN_PERFIL
+        Routes.GUIA_PERFIL -> TutorialPantalla.PERFIL
+        Routes.GUIA_ASIGNACIONES -> TutorialPantalla.GUIA_ASIGNACIONES
+        Routes.ADMIN_PANEL -> TutorialPantalla.ADMIN_PANEL
+        else -> null
+    }
+}
+
 @Composable
 fun AppNavHost(navController: NavHostController = rememberNavController()) {
     val context = LocalContext.current
@@ -187,9 +239,19 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
     }
     val scope = rememberCoroutineScope()
     var estadoAvisoVersion by remember { mutableStateOf<EstadoAvisoVersion>(EstadoAvisoVersion.Ninguno) }
+    var versionEvaluada by remember { mutableStateOf(false) }
+    val mostrandoPrivacidad by PrivacidadRepository.debeMostrarAviso(context).collectAsState(initial = true)
+    var pantallaParaTutorialClave by rememberSaveable { mutableStateOf<String?>(null) }
+    val pantallaActual = pantallaTutorial(rol, currentRoute, pagerState.currentPage)
+
+    fun abrirAjustes() {
+        pantallaParaTutorialClave = pantallaActual?.clave
+        navController.navigate(Routes.AJUSTES)
+    }
 
     LaunchedEffect(Unit) {
         estadoAvisoVersion = ControlVersionRepository.evaluarAlIniciar(context)
+        versionEvaluada = true
     }
 
     // Si Android mató el proceso, la navegación se restaura sin pasar por el login:
@@ -204,6 +266,33 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         // Al volver al login (cierre de sesión) el pager vuelve a la primera pestaña.
         if (currentRoute == Routes.LOGIN) {
             pagerState.scrollToPage(0)
+        }
+    }
+
+    // Tutorial: la primera vez que se entra a cada pantalla se muestra su recorrido corto.
+    LaunchedEffect(rol, pantallaActual, versionEvaluada, estadoAvisoVersion, mostrandoPrivacidad) {
+        val rolActual = rol ?: return@LaunchedEffect
+        val pantalla = pantallaActual ?: return@LaunchedEffect
+        if (!versionEvaluada || estadoAvisoVersion != EstadoAvisoVersion.Ninguno || mostrandoPrivacidad) {
+            return@LaunchedEffect
+        }
+        if (TutorialController.visible) return@LaunchedEffect
+        if (!context.debeMostrarTutorial(rolActual, pantalla)) return@LaunchedEffect
+
+        // Si la persona cambia de pantalla durante la espera, el efecto se cancela y se
+        // vuelve a intentar al regresar, sin marcar esa pantalla como vista.
+        delay(700)
+        if (!TutorialController.visible &&
+            pantallaTutorial(rol, currentRoute, pagerState.currentPage) == pantalla
+        ) {
+            TutorialController.iniciar(rolActual, pantalla)
+        }
+    }
+
+    // Si la persona cambia de pantalla, el recorrido anterior no debe quedar colgado.
+    LaunchedEffect(pantallaActual) {
+        if (TutorialController.visible && TutorialController.pantalla != pantallaActual) {
+            TutorialController.terminar()
         }
     }
 
@@ -246,47 +335,49 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         containerColor = containerColor,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ) {
-                    items.forEachIndexed { index, item ->
-                        val seleccionado = pagerState.currentPage == index
-                        NavigationBarItem(
-                            selected = seleccionado,
-                            onClick = {
-                                if (pagerState.currentPage != index) {
-                                    scope.launch { pagerState.animateScrollToPage(index) }
-                                }
-                            },
-                            icon = {
-                                Icon(
-                                    imageVector = item.icon,
-                                    contentDescription = androidx.compose.ui.res.stringResource(item.labelRes)
-                                )
-                            },
-                            label = {
-                                // La barra tiene alto fijo: sus textos no crecen con la letra de la app (solo con la
-                                // del celular) y siempre van en una línea, centrados bajo el ícono.
-                                SinEscalaDeLaApp {
-                                    Text(
-                                        text = androidx.compose.ui.res.stringResource(item.labelRes),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = if (seleccionado) FontWeight.Bold else FontWeight.Medium,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        textAlign = TextAlign.Center
+                TutorialTarget(TutorialPasos.NAV) {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ) {
+                        items.forEachIndexed { index, item ->
+                            val seleccionado = pagerState.currentPage == index
+                            NavigationBarItem(
+                                selected = seleccionado,
+                                onClick = {
+                                    if (pagerState.currentPage != index) {
+                                        scope.launch { pagerState.animateScrollToPage(index) }
+                                    }
+                                },
+                                icon = {
+                                    Icon(
+                                        imageVector = item.icon,
+                                        contentDescription = androidx.compose.ui.res.stringResource(item.labelRes)
                                     )
-                                }
-                            },
-                            alwaysShowLabel = true,
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onSecondary,
-                                selectedTextColor = MaterialTheme.colorScheme.secondary,
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                indicatorColor = MaterialTheme.colorScheme.secondary
+                                },
+                                label = {
+                                    // La barra tiene alto fijo: sus textos no crecen con la letra de la app (solo con la
+                                    // del celular) y siempre van en una línea, centrados bajo el ícono.
+                                    SinEscalaDeLaApp {
+                                        Text(
+                                            text = androidx.compose.ui.res.stringResource(item.labelRes),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = if (seleccionado) FontWeight.Bold else FontWeight.Medium,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                },
+                                alwaysShowLabel = true,
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onSecondary,
+                                    selectedTextColor = MaterialTheme.colorScheme.secondary,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    indicatorColor = MaterialTheme.colorScheme.secondary
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }
@@ -326,7 +417,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                             popUpTo(0) { inclusive = true }
                         }
                     },
-                    onOpenSettings = { navController.navigate(Routes.AJUSTES) }
+                    onOpenSettings = { abrirAjustes() }
                 )
             }
             composable(
@@ -381,7 +472,31 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(Routes.AJUSTES) {
-                AjustesScreen(onBack = { navController.popBackStack() })
+                AjustesScreen(
+                    onBack = {
+                        pantallaParaTutorialClave = null
+                        navController.popBackStack()
+                    },
+                    onVerTutorial = {
+                        val destinoGuardado = TutorialPantalla.entries.find { it.clave == pantallaParaTutorialClave }
+                        navController.popBackStack()
+                        pantallaParaTutorialClave = null
+                        scope.launch {
+                            delay(600)
+                            val rutaActual = navController.currentBackStackEntry?.destination?.route
+                            val actual = pantallaTutorial(rol, rutaActual, pagerState.currentPage)
+                            val destino = destinoGuardado ?: actual
+                            if (!TutorialController.visible && destino != null && actual == destino) {
+                                rol?.let { TutorialController.iniciar(it, destino) }
+                            }
+                        }
+                    },
+                    onReiniciarTutoriales = {
+                        scope.launch {
+                            rol?.let { context.reiniciarTutoriales(it) }
+                        }
+                    }
+                )
             }
 
             composable(Routes.TERMINADOS) {
@@ -427,7 +542,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                             popUpTo(0) { inclusive = true }
                         }
                     },
-                    onOpenSettings = { navController.navigate(Routes.AJUSTES) }
+                    onOpenSettings = { abrirAjustes() }
                 )
             }
 
@@ -464,7 +579,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                             popUpTo(0) { inclusive = true }
                         }
                     },
-                    onOpenSettings = { navController.navigate(Routes.AJUSTES) }
+                    onOpenSettings = { abrirAjustes() }
                 )
             }
         }

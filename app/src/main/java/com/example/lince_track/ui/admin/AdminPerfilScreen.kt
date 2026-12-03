@@ -72,6 +72,8 @@ import com.example.lince_track.ui.perfil.MiniDatoPerfil
 import com.example.lince_track.ui.perfil.MiniDatoVehiculo
 import com.example.lince_track.ui.perfil.TituloSeccion
 import com.example.lince_track.ui.theme.BarraSuperior
+import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialTarget
 import java.time.LocalDate
 
 /**
@@ -130,14 +132,15 @@ internal fun AdminPerfilContenido(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(BarraSuperior.fondo)
-                .height(43.dp)
-                .padding(horizontal = 14.dp),
-            contentAlignment = Alignment.CenterStart
-        ) {
+        TutorialTarget(TutorialPasos.ADMIN_PERFIL_TOP_BAR) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(BarraSuperior.fondo)
+                    .height(43.dp)
+                    .padding(horizontal = 14.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(28.dp)
@@ -163,6 +166,7 @@ internal fun AdminPerfilContenido(
                 }
             }
         }
+        }
 
         Column(
             modifier = Modifier
@@ -171,54 +175,58 @@ internal fun AdminPerfilContenido(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            TarjetaAdmin {
-                Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    AvatarPerfil()
-                    Spacer(Modifier.height(8.dp))
-                    Text(nombre, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
-                    Text(stringResource(R.string.admin_perfil_cargo), style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(14.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
-                            .padding(vertical = 10.dp, horizontal = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        MiniDatoPerfil(stringResource(R.string.perfil_cuenta), rolLabel)
-                        MiniDatoPerfil(stringResource(R.string.perfil_oficina), "Puerto Varas")
+            TutorialTarget(TutorialPasos.ADMIN_PERFIL_CABECERA) {
+                TarjetaAdmin {
+                    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        AvatarPerfil()
+                        Spacer(Modifier.height(8.dp))
+                        Text(nombre, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.admin_perfil_cargo), style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(14.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
+                                .padding(vertical = 10.dp, horizontal = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            MiniDatoPerfil(stringResource(R.string.perfil_cuenta), rolLabel)
+                            MiniDatoPerfil(stringResource(R.string.perfil_oficina), "Puerto Varas")
+                        }
                     }
                 }
             }
 
-            TarjetaAdmin {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Today, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(9.dp))
-                    TituloSeccion(stringResource(R.string.admin_perfil_operacion_hoy))
-                }
-                Text(stringResource(R.string.admin_perfil_operacion_desc), style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EstadisticaPerfil(Icons.Outlined.Event, serviciosHoy.size.toString(), stringResource(R.string.admin_perfil_servicios),
-                        MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.secondary,
-                        MaterialTheme.colorScheme.onSecondary, Modifier.weight(1f))
-                    EstadisticaPerfil(Icons.Outlined.Warning, abiertas.toString(), stringResource(R.string.admin_perfil_incidencias),
-                        MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.tertiary,
-                        MaterialTheme.colorScheme.onTertiary, Modifier.weight(1f),
-                        MaterialTheme.colorScheme.onTertiaryContainer)
-                    EstadisticaPerfil(Icons.Outlined.Cancel, totales.rechazados.toString(), stringResource(R.string.admin_perfil_rechazos),
-                        MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.secondary,
-                        MaterialTheme.colorScheme.onSecondary, Modifier.weight(1f))
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MiniDatoVehiculo(Icons.Outlined.ThumbUp, stringResource(R.string.admin_total_aceptados),
-                        totales.aceptados.toString(), Modifier.weight(1f))
-                    MiniDatoVehiculo(Icons.Outlined.CheckCircle, stringResource(R.string.admin_total_terminados),
-                        totales.terminados.toString(), Modifier.weight(1f))
+            TutorialTarget(TutorialPasos.ADMIN_PERFIL_OPERACION) {
+                TarjetaAdmin {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Today, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(9.dp))
+                        TituloSeccion(stringResource(R.string.admin_perfil_operacion_hoy))
+                    }
+                    Text(stringResource(R.string.admin_perfil_operacion_desc), style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(14.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        EstadisticaPerfil(Icons.Outlined.Event, serviciosHoy.size.toString(), stringResource(R.string.admin_perfil_servicios),
+                            MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.secondary,
+                            MaterialTheme.colorScheme.onSecondary, Modifier.weight(1f))
+                        EstadisticaPerfil(Icons.Outlined.Warning, abiertas.toString(), stringResource(R.string.admin_perfil_incidencias),
+                            MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.tertiary,
+                            MaterialTheme.colorScheme.onTertiary, Modifier.weight(1f),
+                            MaterialTheme.colorScheme.onTertiaryContainer)
+                        EstadisticaPerfil(Icons.Outlined.Cancel, totales.rechazados.toString(), stringResource(R.string.admin_perfil_rechazos),
+                            MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.secondary,
+                            MaterialTheme.colorScheme.onSecondary, Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MiniDatoVehiculo(Icons.Outlined.ThumbUp, stringResource(R.string.admin_total_aceptados),
+                            totales.aceptados.toString(), Modifier.weight(1f))
+                        MiniDatoVehiculo(Icons.Outlined.CheckCircle, stringResource(R.string.admin_total_terminados),
+                            totales.terminados.toString(), Modifier.weight(1f))
+                    }
                 }
             }
 
@@ -245,24 +253,26 @@ internal fun AdminPerfilContenido(
                 FilaDatoPersonal(stringResource(R.string.perfil_rol), rolLabel, Icons.Outlined.Badge)
             }
 
-            TarjetaAdmin {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(9.dp))
-                    TituloSeccion(stringResource(R.string.perfil_ajustes_soporte))
+            TutorialTarget(TutorialPasos.ADMIN_PERFIL_AJUSTES) {
+                TarjetaAdmin {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(9.dp))
+                        TituloSeccion(stringResource(R.string.perfil_ajustes_soporte))
+                    }
+                    AjusteNavegacionPerfil(
+                        icono = Icons.Outlined.Palette,
+                        titulo = stringResource(R.string.perfil_ajustes_apariencia),
+                        descripcion = stringResource(R.string.perfil_ajustes_apariencia_desc),
+                        onClick = onOpenSettings
+                    )
+                    AjusteNavegacionPerfil(
+                        icono = Icons.Outlined.SupportAgent,
+                        titulo = stringResource(R.string.perfil_contactar_soporte),
+                        descripcion = stringResource(R.string.perfil_contactar_soporte_desc),
+                        onClick = { mostrarSoporte = true }
+                    )
                 }
-                AjusteNavegacionPerfil(
-                    icono = Icons.Outlined.Palette,
-                    titulo = stringResource(R.string.perfil_ajustes_apariencia),
-                    descripcion = stringResource(R.string.perfil_ajustes_apariencia_desc),
-                    onClick = onOpenSettings
-                )
-                AjusteNavegacionPerfil(
-                    icono = Icons.Outlined.SupportAgent,
-                    titulo = stringResource(R.string.perfil_contactar_soporte),
-                    descripcion = stringResource(R.string.perfil_contactar_soporte_desc),
-                    onClick = { mostrarSoporte = true }
-                )
             }
 
             Button(

@@ -28,6 +28,8 @@ import com.example.lince_track.R
 import com.example.lince_track.data.ServicioRepository
 import com.example.lince_track.ui.components.AvisoServiciosCard
 import com.example.lince_track.ui.theme.BarraSuperior
+import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialTarget
 import com.example.lince_track.ui.components.tituloVisible
 
 enum class FiltroAlertas(val label: String, @param:StringRes val labelRes: Int) {
@@ -63,10 +65,12 @@ fun AlertasScreen(onServiceClick: (String) -> Unit = {}) {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        AlertasHeader(
-            filtroSeleccionado = filtroSeleccionado,
-            onSeleccionarFiltro = { filtroSeleccionado = it }
-        )
+        TutorialTarget(TutorialPasos.ALERTAS_TOP_BAR) {
+            AlertasHeader(
+                filtroSeleccionado = filtroSeleccionado,
+                onSeleccionarFiltro = { filtroSeleccionado = it }
+            )
+        }
 
         Column(
             modifier = Modifier
@@ -75,37 +79,45 @@ fun AlertasScreen(onServiceClick: (String) -> Unit = {}) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            error?.let { AvisoServiciosCard(it) }
+            error?.let {
+                TutorialTarget(TutorialPasos.ALERTAS_LISTA, activo = alertasFiltradas.isEmpty()) {
+                    AvisoServiciosCard(it)
+                }
+            }
 
             if (alertasFiltradas.isEmpty() && error == null) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(28.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                TutorialTarget(TutorialPasos.ALERTAS_LISTA) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.NotificationsNone,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(36.dp)
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(R.string.alertas_vacio),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(28.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.NotificationsNone,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(36.dp)
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(R.string.alertas_vacio),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             } else {
-                alertasFiltradas.forEach { alerta ->
-                    AlertaCard(alerta = alerta, onClick = { onServiceClick(alerta.servicioId) })
+                alertasFiltradas.forEachIndexed { indice, alerta ->
+                    TutorialTarget(TutorialPasos.ALERTAS_LISTA, activo = indice == 0) {
+                        AlertaCard(alerta = alerta, onClick = { onServiceClick(alerta.servicioId) })
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))

@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SegmentedButton
@@ -69,9 +71,15 @@ import com.example.lince_track.util.LinceLogConsoleDialog
 import com.example.lince_track.util.LinceLogger
 import kotlinx.coroutines.launch
 import com.example.lince_track.ui.theme.BarraSuperior
+import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialTarget
 
 @Composable
-fun AjustesScreen(onBack: () -> Unit = {}) {
+fun AjustesScreen(
+    onBack: () -> Unit = {},
+    onVerTutorial: () -> Unit = {},
+    onReiniciarTutoriales: () -> Unit = {}
+) {
     val context = LocalContext.current
     val themeMode by context.themeModeFlow.collectAsState(initial = ThemeMode.SYSTEM)
     val tamanoLetra by context.tamanoLetraFlow.collectAsState(initial = TamanoLetra.NORMAL)
@@ -84,6 +92,7 @@ fun AjustesScreen(onBack: () -> Unit = {}) {
     var versionRemotaPendiente by remember { mutableStateOf<InfoVersion?>(null) }
     var verificandoVersion by remember { mutableStateOf(false) }
     var mostrarPrivacidad by remember { mutableStateOf(false) }
+    var tutorialReiniciado by remember { mutableStateOf(false) }
     val versionLocal = ControlVersionRepository.versionLocal
     val scope = rememberCoroutineScope()
 
@@ -92,7 +101,9 @@ fun AjustesScreen(onBack: () -> Unit = {}) {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        AjustesTopBar(onBack)
+        TutorialTarget(TutorialPasos.AJUSTES_TOP_BAR) {
+            AjustesTopBar(onBack)
+        }
 
         Column(
             modifier = Modifier
@@ -109,31 +120,33 @@ fun AjustesScreen(onBack: () -> Unit = {}) {
             )
 
             // Primero el tamaño de letra (lo que más necesita un conductor mayor) y después el tema.
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+            TutorialTarget(TutorialPasos.AJUSTES_APARIENCIA) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.letra_titulo),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    SelectorTamanoLetra(
-                        actual = tamanoLetra,
-                        onElegir = { tamano ->
-                            LinceLogger.i("AJUSTES", "Cambio de tamaño de letra a ${tamano.name}")
-                            scope.launch { context.setTamanoLetra(tamano) }
-                        }
-                    )
-                    // Toda la app cambia al instante: el ejemplo muestra cómo se leerá un servicio del día.
-                    EjemploServicio()
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.letra_titulo),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        SelectorTamanoLetra(
+                            actual = tamanoLetra,
+                            onElegir = { tamano ->
+                                LinceLogger.i("AJUSTES", "Cambio de tamaño de letra a ${tamano.name}")
+                                scope.launch { context.setTamanoLetra(tamano) }
+                            }
+                        )
+                        // Toda la app cambia al instante: el ejemplo muestra cómo se leerá un servicio del día.
+                        EjemploServicio()
+                    }
                 }
             }
 
@@ -171,33 +184,102 @@ fun AjustesScreen(onBack: () -> Unit = {}) {
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+            TutorialTarget(TutorialPasos.AJUSTES_IDIOMA) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.cd_cambiar_idioma),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.idioma_actual, appLanguage.label()),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        LanguageSwitcherButton()
+                    }
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.tutorial_ayuda_titulo),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            TutorialTarget(TutorialPasos.AJUSTES_AYUDA) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                         Text(
-                            text = stringResource(R.string.cd_cambiar_idioma),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.idioma_actual, appLanguage.label()),
-                            style = MaterialTheme.typography.bodySmall,
+                            text = stringResource(R.string.tutorial_ayuda_desc),
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        Button(
+                            onClick = onVerTutorial,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.secondary,
+                                contentColor = MaterialTheme.colorScheme.onSecondary
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.tutorial_ver),
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                onReiniciarTutoriales()
+                                tutorialReiniciado = true
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.tutorial_reiniciar),
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        if (tutorialReiniciado) {
+                            Text(
+                                text = stringResource(R.string.tutorial_reiniciado),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                        }
                     }
-                    LanguageSwitcherButton()
                 }
             }
 
@@ -208,36 +290,38 @@ fun AjustesScreen(onBack: () -> Unit = {}) {
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+            TutorialTarget(TutorialPasos.AJUSTES_PRIVACIDAD) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Text(
-                        text = stringResource(R.string.privacidad_titulo),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(R.string.privacidad_ajustes_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    OutlinedButton(
-                        onClick = { mostrarPrivacidad = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(text = stringResource(R.string.privacidad_ver_aviso), fontWeight = FontWeight.Bold)
+                        Text(
+                            text = stringResource(R.string.privacidad_titulo),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.privacidad_ajustes_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedButton(
+                            onClick = { mostrarPrivacidad = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(text = stringResource(R.string.privacidad_ver_aviso), fontWeight = FontWeight.Bold)
+                        }
+                        // Descargar los datos y pedir su eliminación (solo conductores y guías).
+                        SeccionMisDatos()
                     }
-                    // Descargar los datos y pedir su eliminación (solo conductores y guías).
-                    SeccionMisDatos()
                 }
             }
 

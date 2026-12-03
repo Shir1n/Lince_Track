@@ -40,6 +40,9 @@ import com.example.lince_track.R
 import com.example.lince_track.ui.components.AvatarPerfil
 import com.example.lince_track.ui.components.SoporteDialog
 import com.example.lince_track.ui.theme.BarraSuperior
+import com.example.lince_track.ui.tutorial.TutorialController
+import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialTarget
 
 @Composable
 fun PerfilScreen(
@@ -67,6 +70,15 @@ fun PerfilScreen(
     LaunchedEffect(scrollState.value) {
         if (scrollState.value <= 10 && !isTopBarVisible) {
             isTopBarVisible = true
+        }
+    }
+
+    val pasoPerfilTopActivo = TutorialController.visible &&
+        TutorialController.pasoActual?.id == TutorialPasos.PERFIL_TOP_BAR
+    LaunchedEffect(pasoPerfilTopActivo) {
+        if (pasoPerfilTopActivo) {
+            isTopBarVisible = true
+            scrollState.animateScrollTo(0)
         }
     }
 
@@ -98,7 +110,9 @@ fun PerfilScreen(
                 animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
             ) + fadeOut(animationSpec = tween(180))
         ) {
-            PerfilTopBar()
+            TutorialTarget(TutorialPasos.PERFIL_TOP_BAR) {
+                PerfilTopBar()
+            }
         }
 
         Column(
@@ -109,16 +123,22 @@ fun PerfilScreen(
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            ResumenPerfil()
+            TutorialTarget(TutorialPasos.PERFIL_CABECERA) {
+                ResumenPerfil()
+            }
             DatosPersonales()
             VehiculoAsignado()
             ResumenOperacional()
-            AjustesSeguridad(
-                notificaciones = notificaciones,
-                onNotificacionesChange = { notificaciones = it },
-                onOpenSettings = onOpenSettings
-            )
-            CerrarSesion(onLogout = onLogout)
+            TutorialTarget(TutorialPasos.PERFIL_AJUSTES) {
+                AjustesSeguridad(
+                    notificaciones = notificaciones,
+                    onNotificacionesChange = { notificaciones = it },
+                    onOpenSettings = onOpenSettings
+                )
+            }
+            TutorialTarget(TutorialPasos.PERFIL_CERRAR) {
+                CerrarSesion(onLogout = onLogout)
+            }
             PieDePagina()
             Spacer(modifier = Modifier.height(8.dp))
         }

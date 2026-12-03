@@ -10,10 +10,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import com.example.lince_track.ui.components.AvisoPrivacidadAlIniciar
 import com.example.lince_track.ui.navigation.AppNavHost
+import com.example.lince_track.ui.tutorial.TutorialHost
 import com.example.lince_track.ui.theme.Lince_TrackTheme
 import com.example.lince_track.ui.theme.ThemeMode
 import com.example.lince_track.ui.theme.TamanoLetra
@@ -73,9 +77,13 @@ class MainActivity : AppCompatActivity() {
 
             // El idioma lo aplica Android a toda la app (ver ui/theme/LanguagePreference.kt): aquí no hace falta nada.
             Lince_TrackTheme(themeMode = themeMode, tamanoLetra = tamanoLetra) {
-                AppNavHost()
-                // Encima de todo: la primera vez que se abre la app (o si cambia el aviso).
-                AvisoPrivacidadAlIniciar()
+                Box(modifier = Modifier.fillMaxSize()) {
+                    AppNavHost()
+                    // Encima de todo: la primera vez que se abre la app (o si cambia el aviso).
+                    AvisoPrivacidadAlIniciar()
+                    // Recorrido guiado por rol, encima de la barra inferior y de las pantallas.
+                    TutorialHost()
+                }
             }
         }
     }

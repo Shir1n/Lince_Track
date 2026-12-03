@@ -85,6 +85,8 @@ import com.example.lince_track.ui.components.RejectServicioDialog
 import java.time.LocalDate
 import java.time.YearMonth
 import com.example.lince_track.ui.theme.BarraSuperior
+import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialTarget
 import com.example.lince_track.ui.components.tituloVisible
 import com.example.lince_track.ui.components.nombreVisible
 
@@ -156,7 +158,9 @@ fun CalendarioScreen(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            AgendaTopBar()
+            TutorialTarget(TutorialPasos.CALENDARIO_TOP_BAR) {
+                AgendaTopBar()
+            }
 
             Column(
                 modifier = Modifier
@@ -165,29 +169,31 @@ fun CalendarioScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                CalendarioSection(
-                    month = month,
-                    selectedDate = selectedDate,
-                    serviciosPorFecha = serviciosPorFecha,
-                    bloqueosPorFecha = bloqueosVisibles,
-                    diasAnticipacion = diasAnticipacion,
-                    mostrarDisponibilidad = gestionaDisponibilidad,
-                    onMesAnterior = viewModel::mesAnterior,
-                    onMesSiguiente = viewModel::mesSiguiente,
-                    onHoy = viewModel::irHoy,
-                    onSeleccionar = { date ->
-                        if (date == selectedDate && gestionaDisponibilidad) {
-                            val b = bloqueosPorFecha[date]
-                            if (b != null) {
-                                dialogoDesbloquear = b
-                            } else if (viewModel.esDiaBloqueable(date)) {
-                                dialogoBloquearFecha = date
+                TutorialTarget(TutorialPasos.CALENDARIO_GRILLA) {
+                    CalendarioSection(
+                        month = month,
+                        selectedDate = selectedDate,
+                        serviciosPorFecha = serviciosPorFecha,
+                        bloqueosPorFecha = bloqueosVisibles,
+                        diasAnticipacion = diasAnticipacion,
+                        mostrarDisponibilidad = gestionaDisponibilidad,
+                        onMesAnterior = viewModel::mesAnterior,
+                        onMesSiguiente = viewModel::mesSiguiente,
+                        onHoy = viewModel::irHoy,
+                        onSeleccionar = { date ->
+                            if (date == selectedDate && gestionaDisponibilidad) {
+                                val b = bloqueosPorFecha[date]
+                                if (b != null) {
+                                    dialogoDesbloquear = b
+                                } else if (viewModel.esDiaBloqueable(date)) {
+                                    dialogoBloquearFecha = date
+                                }
+                            } else {
+                                viewModel.seleccionarFecha(date)
                             }
-                        } else {
-                            viewModel.seleccionarFecha(date)
                         }
-                    }
-                )
+                    )
+                }
 
                 if (gestionaDisponibilidad) {
                     TarjetaDisponibilidad(
@@ -204,16 +210,18 @@ fun CalendarioScreen(
 
                 FiltroChips(filtro = filtro, onFiltro = { filtro = it })
 
-                AgendaDelDia(
-                    fecha = selectedDate,
-                    servicios = servicios,
-                    filtro = filtro,
-                    conflictoIds = conflictos,
-                    processingIds = processingIds,
-                    onAceptar = viewModel::aceptar,
-                    onRechazar = { rechazoPendiente = it },
-                    onVerDetalle = onServiceClick
-                )
+                TutorialTarget(TutorialPasos.CALENDARIO_DIA) {
+                    AgendaDelDia(
+                        fecha = selectedDate,
+                        servicios = servicios,
+                        filtro = filtro,
+                        conflictoIds = conflictos,
+                        processingIds = processingIds,
+                        onAceptar = viewModel::aceptar,
+                        onRechazar = { rechazoPendiente = it },
+                        onVerDetalle = onServiceClick
+                    )
+                }
             }
         }
 

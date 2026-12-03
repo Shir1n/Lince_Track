@@ -148,6 +148,8 @@ import java.util.Locale
 import java.util.UUID
 import kotlin.math.roundToInt
 import com.example.lince_track.ui.theme.BarraSuperior
+import com.example.lince_track.ui.tutorial.TutorialPasos
+import com.example.lince_track.ui.tutorial.TutorialTarget
 import com.example.lince_track.util.textoUi
 import com.example.lince_track.ui.components.tituloVisible
 import com.example.lince_track.ui.components.nombreVisible
@@ -670,11 +672,13 @@ private fun RutaMapaContenido(
             .background(MaterialTheme.colorScheme.background)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            RutaTopBar(
-                activeRole = activeRole,
-                hasPermission = hasLocationPermission,
-                onBack = onBack
-            )
+            TutorialTarget(TutorialPasos.RUTA_TOP_BAR) {
+                RutaTopBar(
+                    activeRole = activeRole,
+                    hasPermission = hasLocationPermission,
+                    onBack = onBack
+                )
+            }
 
             Column(
                 modifier = Modifier
@@ -683,21 +687,24 @@ private fun RutaMapaContenido(
                     .verticalScroll(rememberScrollState())
                     .padding(top = 12.dp)
             ) {
-                ServiceRouteHeaderCard(
-                    servicio = servicio,
-                    activeRole = activeRole,
-                    isCheckInDone = isCheckInDone,
-                    isServiceFinished = isServiceFinished
-                )
+                TutorialTarget(TutorialPasos.RUTA_CABECERA) {
+                    ServiceRouteHeaderCard(
+                        servicio = servicio,
+                        activeRole = activeRole,
+                        isCheckInDone = isCheckInDone,
+                        isServiceFinished = isServiceFinished
+                    )
+                }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(310.dp)
-                        .padding(horizontal = 16.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
-                ) {
+                TutorialTarget(TutorialPasos.RUTA_MAPA) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(310.dp)
+                            .padding(horizontal = 16.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                    ) {
                     OsmMapContainer(
                         context = context,
                         userPoint = userGeoPoint,
@@ -790,6 +797,7 @@ private fun RutaMapaContenido(
                         }
                     }
                 }
+                }
 
                 if (mostrarClima) {
                     Spacer(modifier = Modifier.height(12.dp))
@@ -815,7 +823,8 @@ private fun RutaMapaContenido(
             }
 
             // Se mide el panel para que los avisos aparezcan encima y no tapen sus botones.
-            Box(modifier = Modifier.onGloballyPositioned { altoPanel = it.size.height }) {
+            TutorialTarget(TutorialPasos.RUTA_ACCIONES) {
+                Box(modifier = Modifier.onGloballyPositioned { altoPanel = it.size.height }) {
                 RoleBottomActionPanel(
                     servicio = servicio,
                     activeRole = activeRole,
@@ -859,6 +868,7 @@ private fun RutaMapaContenido(
                         }
                     }
                 )
+            }
             }
         }
 
