@@ -74,7 +74,7 @@
     <string name="tutorial_inicio_admin_titulo">Panel de coordinación</string>
     <string name="tutorial_inicio_admin_texto">Aquí ves la operación del día y el equipo de Southbound.</string>
     <string name="tutorial_resumen_titulo">Resumen del día</string>
-    <string name="tutorial_resumen_texto">Cuenta los servicios aceptados, pendientes y rechazados de hoy.</string>
+    <string name="tutorial_resumen_texto">Cuenta tus servicios aceptados, pendientes y rechazados desde hoy. Toca un número para ver cuáles son.</string>
     <string name="tutorial_terminados_titulo">Servicios terminados</string>
     <string name="tutorial_terminados_texto">Entra aquí para revisar los servicios que ya completaste.</string>
     <string name="tutorial_hoy_titulo">Servicios de hoy</string>
@@ -194,6 +194,8 @@
     <string name="servicios_hoy_vacio">No tienes servicios para hoy</string>
     <string name="guia_asignaciones_titulo">Mis Asignaciones de Hoy - %1$s</string>
     <string name="guia_asignaciones_vacio">No tienes asignaciones para hoy</string>
+    <string name="resumen_lista_titulo">%1$s (%2$d)</string>
+    <string name="resumen_lista_vacia">No hay servicios aquí.</string>
     <string name="kpi_resumen">Resumen</string>
     <string name="kpi_aceptados">Aceptados</string>
     <string name="kpi_pendientes">Pendientes</string>
