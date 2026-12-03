@@ -81,7 +81,7 @@ fun BolsaSeccion(
                             fontWeight = FontWeight.SemiBold
                         )
                     }
-                    Button(
+                    if (servicio.topeCon == null) Button(
                         onClick = { onAceptar(servicio) },
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
@@ -104,7 +104,7 @@ fun BolsaSeccion(
             val visibles = if (verTodos) disponibles else disponibles.take(DISPONIBLES_VISIBLES)
             visibles.forEach { servicio ->
                 TarjetaBolsa(servicio, procesando = servicio.id in procesandoIds, onClick = { onClick(servicio.id) }) {
-                    Button(
+                    if (servicio.topeCon == null) Button(
                         onClick = { onTomar(servicio) },
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
@@ -147,7 +147,8 @@ private fun TarjetaBolsa(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = coloresTarjeta(servicio),
+        border = bordeTope(servicio),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -168,6 +169,7 @@ private fun TarjetaBolsa(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             servicio.plazoAceptar?.let { PlazoAceptarChip(it) }
+            servicio.topeCon?.let { AvisoTope(it) }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,

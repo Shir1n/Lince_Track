@@ -67,6 +67,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.lince_track.ui.components.bordeTope
+import com.example.lince_track.ui.components.coloresTarjeta
+import com.example.lince_track.data.ReglasTope
+import com.example.lince_track.ui.components.AvisoTope
 import com.example.lince_track.ui.components.horarioVisible
 import com.example.lince_track.R
 import com.example.lince_track.data.AuthRepository
@@ -869,7 +873,8 @@ private fun AgendaCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = coloresTarjeta(servicio),
+        border = bordeTope(servicio),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -948,6 +953,11 @@ private fun AgendaCard(
                 }
             }
 
+            servicio.topeCon?.let {
+                Spacer(modifier = Modifier.height(8.dp))
+                AvisoTope(it)
+            }
+
             if (enConflicto && servicio.estado == EstadoServicio.ACEPTADO) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -995,7 +1005,7 @@ private fun AgendaCard(
                                 strokeWidth = 2.dp
                             )
                         } else {
-                            Button(
+                            if (servicio.topeCon == null) Button(
                                 onClick = onAceptar,
                                 shape = RoundedCornerShape(50),
                                 colors = ButtonDefaults.buttonColors(
@@ -1058,9 +1068,7 @@ private fun detectarConflictos(servicios: List<Servicio>): Set<String> {
             for (j in i + 1 until ordenados.size) {
                 val a = ordenados[i]
                 val b = ordenados[j]
-                // Un tour de día completo choca con cualquier otro servicio de ese día.
-                val seCruzan = b.horaInicio.isBefore(a.horaFin) && a.horaInicio.isBefore(b.horaFin)
-                if (a.diaCompleto || b.diaCompleto || seCruzan) {
+                if (ReglasTope.seCruzan(a, b)) {
                     conflictos.add(a.id)
                     conflictos.add(b.id)
                 }

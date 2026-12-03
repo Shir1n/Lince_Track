@@ -157,6 +157,8 @@ public class CupoService {
             case LIBRE -> { }
         }
 
+        exigirHorarioLibre(usuario, rol, s, delDia, miIdApi);
+
         // Quien lo tenía antes de un reemplazo de Coordinación deja de tenerlo.
         if (previo != null) {
             tomados.delete(previo);
@@ -179,6 +181,29 @@ public class CupoService {
         }
         return new CupoVista(cupoId, s.id(), rol.claim(), ReglasCupo.Estado.TOMADO.name(), nuevo.getUid(),
                 nuevo.getNombre(), c.asignadoIdApi(), c.asignadoUid(), c.plazo());
+    }
+
+    /** No se puede tomar un servicio que choque con otro que la persona ya tiene ese día (409 TOPE_HORARIO). */
+    private void exigirHorarioLibre(UsuarioActual usuario, RolCupo rol, ServicioLince s, List<ServicioLince> delDia,
+                                    Long miIdApi) {
+        delDia.stream()
+                .filter(o -> o.id() != s.id() && ReglasCupo.seCruzan(s, o))
+                .filter(o -> ReglasCupo.tieneCupo(o, rol, delDia) && !o.estaCancelado())
+                .filter(o -> loTiene(usuario.uid(), miIdApi, o, rol))
+                .findFirst()
+                .ifPresent(o -> {
+                    throw ErrorNegocio.conflicto("TOPE_HORARIO", "Tope de horario: ya tienes otro servicio ese día "
+                            + "a las " + HORA.format(ReglasCupo.inicio(o)) + ".");
+                });
+    }
+
+    /** true si la persona lo tomó en la bolsa, o la API se lo trae confirmado (CF) y no lo rechazó ni se reasignó. */
+    private boolean loTiene(String uid, Long miIdApi, ServicioLince s, RolCupo rol) {
+        Optional<CupoTomado> tomado = tomados.findByServicioIdAndRol(s.id(), rol);
+        if (tomado.isPresent()) return tomado.get().getUid().equals(uid);
+        return miIdApi != null && miIdApi.equals(ReglasCupo.asignadoApi(s, rol)) && ReglasCupo.confirmadoApi(s)
+                && !rechazos.existsByServicioIdAndRolAndUid(s.id(), rol, uid)
+                && reemplazoDe(s, rol) == null;
     }
 
     /** Rechazar es definitivo para esa persona. Si lo tenía tomado o asignado, el cupo vuelve a la bolsa. */

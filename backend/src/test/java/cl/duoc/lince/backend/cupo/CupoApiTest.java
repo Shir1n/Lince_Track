@@ -345,6 +345,20 @@ class CupoApiTest {
     }
 
     @Test
+    void noSeTomaOtroServicioQueChoqueDeHorario() throws Exception {
+        accion("aceptar", conductor("uid-carlos", 37), 1, "conductor").andExpect(status().isOk());
+
+        // El transfer 3 es el mismo día a la misma hora.
+        accion("aceptar", conductor("uid-carlos", 37), 3, "conductor")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error.code").value("TOPE_HORARIO"));
+
+        // Al rechazar el primero, el horario queda libre.
+        accion("rechazar", conductor("uid-carlos", 37), 1, "conductor").andExpect(status().isOk());
+        accion("aceptar", conductor("uid-carlos", 37), 3, "conductor").andExpect(status().isOk());
+    }
+
+    @Test
     void sinLaApiNoSeLista() throws Exception {
         mvc.perform(get("/api/cupos?desde=2026-11-20&hasta=2026-11-01").with(admin()))
                 .andExpect(status().isBadRequest());

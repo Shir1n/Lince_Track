@@ -57,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.lince_track.ui.components.AvisoTope
 import com.example.lince_track.ui.components.terminoVisible
 import com.example.lince_track.R
 import com.example.lince_track.data.AuthRepository
@@ -748,7 +749,10 @@ private fun BottomActions(
                         CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 3.dp)
                     }
                 } else if (puedeResponder) {
-                    Button(
+                    val topeCon = servicio.topeCon
+                    // Con tope de horario no hay botón para tomar ni confirmar: en su lugar, el motivo.
+                    if (topeCon != null) AvisoTope(topeCon, Modifier.weight(1f))
+                    else Button(
                         onClick = onConfirm,
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(

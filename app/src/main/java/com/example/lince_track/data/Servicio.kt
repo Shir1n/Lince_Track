@@ -40,6 +40,8 @@ data class Servicio(
     val horaFinEstimada: Boolean = false,
     /** true si la descripción dice "día completo": no se muestra hora de término, porque la API no la trae. */
     val diaCompleto: Boolean = false,
+    /** El servicio ya aceptado que choca con este horario: no se puede tomar ni confirmar (ver ReglasTope). */
+    val topeCon: Servicio? = null,
     /** Vehículo asignado; la API lo trae solo en TRANSFER y EXCURSION. */
     val vehiculo: VehiculoServicio? = null,
     /** true si la API lo marca cancelado (XX): ya no se puede reasignar. */

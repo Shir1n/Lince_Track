@@ -49,6 +49,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.lince_track.ui.components.AvisoTope
+import com.example.lince_track.ui.components.bordeTope
+import com.example.lince_track.ui.components.coloresTarjeta
 import com.example.lince_track.ui.components.horarioVisible
 import com.example.lince_track.R
 import com.example.lince_track.data.AuthRepository
@@ -294,7 +297,8 @@ private fun ServicioCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = coloresTarjeta(servicio),
+        border = bordeTope(servicio),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -318,6 +322,10 @@ private fun ServicioCard(
                     Spacer(modifier = Modifier.height(6.dp))
                     PlazoAceptarChip(it)
                 }
+            }
+            servicio.topeCon?.let {
+                Spacer(modifier = Modifier.height(6.dp))
+                AvisoTope(it)
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -366,7 +374,7 @@ private fun ServicioCard(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Button(
+                                    if (servicio.topeCon == null) Button(
                                         onClick = onAceptar,
                                         shape = RoundedCornerShape(50),
                                         colors = ButtonDefaults.buttonColors(
