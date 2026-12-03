@@ -74,6 +74,22 @@ export const avisarRechazo = onDocumentWritten('respuestas/{id}', async (evento)
   await enviar(await administradores(), reglas.avisoRechazo(despues, persona.get('nombre')));
 });
 
+/** El backend entregó un cupo de la bolsa: avisa a la otra persona del tour. */
+export const avisarCupoTomado = onDocumentCreated('cupos/{cupoId}', async (evento) => {
+  const cupo = evento.data?.data();
+  const aviso = reglas.avisoCupoTomado(cupo);
+  if (aviso) await enviar([cupo.companeroUid], aviso);
+});
+
+/** Venció el plazo para aceptar: avisa a quien lo tenía asignado y a Coordinación. */
+export const avisarPlazoVencido = onDocumentCreated('avisosCupo/{id}', async (evento) => {
+  const aviso = evento.data?.data();
+  const persona = reglas.avisoPlazoVencidoPersona(aviso);
+  if (persona) await enviar([aviso.uid], persona);
+  const coordinacion = reglas.avisoPlazoVencidoCoordinacion(aviso);
+  if (coordinacion) await enviar(await administradores(), coordinacion);
+});
+
 /**
  * Solicitudes de eliminación de datos (Ley 21.719): avisa a Coordinación de una nueva, a la persona si se rechaza
  * y, al aprobarse, borra todo lo suyo en Firestore, Storage y Auth. Los hitos y bloqueos del backend los borra la app

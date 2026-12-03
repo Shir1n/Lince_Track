@@ -39,6 +39,12 @@ lince:
     # Un día se puede bloquear solo con esta anticipación.
     dias-anticipacion-bloqueo: 7
     zona-horaria: America/Santiago
+    # Bolsa de servicios: quien tiene un servicio asignado tiene estos minutos (24 horas) para aceptarlo antes de que
+    # cualquier otro conductor o guía lo pueda tomar...
+    plazo-aceptar-minutos: 1440
+    # ...pero el plazo vence a más tardar estas horas antes del servicio, para que la bolsa tenga dos días para
+    # cubrirlo. Si se asigna después del tope, igual tiene 2 horas (hasta 1 hora antes del servicio; ver ReglasCupo).
+    tope-aceptar-horas: 48
   privacidad:
     # Las necesidades especiales de los pasajeros (pueden ser datos de salud) se muestran hasta estos días después
     # del servicio y luego se borran.

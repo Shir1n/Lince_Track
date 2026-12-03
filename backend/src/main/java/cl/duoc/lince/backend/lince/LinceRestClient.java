@@ -22,6 +22,10 @@ public class LinceRestClient implements LinceClient {
 
     private static final int PAGE_SIZE_MAX = 100;
     private static final int MAX_PAGINAS = 5;
+    /** La oficina de PUX tiene unos 500 servicios en el rango que carga la app (hoy-7 a hoy+30). */
+    private static final int MAX_PAGINAS_OFICINA = 10;
+    /** La app trabaja con la oficina de Puerto Varas. */
+    static final String OFICINA = "PUX";
 
     private final RestClient http;
     private final boolean tieneClave;
@@ -85,6 +89,33 @@ public class LinceRestClient implements LinceClient {
                             if (guiaId != null) u.queryParam("guiaId", guiaId);
                             return u.build();
                         })
+                        .retrieve()
+                        .body(new ParameterizedTypeReference<>() {});
+                if (r == null || r.data() == null) break;
+                resultado.addAll(r.data());
+                if (r.meta() == null || pagina >= r.meta().totalPages()) break;
+            }
+            return resultado;
+        } catch (RestClientException e) {
+            throw new ErrorLince("No se pudo consultar la API de Southbound.", e);
+        }
+    }
+
+    @Override
+    public List<ServicioLince> serviciosOficina(LocalDate desde, LocalDate hasta) {
+        revisarClave();
+        List<ServicioLince> resultado = new ArrayList<>();
+        try {
+            for (int pagina = 1; pagina <= MAX_PAGINAS_OFICINA; pagina++) {
+                int p = pagina;
+                Pagina<ServicioLince> r = http.get()
+                        .uri(u -> u.path("api/v1/servicios")
+                                .queryParam("fechaDesde", desde)
+                                .queryParam("fechaHasta", hasta)
+                                .queryParam("oficina", OFICINA)
+                                .queryParam("page", p)
+                                .queryParam("pageSize", PAGE_SIZE_MAX)
+                                .build())
                         .retrieve()
                         .body(new ParameterizedTypeReference<>() {});
                 if (r == null || r.data() == null) break;

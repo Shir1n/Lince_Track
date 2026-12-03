@@ -43,7 +43,7 @@ class PosicionRepository(
 
     /** El backend exige un check-in previo; si no hay conexión, esta posición simplemente se omite. */
     suspend fun enviar(servicioId: String, lat: Double, lon: Double, precisionMetros: Float): Result<Unit> = try {
-        val id = servicioId.toLong()
+        val id = ReglasBolsa.idApi(servicioId) ?: throw IllegalArgumentException("Servicio de ejemplo: no está en el backend.")
         api.registrarHito(
             HitoSolicitudDto(
                 servicioId = id,
@@ -63,7 +63,7 @@ class PosicionRepository(
 
     /** Última posición (o check-in/check-out) del servicio; null si nadie ha informado una. */
     suspend fun ultima(servicioId: String): Result<PosicionServicio?> = try {
-        val hito = api.ultimaPosicion(servicioId.toLong())
+        val hito = api.ultimaPosicion(ReglasBolsa.idApi(servicioId) ?: throw IllegalArgumentException("Servicio de ejemplo: no está en el backend."))
         val lat = hito.lat
         val lon = hito.lon
         Result.success(

@@ -2,7 +2,15 @@ package com.example.lince_track.data
 
 import com.example.lince_track.data.FirebaseSimulado.documento
 import com.example.lince_track.data.FirebaseSimulado.tareaExitosa
+import com.example.lince_track.data.remote.BloqueoApi
 import com.example.lince_track.data.remote.LinceApiException
+import com.example.lince_track.data.remote.dto.CupoDto
+import com.example.lince_track.data.remote.dto.CupoSolicitudDto
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.HttpException
+import retrofit2.Response
+import java.io.IOException
 import com.example.lince_track.data.remote.dto.ServicioDto
 import com.example.lince_track.data.servicios.FiltroServicios
 import com.example.lince_track.data.servicios.ServiciosDataSource
@@ -42,6 +50,7 @@ class ServicioRepositoryTest {
     private val firestore = mockk<FirebaseFirestore>()
     private val usuarios = mockk<CollectionReference>()
     private val fuente = mockk<ServiciosDataSource>()
+    private val apiBolsa = mockk<BloqueoApi>()
 
     private val respuestas = MutableStateFlow<List<RespuestaServicio>>(emptyList())
     private val checkins = MutableStateFlow<Map<String, CheckinServicio>>(emptyMap())
@@ -62,6 +71,9 @@ class ServicioRepositoryTest {
         AuthRepository.authReemplazable.reemplazar(auth)
         AuthRepository.firestoreReemplazable.reemplazar(firestore)
         ServicioRepository.fuenteReemplazable.reemplazar(fuente)
+        // La bolsa se prueba aparte, con el backend simulado: en el resto de los tests no hay bolsa.
+        ServicioRepository.cuposReemplazable.reemplazar(CupoRepository(apiBolsa))
+        ServicioRepository.bolsaHabilitada = { false }
 
         mockkObject(RespuestaRepository, CheckinRepository, AsignacionRepository, IncidenciaRepository)
         every { RespuestaRepository.observar(any()) } returns respuestas
@@ -77,6 +89,8 @@ class ServicioRepositoryTest {
         esperar { !ServicioRepository.datosListos.value && ServicioRepository.servicios.value.isEmpty() }
         unmockkObject(RespuestaRepository, CheckinRepository, AsignacionRepository, IncidenciaRepository)
         ServicioRepository.fuenteReemplazable.reemplazar(null)
+        ServicioRepository.cuposReemplazable.reemplazar(null)
+        ServicioRepository.bolsaHabilitada = ServicioRepository.bolsaPorDefecto
         AuthRepository.authReemplazable.reemplazar(FirebaseSimulado.authSinSesion())
         AuthRepository.firestoreReemplazable.reemplazar(null)
     }
@@ -167,6 +181,94 @@ class ServicioRepositoryTest {
         esperar { ServicioRepository.servicios.value.isNotEmpty() }
         assertEquals("3008", ServicioRepository.servicios.value.single().id)
         assertNull(ServicioRepository.error.value)
+    }
+
+    // ---------- Bolsa de servicios ----------
+
+    /** Un transfer del transportista 43 que nadie aceptó: Carlos lo puede tomar. */
+    private val libre = Datos.dto(3100, fecha = hoy.plusDays(1), tipo = "TRANSFER", transportistaId = 43, referencia = "R2")
+    private val plazo = java.time.Instant.now().plusSeconds(3600)
+
+    private fun entrarConBolsa(cupos: List<CupoDto>) {
+        ServicioRepository.bolsaHabilitada = { true }
+        coEvery { apiBolsa.cupos(any(), any()) } returns cupos
+        entrar("carlos", mapOf("rol" to "conductor", "nombre" to "Carlos", "transportistaId" to 37L),
+            propios = listOf(propio), oficina = listOf(propio, delGuia, libre))
+        runBlocking {
+            withTimeout(5_000) { ServicioRepository.datosListos.first { it } }
+            esperar { ServicioRepository.disponibles.value.any { it.id == "3100" } }
+        }
+    }
+
+    private val bolsaInicial = listOf(
+        CupoDto("3008", 3008, "conductor", "RESERVADO", asignadoIdApi = 37, plazo = plazo.toString()),
+        CupoDto("3100", 3100, "conductor", "LIBRE")
+    )
+
+    private fun conflicto(codigo: String, mensaje: String) = HttpException(
+        Response.error<Any>(409, """{"error":{"code":"$codigo","message":"$mensaje"}}""".toResponseBody("application/json".toMediaType()))
+    )
+
+    @Test
+    fun conBolsaSeVeLoAsignadoConPlazoYLoDisponible() = runBlocking {
+        entrarConBolsa(bolsaInicial)
+
+        val asignado = ServicioRepository.buscarPorId("3008")!!
+        assertEquals(EstadoServicio.PENDIENTE, asignado.estado)
+        assertEquals(plazo.toEpochMilli() / 1000, asignado.plazoAceptar!!.toEpochMilli() / 1000)
+        assertEquals(listOf("3008"), ServicioRepository.servicios.value.map { it.id })
+        // Lo disponible no entra en la lista propia, pero se abre en el detalle.
+        assertTrue(ServicioRepository.buscarPorId("3100")!!.enBolsa)
+        assertTrue(ServicioRepository.disponibles.value.none { it.id == "3100-G" })
+    }
+
+    @Test
+    fun tomarDeLaBolsaPasaPorElBackendAntesDeFirestore() = runBlocking {
+        entrarConBolsa(bolsaInicial)
+        coEvery { apiBolsa.aceptarCupo(CupoSolicitudDto(3100, "conductor")) } returns
+            CupoDto("3100", 3100, "conductor", "TOMADO", uid = "carlos")
+        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns true
+
+        assertEquals(Result.success(null), ServicioRepository.aceptar("3100"))
+        coVerify { RespuestaRepository.guardar("carlos", Rol.CONDUCTOR, "Carlos", "", "3100", any(), EstadoServicio.ACEPTADO, null, "") }
+        // El cupo queda tomado por Carlos: sale de lo disponible y pasa a lo suyo.
+        esperar { ServicioRepository.servicios.value.any { it.id == "3100" } }
+        assertTrue(ServicioRepository.disponibles.value.none { it.id == "3100" })
+    }
+
+    @Test
+    fun siOtraPersonaSeAdelantoNoSeGuardaYSeRecargaLaBolsa() = runBlocking {
+        entrarConBolsa(bolsaInicial)
+        coEvery { apiBolsa.aceptarCupo(any()) } throws conflicto("CUPO_TOMADO", "Otra persona ya tomó este servicio.")
+        coEvery { apiBolsa.cupos(any(), any()) } returns listOf(bolsaInicial[0], CupoDto("3100", 3100, "conductor", "TOMADO", uid = "patricio"))
+
+        assertEquals("Otra persona ya tomó este servicio.", ServicioRepository.aceptar("3100").exceptionOrNull()?.message)
+        coVerify(exactly = 0) { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+        esperar { ServicioRepository.disponibles.value.isEmpty() }
+    }
+
+    @Test
+    fun sinConexionNoSeTomaPeroSiSeRechaza() = runBlocking {
+        entrarConBolsa(bolsaInicial)
+        coEvery { apiBolsa.aceptarCupo(any()) } throws IOException("sin red")
+        coEvery { apiBolsa.rechazarCupo(any()) } throws IOException("sin red")
+        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns false
+
+        assertEquals("Sin conexión: no se pudo tomar el servicio.", ServicioRepository.aceptar("3100").exceptionOrNull()?.message)
+        // El rechazo se guarda igual: el cupo se libera cuando vence el plazo.
+        assertEquals(
+            "Sin conexión: se enviará al recuperar la señal.",
+            ServicioRepository.rechazar("3008", MotivoRechazo.FUERZA_MAYOR, "").getOrNull()
+        )
+    }
+
+    @Test
+    fun siLaBolsaNoCargaSeVeLoAsignadoComoAntes() = runBlocking {
+        ServicioRepository.bolsaHabilitada = { true }
+        coEvery { apiBolsa.cupos(any(), any()) } throws IOException("sin red")
+        entrarComoCarlos()
+        assertEquals(listOf("3008"), ServicioRepository.servicios.value.map { it.id })
+        assertTrue(ServicioRepository.disponibles.value.isEmpty())
     }
 
     // ---------- Aceptar y rechazar ----------

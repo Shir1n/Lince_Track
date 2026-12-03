@@ -1,5 +1,7 @@
 package com.example.lince_track.data
 
+import java.time.Instant
+
 /**
  * Reemplazo elegido por el administrador, guardado en `asignaciones/{servicioId}`. La API es de
  * solo lectura, así que manda sobre la persona que trae el servicio.
@@ -38,7 +40,7 @@ object ReglasAsignacion {
         if (asignacion == null || respuesta?.uid == asignacion.uid) respuesta else null
 
     /**
-     * Lista final de servicios para las pantallas.
+     * Lista final de servicios para las pantallas (sin lo disponible en la bolsa, ver [armarVista]).
      *
      * @param propios lo que trae la fuente para el usuario (para el administrador, toda la oficina).
      * @param oficina toda la oficina; vacía para el administrador, que ya la tiene en [propios].
@@ -51,9 +53,27 @@ object ReglasAsignacion {
         estados: Map<String, RespuestaServicio>,
         perfil: PerfilUsuario?,
         uid: String?
-    ): List<Servicio> {
-        val lista = if (perfil?.rol == Rol.ADMINISTRADOR) {
-            propios.map { servicio ->
+    ): List<Servicio> = armarVista(propios, oficina, asignaciones, respuestas, estados, perfil, uid).mios
+
+    /**
+     * Lo suyo y lo que puede tomar de la bolsa ([ReglasBolsa]). Sin datos de la bolsa (backend sin conexión o datos de
+     * ejemplo) se ve como antes: lo que trae la API y lo reasignado, sin nada disponible.
+     *
+     * @param bolsa estado de cada cupo según el backend (vacío para el administrador)
+     */
+    fun armarVista(
+        propios: List<Servicio>,
+        oficina: List<Servicio>,
+        asignaciones: Map<String, AsignacionServicio>,
+        respuestas: Map<String, RespuestaServicio>,
+        estados: Map<String, RespuestaServicio>,
+        perfil: PerfilUsuario?,
+        uid: String?,
+        bolsa: Map<String, CupoBolsa> = emptyMap(),
+        ahora: Instant = Instant.now()
+    ): VistaBolsa {
+        if (perfil?.rol == Rol.ADMINISTRADOR) {
+            val lista = propios.map { servicio ->
                 val asignacion = asignaciones[servicio.id]
                 val conRespuesta = ReglasRespuesta.aplicar(
                     aplicar(servicio, asignacion),
@@ -61,21 +81,26 @@ object ReglasAsignacion {
                 )
                 ReglasCompanero.aplicarPublicado(conRespuesta, estados[servicio.id])
             }
-        } else {
-            visiblesPara(propios, oficina, asignaciones, respuestas, perfil, uid)
+            // El cupo del otro rol de una línea sola: quien lo tomó aparece como su compañero.
+            val extras = ReglasBolsa.expandir(propios).filter { it.cupoExtra }
+                .map { ReglasCompanero.aplicarPublicado(aplicar(it, asignaciones[it.id]), estados[it.id]) }
+            val otros = lista + extras
+            return VistaBolsa(lista.map { ReglasCompanero.completar(it, otros) }, emptyList())
         }
-        val otros = if (perfil?.rol == Rol.ADMINISTRADOR) {
-            lista
+        val idsOficina = oficina.map { it.id }.toSet()
+        val todas = ReglasBolsa.expandir(oficina + propios.filter { it.id !in idsOficina })
+        val otros = todas.map { ReglasCompanero.aplicarPublicado(aplicar(it, asignaciones[it.id]), estados[it.id]) }
+        val vista = if (bolsa.isNotEmpty() && perfil != null && uid != null) {
+            ReglasBolsa.separar(todas, bolsa, estados, respuestas, asignaciones, perfil, uid, ahora)
         } else {
-            oficina.map { ReglasCompanero.aplicarPublicado(aplicar(it, asignaciones[it.id]), estados[it.id]) }
+            VistaBolsa(visiblesPara(propios, oficina, asignaciones, respuestas, perfil, uid), emptyList())
         }
-        return lista.map { ReglasCompanero.completar(it, otros) }
+        return VistaBolsa(
+            vista.mios.map { ReglasCompanero.completar(it, otros) },
+            vista.disponibles.map { ReglasCompanero.completar(it, otros) }
+        )
     }
 
-    /**
-     * Lo propio más lo reasignado a esta persona. Lo que se le reasignó a otra deja de verse,
-     * salvo que lo haya rechazado: ese rechazo sigue siendo parte de su historial.
-     */
     private fun visiblesPara(
         propios: List<Servicio>,
         oficina: List<Servicio>,

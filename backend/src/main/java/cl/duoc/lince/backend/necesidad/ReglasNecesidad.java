@@ -19,8 +19,15 @@ public final class ReglasNecesidad {
      * persona o el servicio se canceló, ya no (minimización de datos sensibles).
      */
     public static boolean puedeVer(UsuarioActual usuario, ServicioLince servicio, Optional<Reemplazo> reemplazo) {
+        return puedeVer(usuario, servicio, reemplazo, Optional.empty());
+    }
+
+    /** @param tomadoPor quien aceptó en la bolsa el cupo del rol del usuario, si alguien lo aceptó */
+    public static boolean puedeVer(UsuarioActual usuario, ServicioLince servicio, Optional<Reemplazo> reemplazo,
+                                   Optional<String> tomadoPor) {
         if (usuario.esAdministrador()) return true;
-        return ReglasDueno.esDueno(servicio, reemplazo, usuario) && !ReglasDueno.estaCerrado(servicio, reemplazo);
+        return ReglasDueno.esDueno(servicio, reemplazo, tomadoPor, usuario)
+                && !ReglasDueno.estaCerrado(servicio, reemplazo, tomadoPor);
     }
 
     /** Último día en que se muestra: la fecha del servicio más los días de retención. */

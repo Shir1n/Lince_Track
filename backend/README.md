@@ -8,7 +8,8 @@ Microservicio Spring Boot que guarda lo que la API de Southbound (solo lectura) 
 | `/api/hitos` | Check-in, check-out y posición puntual, validados en el servidor | Conductor y guía |
 | `/api/hitos/resumen` | Resumen por recurso: puntualidad y resultados de check-in por persona | Solo lectura, administrador |
 | `/api/bloqueos` | Días no disponibles: con 7 días de anticipación y nunca sobre un servicio | Conductor y guía |
-| `/api/parametros` | Reglas vigentes: anticipación del check-in, precisión máxima del GPS, radio por defecto y días para bloquear | Administrador (todos leen) |
+| `/api/parametros` | Reglas vigentes: anticipación del check-in, precisión máxima del GPS, radio por defecto, días para bloquear y plazo para aceptar | Administrador (todos leen) |
+| `/api/cupos` | Bolsa de servicios: plazo para aceptar lo asignado y "el primero gana" con lo que nadie aceptó | Conductor y guía (todos leen) |
 
 El login, las respuestas (aceptar/rechazar), los reemplazos y las incidencias siguen en Firebase.
 
@@ -49,6 +50,10 @@ valores con que se crea esa fila la primera vez.
 | `precisionMaximaMetros` | 50 | 5 a 500 | Check-in y check-out: sobre esto queda `GPS_IMPRECISO` |
 | `radioPorDefectoMetros` | 150 | 10 a 5000 | Geocercas nuevas sin radio (las existentes conservan el suyo) |
 | `diasAnticipacionBloqueo` | 7 | 0 a 60 | Bloqueos: primer día que se puede bloquear |
+| `plazoAceptarMinutos` | 1440 (24 h) | 5 a 2880 | Bolsa: minutos desde la asignación para aceptar antes de que otro lo tome |
+| `topeAceptarHoras` | 48 | 0 a 168 | Bolsa: el plazo nunca pasa de N horas antes del servicio |
+
+En `PUT /api/parametros` los dos de la bolsa son opcionales: si no vienen, se conservan.
 
 El radio de **cada hotel** se cambia con `PUT /api/geocercas/{id}` (ese es el que usa el check-in).
 
@@ -133,6 +138,34 @@ node token-de-prueba.mjs "Carlos" > $env:TEMP\token-carlos.txt   # o "Admin", "P
 
 Usa la misma cuenta de servicio (`GOOGLE_APPLICATION_CREDENTIALS`) y no necesita contraseñas. El token vale 1 hora y
 trae los claims; no compartirlo ni subirlo. La guía para la defensa está en `DEFENSA.md`.
+
+## Bolsa de servicios (`/api/cupos`)
+
+Cada servicio tiene un **cupo de conductor** y uno de **guía**, y ninguno es obligatorio. En un tour con traslado
+propio son las dos líneas de la API (EX con el transportista y GS con el guía); una línea sola lleva también el cupo
+del otro rol, con id `"<id>-G"` (guía de un transfer o excursión) o `"<id>-C"` (conductor de un guiado).
+
+| Estado | Cuándo |
+|---|---|
+| `RESERVADO` | Tiene a alguien asignado (por la API o un reemplazo) y corre el plazo: solo esa persona lo acepta |
+| `LIBRE` | Nadie asignado, se venció el plazo o la persona lo rechazó: cualquiera de ese rol lo toma |
+| `TOMADO` | Alguien lo aceptó (o la API lo trae confirmado, `CF`) |
+| `CERRADO` | Cancelado (`XX`) o ya partió sin nadie |
+
+- **Plazo:** desde que el backend vio la asignación (o desde `asignadoEn` del reemplazo) + `plazoAceptarMinutos`, pero
+  nunca después de `inicio − topeAceptarHoras`. Si el tope lo deja más corto (asignado a última hora), igual tiene 2
+  horas, hasta 1 hora antes del servicio; con menos de 1 hora queda libre al tiro. Fijos en `ReglasCupo`.
+- `GET /api/cupos?desde=AAAA-MM-DD&hasta=AAAA-MM-DD` (máximo 45 días; si no, 400 `RANGO_INVALIDO`): estado de cada
+  cupo de la oficina. Al consultar, si un plazo venció, deja `avisosCupo/{id}` en Firestore (una vez) para que una
+  Cloud Function avise a la persona y a Coordinación: Cloud Run no tiene CPU fuera de las solicitudes.
+- `POST /api/cupos/aceptar` y `/rechazar` con `{ servicioId, rol }`. Aceptar responde 409 con `CUPO_TOMADO`,
+  `CUPO_RESERVADO`, `YA_RECHAZADO` o `SERVICIO_CERRADO` si no se puede. La tabla `cupos_tomados` tiene una restricción
+  única por servicio y rol: si dos aceptan a la vez, gana el primero que llega a la base.
+- Lo tomado se publica en `cupos/{cupoId}` (Firestore, solo lo escribe el backend) con el `companeroUid`, para que la
+  función `avisarCupoTomado` avise a la otra persona del tour. Las reglas de `estadosServicio` exigen ese documento para
+  publicar "aceptado" sobre el rechazo de otra persona.
+- El check-in, la posición y las necesidades de un cupo tomado de la bolsa son de quien lo tomó (`ReglasDueno`).
+- En la nube, la cuenta de servicio de Cloud Run ya tiene `roles/datastore.user` (lee y escribe Firestore).
 
 ## Reemplazos (asignaciones en Firestore)
 

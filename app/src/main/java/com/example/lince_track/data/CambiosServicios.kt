@@ -13,13 +13,17 @@ data class AvisoLocal(val servicioId: String, val titulo: UiText, val texto: UiT
 /** Compara dos listas de servicios y dice qué avisar. Sin Firebase; los textos son recursos de Android. */
 object CambiosServicios {
 
+    /**
+     * @param tomables lo que estaba en la bolsa: si aparece en [ahora], lo tomó la misma persona y no es novedad
+     */
     fun detectar(
         antes: List<Servicio>,
         ahora: List<Servicio>,
         rol: Rol,
-        hoy: LocalDate = LocalDate.now()
+        hoy: LocalDate = LocalDate.now(),
+        tomables: Set<String> = emptySet()
     ): List<AvisoLocal> =
-        if (rol == Rol.ADMINISTRADOR) paraAdministrador(antes, ahora) else paraPersonal(antes, ahora, hoy)
+        if (rol == Rol.ADMINISTRADOR) paraAdministrador(antes, ahora) else paraPersonal(antes, ahora, hoy, tomables)
 
     /** Al administrador, lo nuevo; a quien reportó, cuando se resuelve. */
     fun incidencias(
@@ -73,12 +77,19 @@ object CambiosServicios {
         }
     }
 
-    private fun paraPersonal(antes: List<Servicio>, ahora: List<Servicio>, hoy: LocalDate): List<AvisoLocal> {
+    private fun paraPersonal(
+        antes: List<Servicio>,
+        ahora: List<Servicio>,
+        hoy: LocalDate,
+        tomables: Set<String>
+    ): List<AvisoLocal> {
         val previos = antes.associateBy { it.id }
         val idsActuales = ahora.map { it.id }.toSet()
         val nuevosOCambiados = ahora.mapNotNull { servicio ->
             val previo = previos[servicio.id]
-            if (previo == null) {
+            if (previo == null && servicio.id in tomables) {
+                null
+            } else if (previo == null) {
                 AvisoLocal(
                     servicio.id,
                     texto(R.string.aviso_nuevo_servicio),

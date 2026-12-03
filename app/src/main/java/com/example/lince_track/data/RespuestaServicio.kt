@@ -25,7 +25,7 @@ data class RespuestaServicio(
     val respondidoEn: Long? = null,
     /** Nombre de quien respondió; solo viene en lo publicado en `estadosServicio`. */
     val nombre: String? = null,
-    /** Quién respondió; solo viene en lo leído de `respuestas`. */
+    /** Quién respondió (en `respuestas` y en lo publicado en `estadosServicio`). */
     val uid: String? = null,
     /** Teléfono de quien respondió; solo viene en lo publicado en `estadosServicio`. */
     val telefono: String? = null

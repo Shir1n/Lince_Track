@@ -36,6 +36,8 @@ test('al aprobar se borra todo lo de la persona y nada de las demás', async () 
     'respuestas/u1_3166': { uid: 'u1' },
     'estadosServicio/3166': { uid: 'u1' },
     'asignaciones/3272': { uid: 'u1' },
+    'cupos/3272-G': { uid: 'u1' },
+    'avisosCupo/x': { uid: 'u1' },
     'checkins/u2_3166': { uid: 'u2' },
     'tokensFcm/u1': { token: 't' },
     'usuarios/u1': { nombre: 'Patricio' },
@@ -51,7 +53,7 @@ test('al aprobar se borra todo lo de la persona y nada de las demás', async () 
   const borrados = await borrarDatosDe('u1', { db: firestoreSimulado(datos), auth, bucket });
 
   assert.deepEqual(borrados, {
-    checkins: 1, incidencias: 1, respuestas: 1, estadosServicio: 1, asignaciones: 1,
+    checkins: 1, incidencias: 1, respuestas: 1, estadosServicio: 1, asignaciones: 1, cupos: 1, avisosCupo: 1,
     tokensFcm: 1, usuarios: 1, fotos: 1, cuenta: 1,
   });
   assert.deepEqual(Object.keys(datos).sort(), ['checkins/u2_3166', 'usuarios/u2']);

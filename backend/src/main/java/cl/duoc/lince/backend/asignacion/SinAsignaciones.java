@@ -16,6 +16,16 @@ public class SinAsignaciones implements AsignacionesClient {
     }
 
     @Override
+    public Optional<Reemplazo> deCupoExtra(String cupoId) {
+        return Optional.empty();
+    }
+
+    @Override
+    public List<Reemplazo> entre(LocalDate desde, LocalDate hasta) {
+        return List.of();
+    }
+
+    @Override
     public List<Reemplazo> recibidos(String uid, LocalDate fecha) {
         return List.of();
     }

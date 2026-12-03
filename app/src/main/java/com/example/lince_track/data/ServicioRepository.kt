@@ -2,6 +2,7 @@ package com.example.lince_track.data
 
 import androidx.annotation.StringRes
 import com.example.lince_track.R
+import com.example.lince_track.data.remote.BloqueoApiException
 import com.example.lince_track.data.remote.LinceApiClient
 import com.example.lince_track.data.remote.aLinceApiException
 import com.example.lince_track.data.servicios.ApiServiciosDataSource
@@ -19,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Instant
 
 /**
  * Fuente de datos única de servicios para las pantallas.
@@ -114,16 +117,43 @@ object ServicioRepository {
             .stateIn(scope, SharingStarted.Eagerly, emptyMap())
     private var escuchaCheckins: Job? = null
 
-    val servicios: StateFlow<List<Servicio>> =
+    /** La bolsa del backend propio; los tests la reemplazan por una simulada. */
+    internal val cuposReemplazable = Reemplazable { cuposReal }
+    private val cuposReal: CupoRepository by lazy { CupoRepository() }
+    private val cupos get() = cuposReemplazable.valor
+
+    /** Sin clave de la API (datos de ejemplo) los servicios no existen en el backend: no hay bolsa. */
+    internal val bolsaPorDefecto: () -> Boolean = { LinceApiClient.estaConfigurada }
+    internal var bolsaHabilitada: () -> Boolean = bolsaPorDefecto
+
+    /** Estado de cada cupo según el backend: id del cupo → cupo. Vacío para el administrador. */
+    private val cuposBolsa = MutableStateFlow<Map<String, CupoBolsa>>(emptyMap())
+
+    /** Avanza cada minuto, para que un plazo vencido libere el cupo sin esperar otra carga. */
+    private val reloj = MutableStateFlow(Instant.now())
+    private const val MINUTO_MS = 60_000L
+    private const val MINUTOS_ENTRE_CARGAS_BOLSA = 5
+
+    private val vista: StateFlow<VistaBolsa> =
         combine(
             combine(serviciosFuente, serviciosOficina, ::Pair),
-            _asignaciones,
-            _respuestas,
-            estadosCompartidos,
-            AuthRepository.perfilActual
-        ) { (propios, oficina), asignaciones, respuestas, estados, perfil ->
-            ReglasAsignacion.armar(propios, oficina, asignaciones, respuestas, estados, perfil, AuthRepository.usuarioActual?.uid)
-        }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+            combine(_asignaciones, _respuestas, estadosCompartidos, ::Triple),
+            AuthRepository.perfilActual,
+            cuposBolsa,
+            reloj
+        ) { (propios, oficina), (asignaciones, respuestas, estados), perfil, bolsa, ahora ->
+            ReglasAsignacion.armarVista(
+                propios, oficina, asignaciones, respuestas, estados, perfil, AuthRepository.usuarioActual?.uid, bolsa, ahora
+            )
+        }.stateIn(scope, SharingStarted.Eagerly, VistaBolsa(emptyList(), emptyList()))
+
+    /** Lo de la persona: asignado (mientras corre el plazo), aceptado, tomado de la bolsa o rechazado. */
+    val servicios: StateFlow<List<Servicio>> =
+        vista.map { it.mios }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    /** Lo que la persona puede tomar de la bolsa de la oficina (el primero que acepta se lo queda). */
+    val disponibles: StateFlow<List<Servicio>> =
+        vista.map { it.disponibles }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /** Lo que falta por llegar tras iniciar sesión: la primera carga y cada escucha. */
     private val fuentesPendientes = MutableStateFlow(SIN_SESION)
@@ -156,6 +186,15 @@ object ServicioRepository {
         scope.launch {
             AuthRepository.perfilActual.collect { aplicarPerfil(it) }
         }
+        scope.launch {
+            var minutos = 0
+            while (true) {
+                delay(MINUTO_MS)
+                reloj.value = Instant.now()
+                // El backend avisa los plazos vencidos al consultar la bolsa: se consulta de vez en cuando.
+                if (++minutos % MINUTOS_ENTRE_CARGAS_BOLSA == 0) filtroActual?.let { cargarBolsa(it) }
+            }
+        }
     }
 
     /** Descarta los datos del usuario anterior y carga los del nuevo. */
@@ -177,6 +216,7 @@ object ServicioRepository {
         estadosCompartidos.value = emptyMap()
         _asignaciones.value = emptyMap()
         _incidencias.value = emptyList()
+        cuposBolsa.value = emptyMap()
         errorCarga.value = null
         errorCargaTexto.value = null
         cargaInicialHecha = false
@@ -230,6 +270,7 @@ object ServicioRepository {
                 val convertidos = dtos.mapNotNull { ServicioMapper.aDominio(it) }
                 serviciosFuente.value = convertidos
                 serviciosOficina.value = cargarOficina(filtro)
+                cargarBolsa(filtro)
                 errorCarga.value = null
                 errorCargaTexto.value = null
                 if (!cargaInicialHecha) {
@@ -267,6 +308,19 @@ object ServicioRepository {
             LinceLogger.e("SERVICIOS", "No se pudieron cargar los servicios de la oficina", e.aLinceApiException())
             serviciosOficina.value
         }
+    }
+
+    /** Si falla (sin conexión), se mantiene la última bolsa conocida y se ve lo asignado como siempre. */
+    private suspend fun cargarBolsa(filtro: FiltroServicios) {
+        if (!usaBolsa()) return
+        cupos.listar(filtro.desde, filtro.hasta)
+            .onSuccess { cuposBolsa.value = it }
+            .onFailure { LinceLogger.w("SERVICIOS", "No se pudo cargar la bolsa: ${it.message}") }
+    }
+
+    private fun usaBolsa(): Boolean {
+        val perfil = AuthRepository.perfilActual.value ?: return false
+        return perfil.rol != Rol.ADMINISTRADOR && filtroActual != null && bolsaHabilitada()
     }
 
     /** Descuenta esta escucha de [fuentesPendientes] cuando llega su primer resultado. */
@@ -400,7 +454,8 @@ object ServicioRepository {
         }
     }
 
-    fun buscarPorId(id: String): Servicio? = servicios.value.find { it.id == id }
+    fun buscarPorId(id: String): Servicio? =
+        servicios.value.find { it.id == id } ?: disponibles.value.find { it.id == id }
 
     /** Aviso devuelto al aceptar, rechazar, etc., en el idioma de la app. */
     fun textoAviso(aviso: String): UiText =
@@ -504,6 +559,9 @@ object ServicioRepository {
         if (actual.estado !in desde) {
             return falla(R.string.error_ya_respondida, "Esta asignación ya fue respondida")
         }
+        if (usaBolsa() && actual.idApi != null) {
+            responderEnBolsa(actual, nuevoEstado)?.let { return Result.failure(it) }
+        }
         return try {
             val confirmada = RespuestaRepository.guardar(uid, perfil.rol, perfil.nombre.orEmpty(), perfil.telefono.orEmpty(), id, actual.fecha.toString(), nuevoEstado, motivo, observaciones)
             Result.success(if (confirmada) null else RESPUESTA_EN_COLA)
@@ -512,6 +570,31 @@ object ServicioRepository {
         } catch (e: Exception) {
             LinceLogger.e("SERVICIOS", "No se pudo guardar la respuesta", e)
             falla(R.string.error_guardar_respuesta, "No se pudo guardar tu respuesta. Intenta nuevamente.")
+        }
+    }
+
+    /**
+     * El backend decide quién se queda con el cupo: se le pregunta antes de guardar en Firestore.
+     * @return el error para mostrar, o null si se puede seguir.
+     */
+    private suspend fun responderEnBolsa(servicio: Servicio, nuevoEstado: EstadoServicio): Throwable? {
+        val aceptar = nuevoEstado == EstadoServicio.ACEPTADO
+        val resultado = if (aceptar) cupos.aceptar(servicio) else cupos.rechazar(servicio)
+        resultado.getOrNull()?.let { cupo -> cuposBolsa.update { it + (cupo.cupoId to cupo) } }
+        val error = resultado.exceptionOrNull() as? BloqueoApiException ?: return resultado.exceptionOrNull()
+        val sinConexion = error.codigoHttp == null || error.codigoHttp >= 500
+        return when {
+            // Rechazar se guarda igual: el cupo se libera solo cuando vence el plazo.
+            !aceptar && (sinConexion || error.codigoApi == "YA_RECHAZADO") -> null
+            aceptar && sinConexion -> {
+                LinceLogger.w("SERVICIOS", "Sin conexión con el backend al aceptar ${servicio.id}")
+                ErrorTraducible(UiText.StringResource(R.string.error_bolsa_sin_conexion), "Sin conexión: no se pudo tomar el servicio.")
+            }
+            else -> {
+                // Otra persona se adelantó o venció el plazo: se recarga la bolsa para que desaparezca.
+                if (error.codigoApi in CupoRepository.CODIGOS_NO_DISPONIBLE) filtroActual?.let { cargarBolsa(it) }
+                error
+            }
         }
     }
 }

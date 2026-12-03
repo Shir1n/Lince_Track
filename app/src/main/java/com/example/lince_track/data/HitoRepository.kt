@@ -83,7 +83,7 @@ class HitoRepository(
         precisionMetros: Float,
         claveIdempotencia: String
     ): Result<HitoRegistrado> = runCatching {
-        val id = servicioId.toLongOrNull()
+        val id = ReglasBolsa.idApi(servicioId)
             ?: throw BloqueoApiException("El servicio $servicioId no existe en el backend.")
         val hito = api.registrarHito(
             HitoSolicitudDto(

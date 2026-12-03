@@ -36,7 +36,7 @@ la cuenta de servicio de Firebase (`lince-track-66c55-firebase-adminsdk-*.json`)
   - ~~Room + WorkManager~~ **Hecho (PR 58, 22-11-2026):** cola de check-ins sin conexión, caché de geocercas y reglas,
     sincronización con reintentos e idempotencia (ver "Check-in sin conexión").
   - ~~Español e inglés con selector de idioma persistente~~ **Hecho (PR 52 y 54).**
-  - ~~JUnit + MockK > 90 % y al menos un Compose UI Test~~ **Hecho:** 344 tests de la app (93,4 % de líneas en
+  - ~~JUnit + MockK > 90 % y al menos un Compose UI Test~~ **Hecho:** 389 tests de la app (94,0 % de líneas en
     ViewModel/Repository) y 13 Compose UI Tests que pasan en el celular de la defensa (25-11-2026).
   - ~~APK release firmada~~ **Publicada en GitHub Releases** (v1.5 el 24-11-2026; ver "Comandos"). Falta instalarla en el
     celular de la defensa (Infinix X6837, el mismo que se usa por USB).
@@ -290,6 +290,34 @@ la cuenta de servicio de Firebase (`lince-track-66c55-firebase-adminsdk-*.json`)
   de `application.yml`. Para mover una geocerca en la nube se usa `PUT /api/geocercas/{id}` con token de administrador.
 - Para probar sin token de administrador, la base H2 local se puede editar con el `h2-*.jar` de la caché de Gradle
   (`org.h2.tools.Shell`, usuario `sa` sin contraseña; `AUTO_SERVER=TRUE` permite hacerlo con el backend corriendo).
+
+### Bolsa de servicios (`feature/bolsa-servicios`, 02-12-2026, sin publicar)
+- Pedido de Shir1n: conductores y guías ven toda la oficina; cada servicio tiene un cupo de conductor y uno de guía (ninguno
+  obligatorio); lo asignado tiene un plazo para aceptarlo y, si vence o se rechaza, lo toma el primero de ese rol.
+- Backend (`cupo/`, detalle en `backend/README.md`): `GET /api/cupos`, `POST /api/cupos/aceptar` y `/rechazar`. Decide el
+  plazo (`plazoAceptarMinutos` 1440 = 24 h desde la asignación, nunca después de `topeAceptarHoras` 48 antes del
+  servicio, en `/api/parametros`; si el tope lo acorta, mínimo 2 h y hasta 1 h antes del servicio) y quién llegó primero (restricción única). Publica lo tomado en `cupos/{cupoId}` y los plazos
+  vencidos en `avisosCupo` (al consultar: Cloud Run no tiene CPU entre solicitudes). Hitos y necesidades aceptan a quien
+  tomó el cupo.
+- Una línea sola de la API lleva el cupo del otro rol con id `"<id>-G"` o `"<id>-C"` (`Servicio.cupoExtra`); la app y el
+  backend usan `ReglasBolsa.idApi` / `ReglasCupo` para volver al id de la API. `estadosServicio` usa el id del cupo.
+- App: `CupoRepository`, `ReglasBolsa.separar` (lo mío / disponibles), `ReglasAsignacion.armarVista`,
+  `ServicioRepository.disponibles` (aparte de `servicios`, para no tocar calendario, alertas ni historial) y
+  `ui/components/Bolsa.kt` ("Esperan tu respuesta" y "Disponibles para tomar" en el inicio de conductor y guía; chip
+  "Acepta antes de las HH:mm"). Aceptar pasa primero por el backend; sin conexión no se toma, pero rechazar sí se guarda.
+  Sin clave de la API (datos de ejemplo) o si la bolsa no carga, se ve lo asignado como antes. El administrador no ve
+  filas nuevas, pero sí quién tomó el cupo extra como compañero.
+- Al instante: quien acepta publica en `estadosServicio` (las reglas exigen `cupos/{id}` propio para aceptar sobre el
+  rechazo de otra persona) y la función `avisarCupoTomado` avisa al compañero; `avisarPlazoVencido`, a la persona y a
+  Coordinación.
+- Probado el 02-12-2026 en el Infinix con el backend local (APK release de prueba, ya se reinstaló la 1.6 oficial): plazos,
+  "Disponibles" y "Tomar" funcionan. Arregló `ServicioLince.estaCancelado` (fallaba con `statusPL` nulo) y el aviso
+  "Nuevo servicio asignado" al tomar uno mismo. La base H2 local quedó con los parámetros de la bolsa en 120/24: al
+  probar en local, cambiarlos con `PUT /api/parametros` o borrar `backend/data/`.
+- **Antes de instalar:** publicar reglas y funciones (`firebase deploy --only firestore:rules,functions`) y el backend
+  (`gcloud run deploy ...`). La cuenta de Cloud Run ya tiene `roles/datastore.user`. Faltan las pruebas en celulares.
+- Siguen, en PR aparte: pasajeros individualizados (Coordinación en el Panel, con sus necesidades) y reporte al terminar
+  (botón + chips + nota opcional).
 
 ### Check-in con geocerca (PR 53)
 - `RutaMapaScreen` carga del backend las geocercas (`GET /api/geocercas`) y las reglas (`/api/parametros`). El pickup

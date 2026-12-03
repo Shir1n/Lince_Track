@@ -53,8 +53,21 @@ data class Servicio(
     /** Agencia (cliente de Southbound) que vendió el servicio; vacío si la API no la trae. */
     val agencia: String = "",
     val agenciaPais: String = "",
-    val agenciaId: Long? = null
+    val agenciaId: Long? = null,
+    /**
+     * true si es el cupo del otro rol de una línea sola de la API (el guía de un transfer, por ejemplo): su id lleva
+     * el sufijo "-G" o "-C" (ver ReglasBolsa).
+     */
+    val cupoExtra: Boolean = false,
+    /** true si está libre en la bolsa: cualquiera de ese rol lo puede tomar. */
+    val enBolsa: Boolean = false,
+    /** Hasta cuándo es solo de esta persona, que lo tiene asignado (null si no hay plazo). */
+    val plazoAceptar: java.time.Instant? = null
 )
+
+/** Id del servicio en la API de Southbound y en el backend propio (sin el sufijo de un cupo extra). */
+val Servicio.idApi: Long?
+    get() = ReglasBolsa.idApi(id)
 
 data class VehiculoServicio(
     val patente: String,
