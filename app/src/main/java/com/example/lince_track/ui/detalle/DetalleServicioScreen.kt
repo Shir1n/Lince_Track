@@ -57,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.lince_track.ui.components.horarioVisible
 import com.example.lince_track.ui.components.AvisoTope
 import com.example.lince_track.ui.components.AvisosAptitud
 import com.example.lince_track.ui.components.terminoVisible
@@ -325,6 +326,14 @@ private fun ServiceHeaderCard(servicio: Servicio) {
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
+            )
+            // Cuándo es: sin esto, la única fecha a la vista era la de la última actualización en Southbound.
+            Text(
+                text = "${formatFechaCorta(servicio.fecha, LocalConfiguration.current.locales[0])} · ${horarioVisible(servicio)}",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(top = 6.dp)
             )
             Text(
                 text = stringResource(R.string.detalle_reserva, servicio.reserva),
