@@ -64,7 +64,9 @@ public record ServicioLince(
 
     /** Cancelado (XX) o la asignación fue eliminada o cancelada (DL, CX). */
     public boolean estaCancelado() {
-        return "XX".equals(estadoServicio) || STATUS_PL_FUERA.contains(statusPL());
+        String statusPL = statusPL();
+        // Set.of(...).contains(null) lanza NullPointerException: un servicio sin personal no trae statusPL.
+        return "XX".equals(estadoServicio) || (statusPL != null && STATUS_PL_FUERA.contains(statusPL));
     }
 
     /** El servicio pertenece a esta persona según la API (por su ID de transportista o de guía). */

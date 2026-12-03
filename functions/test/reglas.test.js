@@ -104,3 +104,51 @@ test('reconoce los tokens que ya no sirven', () => {
   assert.ok(reglas.tokenInvalido('messaging/invalid-registration-token'));
   assert.equal(reglas.tokenInvalido('messaging/internal-error'), false);
 });
+
+// ---------- Bolsa de servicios ----------
+
+const cupo = {
+  cupoId: '8941-G', servicioId: '8941', rol: 'guia', uid: 'alfredo', nombre: 'Alfredo Pizarro',
+  fecha: '2026-12-03', companeroUid: 'carlos',
+};
+
+test('un cupo tomado avisa al compañero y abre su servicio si era el cupo extra', () => {
+  assert.deepEqual(reglas.avisoCupoTomado(cupo), {
+    tipo: 'cupo_tomado',
+    servicioId: '8941',
+    etiqueta: 'cupo|8941-G',
+    titulo: 'Ya tienes compañero',
+    texto: 'Alfredo Pizarro (guía) tomó el servicio 8941 del 03-12.',
+  });
+  // Línea propia de un tour (EX + GS): el servicio del compañero tiene otro id, así que no se abre ninguno.
+  const linea = reglas.avisoCupoTomado({ ...cupo, cupoId: '8942', servicioId: '8942', nombre: '', rol: 'conductor' });
+  assert.equal(linea.servicioId, '');
+  assert.equal(linea.texto, 'Un conductor (conductor) tomó el servicio 8942 del 03-12.');
+});
+
+test('un cupo sin compañero, o tomado por la misma persona, no avisa', () => {
+  assert.equal(reglas.avisoCupoTomado({ ...cupo, companeroUid: null }), null);
+  assert.equal(reglas.avisoCupoTomado({ ...cupo, companeroUid: 'alfredo' }), null);
+  assert.equal(reglas.avisoCupoTomado(undefined), null);
+});
+
+test('un plazo vencido avisa a quien lo tenía y a Coordinación', () => {
+  const aviso = { tipo: 'plazo_vencido', cupoId: '8941', servicioId: '8941', rol: 'conductor', uid: 'carlos', fecha: '2026-12-03' };
+  assert.deepEqual(reglas.avisoPlazoVencidoPersona(aviso), {
+    tipo: 'plazo_vencido',
+    servicioId: '8941',
+    titulo: 'Venció el plazo para aceptar',
+    texto: 'No aceptaste a tiempo el servicio 8941 del 03-12. Quedó disponible para otros conductores.',
+  });
+  assert.deepEqual(reglas.avisoPlazoVencidoCoordinacion(aviso), {
+    tipo: 'plazo_vencido',
+    servicioId: '8941',
+    etiqueta: 'cupo|8941',
+    titulo: 'Plazo vencido',
+    texto: 'Nadie aceptó a tiempo el cupo de conductor del servicio 8941 (03-12). Quedó en la bolsa.',
+  });
+  // Sin cuenta vinculada no hay a quién avisar, pero Coordinación igual se entera.
+  assert.equal(reglas.avisoPlazoVencidoPersona({ ...aviso, uid: null }), null);
+  assert.ok(reglas.avisoPlazoVencidoCoordinacion({ ...aviso, uid: null }));
+  assert.equal(reglas.avisoPlazoVencidoCoordinacion({ ...aviso, tipo: 'otro' }), null);
+});

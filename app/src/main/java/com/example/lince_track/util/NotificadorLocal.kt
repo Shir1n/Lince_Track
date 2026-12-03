@@ -35,6 +35,7 @@ object NotificadorLocal {
     private data class Estado(
         val listos: Boolean,
         val servicios: List<Servicio>,
+        val disponibles: List<Servicio>,
         val incidencias: List<IncidenciaServicio>,
         val perfil: PerfilUsuario?
     )
@@ -49,25 +50,34 @@ object NotificadorLocal {
         crearCanal(app.enIdiomaDeLaApp())
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             var anterior: List<Servicio>? = null
+            var disponiblesAnteriores: Set<String> = emptySet()
             var incidenciasAnteriores: List<IncidenciaServicio> = emptyList()
             combine(
                 ServicioRepository.datosListos,
                 ServicioRepository.servicios,
+                ServicioRepository.disponibles,
                 ServicioRepository.incidencias,
                 AuthRepository.perfilActual
-            ) { listos, servicios, incidencias, perfil -> Estado(listos, servicios, incidencias, perfil) }
-                .collect { (listos, servicios, incidencias, perfil) ->
+            ) { listos, servicios, disponibles, incidencias, perfil ->
+                Estado(listos, servicios, disponibles, incidencias, perfil)
+            }
+                .collect { (listos, servicios, disponibles, incidencias, perfil) ->
                     if (!listos || perfil == null) {
                         anterior = null
+                        disponiblesAnteriores = emptySet()
                         return@collect
                     }
                     // La primera lista completa es la base: lo que ya estaba no es novedad.
                     anterior?.let { previa ->
-                        CambiosServicios.detectar(previa, servicios, perfil.rol).forEach { mostrar(app, it) }
+                        // Lo que estaba en la bolsa y pasa a la lista propia lo tomó la misma persona.
+                        CambiosServicios.detectar(previa, servicios, perfil.rol, tomables = disponiblesAnteriores)
+                            .forEach { mostrar(app, it) }
                         CambiosServicios.incidencias(incidenciasAnteriores, incidencias, perfil.rol)
                             .forEach { mostrar(app, it) }
                     }
                     anterior = servicios
+                    // Se acumula: servicios y disponibles no siempre cambian en la misma emisión.
+                    disponiblesAnteriores = disponiblesAnteriores + disponibles.map { it.id }
                     incidenciasAnteriores = incidencias
                 }
         }

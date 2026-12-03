@@ -28,7 +28,9 @@ public record LinceProperties(Firebase firebase, Api api, Reglas reglas) {
             int anticipacionMinutos,
             int precisionMaximaMetros,
             int diasAnticipacionBloqueo,
-            String zonaHoraria
+            String zonaHoraria,
+            int plazoAceptarMinutos,
+            int topeAceptarHoras
     ) {
         public ZoneId zona() {
             return ZoneId.of(zonaHoraria);

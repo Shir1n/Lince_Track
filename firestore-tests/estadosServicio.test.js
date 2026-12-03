@@ -174,3 +174,68 @@ test('sin perfil o sin sesión no se leen', async () => {
   await assertFails(getDoc(ref(ajeno())));
   await assertFails(getDoc(ref(entorno.unauthenticatedContext().firestore())));
 });
+
+// ---------- Bolsa de servicios ----------
+
+const sembrarCupo = (id, uid) =>
+  entorno.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'cupos', id), { cupoId: id, uid, rol: 'conductor' }),
+  );
+
+const conductor2 = () => entorno.authenticatedContext('conductor2').firestore();
+
+test('no se publica aceptado si el backend le dio el cupo a otra persona', async () => {
+  await sembrarCupo('8941', 'conductor2');
+  await assertFails(setDoc(ref(conductor()), estado()));
+});
+
+test('se publica aceptado si el cupo es propio', async () => {
+  await sembrarCupo('8941', 'conductor1');
+  await assertSucceeds(setDoc(ref(conductor()), estado()));
+});
+
+test('rechazar no depende del cupo', async () => {
+  await sembrarCupo('8941', 'conductor2');
+  await assertSucceeds(setDoc(ref(conductor()), estado({ estado: 'rechazado' })));
+});
+
+test('quien gana el cupo reemplaza el rechazo de otra persona', async () => {
+  await sembrar(estado({ estado: 'rechazado', actualizadoEn: new Date() }));
+  await sembrarCupo('8941', 'conductor2');
+  await assertSucceeds(setDoc(ref(conductor2()), estado({ uid: 'conductor2', nombre: '' })));
+});
+
+test('sin el cupo no se reemplaza el rechazo de otra persona', async () => {
+  await sembrar(estado({ estado: 'rechazado', actualizadoEn: new Date() }));
+  await assertFails(setDoc(ref(conductor2()), estado({ uid: 'conductor2', nombre: '' })));
+});
+
+test('un aceptado de otra persona no se reemplaza aunque se tenga el cupo', async () => {
+  await sembrar(estado({ actualizadoEn: new Date() }));
+  await sembrarCupo('8941', 'conductor2');
+  await assertFails(setDoc(ref(conductor2()), estado({ uid: 'conductor2', nombre: '' })));
+});
+
+test('el cupo extra del guía usa su propio documento', async () => {
+  await sembrarCupo('8941-G', 'guia1');
+  await assertSucceeds(
+    setDoc(
+      ref(guia(), '8941-G'),
+      estado({ uid: 'guia1', rol: 'guia', nombre: 'Alfredini Pastelini', servicioId: '8941-G' }),
+    ),
+  );
+});
+
+test('los cupos se leen con rol y nadie los escribe desde la app', async () => {
+  await sembrarCupo('8941', 'conductor1');
+  const cupo = (db) => doc(db, 'cupos', '8941');
+  await assertSucceeds(getDoc(cupo(guia())));
+  await assertFails(getDoc(cupo(ajeno())));
+  await assertFails(setDoc(cupo(conductor()), { uid: 'conductor1' }));
+  await assertFails(deleteDoc(cupo(admin())));
+});
+
+test('los avisos de plazo no se leen ni escriben desde la app', async () => {
+  await assertFails(getDoc(doc(admin(), 'avisosCupo', 'x')));
+  await assertFails(setDoc(doc(admin(), 'avisosCupo', 'x'), { tipo: 'plazo_vencido' }));
+});

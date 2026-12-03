@@ -920,4 +920,16 @@ Only while the app is open: we do not track you in the background. What is sent 
     <string name="letra_ejemplo_boton">CHECK-IN</string>
     <string name="tema_titulo">Theme</string>
     <string name="letra_ejemplo_etiqueta">EXAMPLE</string>
+    <!-- Office service pool -->
+    <string name="bolsa_por_responder">Awaiting your answer (%1$d)</string>
+    <string name="bolsa_disponibles">Available to take (%1$d)</string>
+    <string name="bolsa_disponibles_ayuda">Office services with nobody assigned. The first to accept gets it.</string>
+    <string name="bolsa_tomar">Take</string>
+    <string name="bolsa_ver_todos">See all (%1$d)</string>
+    <string name="bolsa_ver_menos">See less</string>
+    <string name="bolsa_pasajeros_origen">%1$d pax · %2$s</string>
+    <string name="bolsa_plazo_hoy">Accept before %1$s</string>
+    <string name="bolsa_plazo_dia">Accept before %1$s, %2$s</string>
+    <string name="bolsa_tomado">Done! The service is now yours.</string>
+    <string name="error_bolsa_sin_conexion">No connection: the service could not be taken. Try again with signal.</string>
 </resources>

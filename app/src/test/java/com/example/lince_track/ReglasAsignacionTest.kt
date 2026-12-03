@@ -155,6 +155,15 @@ class ReglasAsignacionTest {
     }
 
     @Test
+    fun `no avisa lo que la persona tomo de la bolsa`() {
+        val avisos = CambiosServicios.detectar(
+            emptyList(), listOf(oficina.conId("8941")), Rol.CONDUCTOR, hoy, tomables = setOf("8941")
+        )
+
+        assertTrue(avisos.isEmpty())
+    }
+
+    @Test
     fun `avisa al guia cuando el conductor confirma`() {
         val antes = listOf(oficina.conId("8942").copy(conductor = ReglasCompanero.SIN_ASIGNAR))
         val ahora = listOf(oficina.conId("8942").copy(conductor = "Miguel Díaz"))
