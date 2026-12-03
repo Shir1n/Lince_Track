@@ -14,8 +14,13 @@ data class PerfilApi(
     /** false si Southbound la marca inactiva. */
     val activo: Boolean = true,
     /** Servicios que ha hecho según la API; solo viene al pedir a la persona por su id. */
-    val totalServicios: Int? = null
+    val totalServicios: Int? = null,
+    /** Vehículos del transportista según la API. */
+    val vehiculos: List<VehiculoServicio> = emptyList()
 ) {
+    /** El vehículo más grande: el que define cuántos pasajeros puede llevar. */
+    val vehiculoPrincipal: VehiculoServicio? get() = vehiculos.maxByOrNull { it.capacidad }
+
     companion object {
         fun de(dto: GuiaDto) = PerfilApi(
             idiomas = dto.idiomas.map { it.codigo.trim().uppercase() }.filter { it.isNotEmpty() }.toSet(),
@@ -26,6 +31,7 @@ data class PerfilApi(
 
         fun de(dto: TransportistaDto) = PerfilApi(
             capacidades = dto.vehiculos.map { it.capacidad }.filter { it > 0 },
+            vehiculos = dto.vehiculos.map { VehiculoServicio(it.patente, it.tipo, it.capacidad) },
             evaluacion = dto.evaluacionPromedio.takeIf { it > 0 },
             activo = dto.activo,
             totalServicios = dto.totalServicios

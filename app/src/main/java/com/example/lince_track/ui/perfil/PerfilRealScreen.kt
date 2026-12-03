@@ -1,5 +1,6 @@
 package com.example.lince_track.ui.perfil
 
+import com.example.lince_track.ui.components.nombreTipoVehiculo
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.LaunchedEffect
 import com.example.lince_track.data.PerfilApiRepository
@@ -150,11 +151,14 @@ internal fun PerfilRealContenido(
         null -> stringResource(R.string.perfil_sin_dato)
     }
     val sinDato = stringResource(R.string.perfil_sin_dato)
-    val vehiculo = remember(servicios) { DatosPerfil.vehiculo(servicios) }
-    // Evaluación e idiomas según la API de Southbound (si no hay clave o falla, quedan los valores de ejemplo).
+    // Evaluación, idiomas y vehículo según la API de Southbound: mandan sobre los datos de ejemplo.
     val usuario by AuthRepository.perfilActual.collectAsState()
     LaunchedEffect(usuario) { PerfilApiRepository.compartido.cargar(usuario) }
     val perfilApi by PerfilApiRepository.compartido.perfil.collectAsState()
+    val vehiculoDeServicios = remember(servicios) { DatosPerfil.vehiculo(servicios) }
+    val vehiculo = perfilApi?.vehiculoPrincipal ?: vehiculoDeServicios
+    // El JAC S5 de ejemplo solo se muestra si la API no trae ningún vehículo.
+    val vehiculoDeEjemplo = esPiloto1 && vehiculo == null
     val locale = LocalConfiguration.current.locales[0]
     val enRuta = remember(servicios, checkins) { DatosPerfil.enRuta(servicios, checkins) }
     val proximo = remember(servicios, checkins) { DatosPerfil.proximoServicio(servicios, checkins) }
@@ -348,20 +352,20 @@ internal fun PerfilRealContenido(
                     }
                     Spacer(Modifier.height(14.dp))
                     Box(Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(10.dp))) {
-                        Image(painterResource(if (esPiloto1) R.drawable.jacs5_piloto1
+                        Image(painterResource(if (vehiculoDeEjemplo) R.drawable.jacs5_piloto1
                             else R.drawable.mercedes_benz_sprinter),
                             contentDescription = stringResource(R.string.perfil_vehiculo_asignado),
                             contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
                             listOf(Color.Transparent, Color(0xDD00162A)))))
                         Column(Modifier.align(Alignment.BottomStart).padding(10.dp)) {
-                            if (!esPiloto1) Text(vehiculo?.tipo?.uppercase() ?: stringResource(R.string.perfil_vehiculo_pasajeros),
+                            if (!vehiculoDeEjemplo) Text(vehiculo?.tipo?.uppercase()?.ifBlank { null } ?: stringResource(R.string.perfil_vehiculo_pasajeros),
                                 style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
                                 color = Color.White)
-                            Text(if (esPiloto1) "JAC S5" else vehiculo?.tipo ?: stringResource(R.string.perfil_vehiculo_asignado),
+                            Text(if (vehiculoDeEjemplo) "JAC S5" else vehiculo?.let { nombreTipoVehiculo(it.tipo) } ?: stringResource(R.string.perfil_vehiculo_asignado),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold, color = Color.White)
-                            Text(if (esPiloto1) stringResource(R.string.perfil_anio_2015) else stringResource(R.string.perfil_vehiculo_asignado),
+                            Text(if (vehiculoDeEjemplo) stringResource(R.string.perfil_anio_2015) else stringResource(R.string.perfil_vehiculo_asignado),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color.White.copy(alpha = .85f))
                         }
@@ -381,11 +385,11 @@ internal fun PerfilRealContenido(
                     Spacer(Modifier.height(13.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         MiniDatoVehiculo(Icons.Outlined.Groups, stringResource(R.string.perfil_capacidad),
-                            if (esPiloto1) stringResource(R.string.chip_pasajeros, CAPACIDAD_JAC_S5)
+                            if (vehiculoDeEjemplo) stringResource(R.string.chip_pasajeros, CAPACIDAD_JAC_S5)
                             else vehiculo?.let { stringResource(R.string.chip_pasajeros, it.capacidad) } ?: sinDato,
                             Modifier.weight(1f))
                         MiniDatoVehiculo(Icons.Outlined.Speed, stringResource(R.string.perfil_odometro),
-                            if (esPiloto1) ODOMETRO_JAC_S5 else sinDato, Modifier.weight(1f))
+                            if (vehiculoDeEjemplo) ODOMETRO_JAC_S5 else sinDato, Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
@@ -396,7 +400,7 @@ internal fun PerfilRealContenido(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             stringResource(
-                                if (esPiloto1) R.string.perfil_revision_al_dia
+                                if (vehiculoDeEjemplo) R.string.perfil_revision_al_dia
                                 else R.string.perfil_revision_no_disponible
                             ),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface

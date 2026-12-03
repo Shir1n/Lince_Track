@@ -77,7 +77,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import com.example.lince_track.data.formatPrecioCLP
 import com.example.lince_track.data.ReglasVehiculo
-import com.example.lince_track.data.TipoVehiculo
+import com.example.lince_track.ui.components.nombreTipoVehiculo
 import com.example.lince_track.ui.components.EstadoServicioBadge
 import com.example.lince_track.ui.components.UltimaPosicionCard
 import com.example.lince_track.ui.components.IncidenciaCard
@@ -601,13 +601,7 @@ private fun PassengersCard(servicio: Servicio) {
 @Composable
 private fun VehiculoInfo(servicio: Servicio) {
     val vehiculo = servicio.vehiculo ?: return
-    val tipo = when (TipoVehiculo.desde(vehiculo.tipo)) {
-        TipoVehiculo.SEDAN -> stringResource(R.string.vehiculo_sedan)
-        TipoVehiculo.VAN -> stringResource(R.string.vehiculo_van)
-        TipoVehiculo.MINIBUS -> stringResource(R.string.vehiculo_minibus)
-        TipoVehiculo.BUS -> stringResource(R.string.vehiculo_bus)
-        TipoVehiculo.OTRO -> vehiculo.tipo.trim()
-    }
+    val tipo = nombreTipoVehiculo(vehiculo.tipo)
     val asientos = vehiculo.capacidad.takeIf { it > 0 }?.let { stringResource(R.string.vehiculo_asientos, it) }
     val texto = listOf(tipo, vehiculo.patente.trim(), asientos.orEmpty()).filter { it.isNotBlank() }.joinToString(" · ")
     if (texto.isBlank()) return

@@ -362,6 +362,10 @@ Backend con informe y tope publicado en Cloud Run el 03-12-2026. Falta probar am
   de ejemplo) y el guía ve sus idiomas.
 - Con datos reales: Alfredo (guía 35) habla ES y DE, y hay muchos guiados en inglés; Patricio (43) tiene un sedán de 3
   asientos. Sirve para mostrar los avisos en la demo.
+- **La API manda sobre los datos de ejemplo** (pedido de Shir1n, 03-12-2026): con clave de la API todo conductor usa
+  `PerfilRealScreen` (el `PerfilScreen` de ejemplo queda solo sin clave), y el vehículo del perfil es el más grande de
+  `/transportistas/{id}`; el "JAC S5" de ejemplo solo aparece si la API no trae ninguno.
+- Horas en 12 horas con AM/PM ("1:30 PM", "12:00 AM" a medianoche) en `formatHora`.
 
 ### Check-in con geocerca (PR 53)
 - `RutaMapaScreen` carga del backend las geocercas (`GET /api/geocercas`) y las reglas (`/api/parametros`). El pickup

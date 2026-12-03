@@ -1,5 +1,6 @@
 package com.example.lince_track.ui.navigation
 
+import com.example.lince_track.data.remote.LinceApiClient
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
@@ -86,7 +87,8 @@ fun PestanasPrincipales(
                     2 -> AlertasScreen(onServiceClick = onServiceClick)
                     else -> {
                         val perfil by AuthRepository.perfilActual.collectAsState()
-                        if (perfil?.perfilNuevo == true) {
+                        // Con clave de la API, los datos reales mandan; el perfil de ejemplo queda para la demostración.
+                        if (perfil?.perfilNuevo == true || LinceApiClient.estaConfigurada) {
                             PerfilRealScreen(onLogout = onLogout, onOpenSettings = onOpenSettings, onServiceClick = onServiceClick)
                         } else {
                             PerfilScreen(onLogout = onLogout, onOpenSettings = onOpenSettings)

@@ -124,7 +124,7 @@ class ReglasGeocercaTest {
             "Check-in bloqueado: fuera de la zona. Hotel Centro Puerto Varas: a 230 m (radio 150 m), GPS ± 10 m.",
             fuera
         )
-        assertTrue(tarde.contains("después de la hora límite (08:15 AM)"))
+        assertTrue(tarde.contains("después de la hora límite (8:15 AM)"))
         assertEquals(
             "Check-in bloqueado: el punto de recogida no tiene geocerca. Hotel Cumbres: a sin dato " +
                 "(radio sin geocerca), GPS sin dato.",

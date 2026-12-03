@@ -90,7 +90,6 @@ data class VehiculoServicio(
 )
 
 private val LOCALE_CHILE = Locale.forLanguageTag("es-CL")
-private val horaFormatter = DateTimeFormatter.ofPattern("HH:mm", LOCALE_CHILE)
 private val fechaFormatterEs = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", LOCALE_CHILE)
 private val fechaCortaFormatterEs = DateTimeFormatter.ofPattern("d 'de' MMMM", LOCALE_CHILE)
 private val fechaFormatterEn = DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH)
@@ -103,8 +102,11 @@ val Servicio.responsable: String
 val Servicio.esGuiado: Boolean
     get() = tipo == "GUIDED_SERVICE"
 
-/** Hora en 24 horas con AM o PM al lado ("07:30 AM", "19:15 PM"), para no confundir la mañana con la noche. */
-fun formatHora(hora: LocalTime): String = "${hora.format(horaFormatter)} ${if (hora.hour < 12) "AM" else "PM"}"
+/** Hora en 12 horas con AM o PM ("8:30 AM", "1:30 PM", "12:00 AM" a medianoche), para no confundir la mañana con la tarde. */
+fun formatHora(hora: LocalTime): String {
+    val hora12 = if (hora.hour % 12 == 0) 12 else hora.hour % 12
+    return "%d:%02d %s".format(hora12, hora.minute, if (hora.hour < 12) "AM" else "PM")
+}
 
 fun formatFecha(fecha: LocalDate, locale: Locale = LOCALE_CHILE): String =
     fecha.format(if (locale.language == "en") fechaFormatterEn else fechaFormatterEs)
