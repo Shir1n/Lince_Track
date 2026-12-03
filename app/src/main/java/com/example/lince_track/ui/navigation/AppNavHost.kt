@@ -149,6 +149,7 @@ object Routes {
     const val ADMIN_PANEL = "admin_panel"
     const val ADMIN_RESUMEN = "admin_resumen"
     const val ADMIN_PERFIL = "admin_perfil"
+    const val ADMIN_INFORMES = "admin_informes"
 
     fun detalleServicio(id: String) = "detalle_servicio/$id"
     fun rutaMapa(id: String) = "ruta_mapa/$id"
@@ -219,6 +220,7 @@ private fun pantallaTutorial(rol: Rol?, route: String?, pagina: Int): TutorialPa
         Routes.PERFIL -> TutorialPantalla.PERFIL
         Routes.ADMIN_RESUMEN -> TutorialPantalla.ADMIN_RESUMEN
         Routes.ADMIN_PERFIL -> TutorialPantalla.ADMIN_PERFIL
+        Routes.ADMIN_INFORMES -> TutorialPantalla.ADMIN_INFORMES
         Routes.GUIA_PERFIL -> TutorialPantalla.PERFIL
         Routes.GUIA_ASIGNACIONES -> TutorialPantalla.GUIA_ASIGNACIONES
         Routes.ADMIN_PANEL -> TutorialPantalla.ADMIN_PANEL
@@ -417,7 +419,8 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                             popUpTo(0) { inclusive = true }
                         }
                     },
-                    onOpenSettings = { abrirAjustes() }
+                    onOpenSettings = { abrirAjustes() },
+                    onOpenInformes = { navController.navigate(Routes.ADMIN_INFORMES) }
                 )
             }
             composable(
@@ -555,6 +558,13 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 popExitTransition = { bottomNavExitTransition() }
             ) {
                 AdminPanelScreen(
+                    onServiceClick = { id -> navController.navigate(Routes.detalleServicio(id)) },
+                    onOpenInformes = { navController.navigate(Routes.ADMIN_INFORMES) }
+                )
+            }
+            composable(route = Routes.ADMIN_INFORMES) {
+                com.example.lince_track.ui.admin.AdminInformesScreen(
+                    onBack = { navController.popBackStack() },
                     onServiceClick = { id -> navController.navigate(Routes.detalleServicio(id)) }
                 )
             }

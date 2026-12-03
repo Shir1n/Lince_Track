@@ -132,4 +132,23 @@ interface BloqueoApi {
     /** Solo el administrador: cuántos pasajeros hay cargados por reserva, sin nombres. */
     @GET("api/pasajeros/resumen")
     suspend fun resumenPasajeros(): List<ResumenPasajerosDto>
+
+    /** Informe final post-viaje consolidado de la reserva (conductor y guía). */
+    @GET("api/servicios/{servicioId}/informes")
+    suspend fun informes(@Path("servicioId") servicioId: Long): com.example.lince_track.data.remote.dto.InformesServicioDto
+
+    /** Crea o actualiza el aporte del rol autenticado (requiere check-out previo; 409 CHECKOUT_PENDIENTE si falta). */
+    @PUT("api/servicios/{servicioId}/informes")
+    suspend fun guardarInforme(
+        @Path("servicioId") servicioId: Long,
+        @Body solicitud: com.example.lince_track.data.remote.dto.InformeSolicitudDto
+    ): com.example.lince_track.data.remote.dto.InformesServicioDto
+
+    /** Solo el administrador: todos los informes post-viaje ordenados del más reciente al más antiguo. */
+    @GET("api/informes")
+    suspend fun listarInformes(): List<com.example.lince_track.data.remote.dto.InformeDto>
+
+    /** Solo el administrador: cuántos informes hay cargados por reserva, sin los textos. */
+    @GET("api/informes/resumen")
+    suspend fun resumenInformes(): List<com.example.lince_track.data.remote.dto.ResumenInformeDto>
 }

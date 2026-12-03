@@ -2,4 +2,5 @@
 <!-- Carpeta temporal donde la cámara deja la foto de perfil a resolución completa (FileProvider). -->
 <paths>
     <cache-path name="fotos" path="fotos/" />
+    <cache-path name="informes" path="informes/" />
 </paths>
