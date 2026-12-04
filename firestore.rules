@@ -73,7 +73,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // estadosServicio/{servicioId}: { uid, servicioId, rol, nombre, telefono, estado, fecha, actualizadoEn }
+    // estadosServicio/{servicioId}: { uid, servicioId, rol, nombre, telefono, estado, fecha, actualizadoEn, idApi }
     // Lo que el guía y el conductor de un mismo tour necesitan saber del otro. Sin motivo ni
     // observaciones, que siguen privados en "respuestas". Solo quien lo publicó puede cambiarlo.
     function estadoValido(servicioId) {

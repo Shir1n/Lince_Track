@@ -240,28 +240,27 @@ test('los avisos de plazo no se leen ni escriben desde la app', async () => {
   await assertFails(setDoc(doc(admin(), 'avisosCupo', 'x'), { tipo: 'plazo_vencido' }));
 });
 
-// idApi: el id en la API de Southbound, para que la otra persona del tour vea el perfil. Solo el de la propia cuenta.
-test('conductor publica su id de la API', () => assertSucceeds(setDoc(ref(conductor()), estado({ idApi: 37 }))));
+// idApi: el id de la cuenta en la API, para que la otra persona del tour vea su perfil.
+test('el conductor publica su id de la API', () =>
+  assertSucceeds(setDoc(ref(conductor()), estado({ idApi: 37 }))));
 
-test('conductor no publica el id de la API de otra persona', () =>
+test('el guía publica su id de la API', () =>
+  assertSucceeds(setDoc(ref(guia()), estado({ uid: 'guia1', rol: 'guia', nombre: 'Alfredini Pastelini', idApi: 35 }))));
+
+test('no se publica el id de la API de otra persona', () =>
   assertFails(setDoc(ref(conductor()), estado({ idApi: 43 }))));
+
+test('el conductor no publica un id de guía', () =>
+  assertFails(setDoc(ref(conductor()), estado({ idApi: 35 }))));
+
+test('sin id en el perfil no se publica idApi', async () => {
+  await entorno.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'usuarios/conductor1'), { rol: 'conductor', nombre: 'Pedro Rojas' }));
+  await assertFails(setDoc(ref(conductor()), estado({ idApi: 37 })));
+  await assertSucceeds(setDoc(ref(conductor()), estado()));
+});
 
 test('conductor no publica su id como texto', () => assertFails(setDoc(ref(conductor()), estado({ idApi: '37' }))));
 
-test('guía publica su id de la API', () =>
-  assertSucceeds(
-    setDoc(ref(guia(), '8942'), estado({ uid: 'guia1', servicioId: '8942', rol: 'guia', nombre: 'Alfredini Pastelini', idApi: 35 }))
-  ));
-
-test('guía no publica el id de transportista de otra persona', () =>
-  assertFails(
-    setDoc(ref(guia(), '8942'), estado({ uid: 'guia1', servicioId: '8942', rol: 'guia', nombre: 'Alfredini Pastelini', idApi: 37 }))
-  ));
-
-test('cuenta sin id de la API no publica idApi', () =>
-  assertFails(
-    setDoc(
-      ref(entorno.authenticatedContext('conductor2').firestore()),
-      estado({ uid: 'conductor2', nombre: '', idApi: 37 })
-    )
-  ));
+test('el guía no publica el id de un transportista', () =>
+  assertFails(setDoc(ref(guia()), estado({ uid: 'guia1', rol: 'guia', nombre: 'Alfredini Pastelini', idApi: 37 }))));
