@@ -261,6 +261,53 @@ fun InformeViajeCard(
     }
 }
 
+/**
+ * El formulario del informe, abierto apenas se marca el check-out (desde el mapa). Se puede cerrar y llenar después
+ * desde el detalle del servicio.
+ */
+@Composable
+fun InformeAlTerminar(
+    servicio: Servicio,
+    rolActual: Rol,
+    onCerrar: () -> Unit,
+    onMensaje: (String) -> Unit,
+    viewModel: InformeViajeViewModel = viewModel(key = "informe-al-terminar-${servicio.id}")
+) {
+    val context = LocalContext.current
+    val estado by viewModel.estado.collectAsState()
+    val perfilUsuario by AuthRepository.perfilActual.collectAsState()
+    val nombreUsuario = perfilUsuario?.nombre.orEmpty()
+
+    LaunchedEffect(servicio.id) {
+        viewModel.cargar(servicio, tieneCheckOutLocal = true)
+    }
+
+    LaunchedEffect(estado.guardadas) {
+        if (estado.guardadas > 0) {
+            estado.mensaje?.let { onMensaje(it.asString(context)) }
+            viewModel.limpiarMensaje()
+            onCerrar()
+        }
+    }
+
+    InformeViajeDialog(
+        rolActual = rolActual,
+        aportePrevio = estado.informes?.aporteDe(rolActual),
+        guardando = estado.guardando,
+        errorFormulario = estado.errorFormulario?.asString(),
+        onDismiss = { if (!estado.guardando) onCerrar() },
+        onConfirm = { resultado, etiquetas, sucesos, observaciones ->
+            viewModel.guardar(
+                resultado = resultado,
+                etiquetas = etiquetas,
+                sucesos = sucesos,
+                observaciones = observaciones,
+                autorNombre = nombreUsuario.ifBlank { null }
+            )
+        }
+    )
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AporteRolBloque(
