@@ -148,10 +148,14 @@ del otro rol, con id `"<id>-G"` (guía de un transfer o excursión) o `"<id>-C"`
 | Estado | Cuándo |
 |---|---|
 | `RESERVADO` | Tiene a alguien asignado (por la API o un reemplazo) y corre el plazo: solo esa persona lo acepta |
-| `LIBRE` | Nadie asignado, se venció el plazo o la persona lo rechazó: cualquiera de ese rol lo toma |
+| `LIBRE` | Nadie asignado, se venció el plazo, la persona lo rechazó o no tiene cuenta en la app: cualquiera de ese rol lo toma |
 | `TOMADO` | Alguien lo aceptó (o la API lo trae confirmado, `CF`) |
 | `CERRADO` | Cancelado (`XX`) o ya partió sin nadie |
 
+- **Asignado sin cuenta:** si el ID de la API asignado no aparece en `usuarios/{uid}.transportistaId` o `guiaId`
+  (se lee con Firebase Admin, a lo más una vez por minuto), nadie podría aceptarlo: queda `LIBRE` al tiro, sin plazo
+  ni aviso de plazo vencido. Si no se puede leer Firestore, se reserva como antes. Lo confirmado en la API (CF) sigue
+  `TOMADO`.
 - **Plazo:** desde que el backend vio la asignación (o desde `asignadoEn` del reemplazo) + `plazoAceptarMinutos`, pero
   nunca después de `inicio − topeAceptarHoras`. Si el tope lo deja más corto (asignado a última hora), igual tiene 2
   horas, hasta 1 hora antes del servicio; con menos de 1 hora queda libre al tiro. Fijos en `ReglasCupo`.

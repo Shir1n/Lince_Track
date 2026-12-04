@@ -22,6 +22,14 @@ public interface AsignacionesClient {
     /** Servicios de esa fecha que se le reasignaron a esta cuenta. */
     List<Reemplazo> recibidos(String uid, LocalDate fecha);
 
+    /**
+     * Quiénes de la API tienen cuenta en la app. Vacío si no se puede saber (sin Firebase o si falla la lectura):
+     * entonces todos cuentan como si la tuvieran y la bolsa funciona como antes.
+     */
+    default Optional<CuentasApi> cuentas() {
+        return Optional.empty();
+    }
+
     /** false si el backend corre sin credenciales de Firebase y no puede ver los reemplazos. */
     boolean activo();
 }

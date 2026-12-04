@@ -1,6 +1,7 @@
 package cl.duoc.lince.backend.cupo;
 
 import cl.duoc.lince.backend.asignacion.AsignacionesClient;
+import cl.duoc.lince.backend.asignacion.CuentasApi;
 import cl.duoc.lince.backend.asignacion.Reemplazo;
 import cl.duoc.lince.backend.hito.HitoRepository;
 import cl.duoc.lince.backend.lince.LinceClient;
@@ -29,6 +30,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -192,6 +194,34 @@ class CupoApiTest {
                 // El transfer solo también tiene cupo de guía, libre porque la API no trae guía.
                 .andExpect(jsonPath("$[3].cupoId").value("3-G"))
                 .andExpect(jsonPath("$[3].estado").value("LIBRE"));
+    }
+
+    @Test
+    void siElAsignadoNoTieneCuentaElCupoQuedaLibreAlTiro() throws Exception {
+        // El guía 35 de la API no tiene cuenta en la app: nadie podría aceptar su reserva.
+        when(asignaciones.cuentas()).thenReturn(Optional.of(new CuentasApi(Set.of(37L), Set.of())));
+
+        listar().andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].estado").value("RESERVADO"))
+                .andExpect(jsonPath("$[1].cupoId").value("2"))
+                .andExpect(jsonPath("$[1].estado").value("LIBRE"))
+                .andExpect(jsonPath("$[1].asignadoIdApi").value(35))
+                .andExpect(jsonPath("$[1].plazo").doesNotExist());
+
+        accion("aceptar", guia("uid-alfredo", 40), 2, "guia")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("TOMADO"))
+                .andExpect(jsonPath("$.uid").value("uid-alfredo"));
+        // Sin reserva no hay plazo que vencer, así que tampoco se avisa.
+        verify(publicador, never()).avisarPlazoVencido(any(), anyLong(), any(), any(), any());
+    }
+
+    @Test
+    void siNoSeSabeQuienTieneCuentaLaBolsaSigueComoAntes() throws Exception {
+        when(asignaciones.cuentas()).thenThrow(new RuntimeException("Firestore no responde"));
+
+        listar().andExpect(status().isOk())
+                .andExpect(jsonPath("$[1].estado").value("RESERVADO"));
     }
 
     @Test
