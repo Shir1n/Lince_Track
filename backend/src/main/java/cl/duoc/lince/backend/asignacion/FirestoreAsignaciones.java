@@ -5,9 +5,13 @@ import com.google.cloud.Timestamp;
 import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.Firestore;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -17,8 +21,12 @@ public class FirestoreAsignaciones implements AsignacionesClient {
 
     static final String COLECCION = "asignaciones";
     private static final long ESPERA_SEGUNDOS = 10;
+    /** Las cuentas cambian poco: se vuelven a leer como mucho una vez por minuto. */
+    private static final Duration VIGENCIA_CUENTAS = Duration.ofMinutes(1);
 
     private final Firestore db;
+    private volatile CuentasApi cuentas;
+    private volatile Instant cuentasLeidasEn = Instant.EPOCH;
 
     public FirestoreAsignaciones(Firestore db) {
         this.db = db;
@@ -58,6 +66,36 @@ public class FirestoreAsignaciones implements AsignacionesClient {
                 .map(FirestoreAsignaciones::aReemplazo)
                 .filter(r -> r != null)
                 .toList();
+    }
+
+    @Override
+    public Optional<CuentasApi> cuentas() {
+        if (cuentas == null || Instant.now().isAfter(cuentasLeidasEn.plus(VIGENCIA_CUENTAS))) {
+            Set<Long> transportistas = new HashSet<>();
+            Set<Long> guias = new HashSet<>();
+            for (DocumentSnapshot doc : esperar(db.collection("usuarios").get()).getDocuments()) {
+                Long t = numero(doc.get("transportistaId"));
+                Long g = numero(doc.get("guiaId"));
+                if (t != null) transportistas.add(t);
+                if (g != null) guias.add(g);
+            }
+            cuentas = new CuentasApi(transportistas, guias);
+            cuentasLeidasEn = Instant.now();
+        }
+        return Optional.of(cuentas);
+    }
+
+    /** El ID se guarda como número, pero se tolera texto ("37"). */
+    static Long numero(Object valor) {
+        if (valor instanceof Number n) return n.longValue();
+        if (valor instanceof String t && !t.isBlank()) {
+            try {
+                return Long.parseLong(t.trim());
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return null;
     }
 
     @Override

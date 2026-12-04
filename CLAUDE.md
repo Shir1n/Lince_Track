@@ -300,6 +300,9 @@ la cuenta de servicio de Firebase (`lince-track-66c55-firebase-adminsdk-*.json`)
   servicio, en `/api/parametros`; si el tope lo acorta, mínimo 2 h y hasta 1 h antes del servicio) y quién llegó primero (restricción única). Publica lo tomado en `cupos/{cupoId}` y los plazos
   vencidos en `avisosCupo` (al consultar: Cloud Run no tiene CPU entre solicitudes). Hitos y necesidades aceptan a quien
   tomó el cupo.
+- Lo que Southbound asignó a alguien **sin cuenta** en la app (sin `transportistaId`/`guiaId` en `usuarios`) no se
+  reserva: pasa a la bolsa al tiro (revisión 00011, 03-12-2026). Así un tour no queda a medias esperando a alguien que
+  no puede aceptar. Tras publicar, la app abierta muestra la bolsa vieja hasta recargarla.
 - Una línea sola de la API lleva el cupo del otro rol con id `"<id>-G"` o `"<id>-C"` (`Servicio.cupoExtra`); la app y el
   backend usan `ReglasBolsa.idApi` / `ReglasCupo` para volver al id de la API. `estadosServicio` usa el id del cupo.
 - App: `CupoRepository`, `ReglasBolsa.separar` (lo mío / disponibles), `ReglasAsignacion.armarVista`,

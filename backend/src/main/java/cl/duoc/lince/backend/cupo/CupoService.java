@@ -1,6 +1,7 @@
 package cl.duoc.lince.backend.cupo;
 
 import cl.duoc.lince.backend.asignacion.AsignacionesClient;
+import cl.duoc.lince.backend.asignacion.CuentasApi;
 import cl.duoc.lince.backend.asignacion.Reemplazo;
 import cl.duoc.lince.backend.comun.ErrorNegocio;
 import cl.duoc.lince.backend.comun.UsuarioActual;
@@ -104,7 +105,8 @@ public class CupoService {
                 plazos.findByServicioIdIn(ids).stream()
                         .collect(Collectors.toMap(p -> p.getServicioId() + "|" + p.getRol() + "|" + p.getAsignadoA(),
                                 Function.identity(), (a, b) -> a)),
-                (s, rol) -> reemplazos.get(clave(s.id(), rol)));
+                (s, rol) -> reemplazos.get(clave(s.id(), rol)),
+                cuentas());
 
         List<CupoVista> resultado = new ArrayList<>();
         for (ServicioLince s : oficina) {
@@ -238,8 +240,14 @@ public class CupoService {
             Map<String, CupoTomado> tomados,
             List<CupoRechazo> rechazos,
             Map<String, CupoPlazo> plazos,
-            java.util.function.BiFunction<ServicioLince, RolCupo, Reemplazo> reemplazo
+            java.util.function.BiFunction<ServicioLince, RolCupo, Reemplazo> reemplazo,
+            CuentasApi cuentas
     ) {
+        /** false solo si se sabe que esa persona de la API no tiene cuenta en la app (null = no se sabe). */
+        boolean tieneCuenta(RolCupo rol, long idApi) {
+            return cuentas == null || cuentas.tieneCuenta(rol.claim(), idApi);
+        }
+
         boolean rechazoDe(long servicioId, RolCupo rol, String uid, Long idApi) {
             return rechazos.stream().anyMatch(r -> r.getServicioId() == servicioId && r.getRol() == rol
                     && ((uid != null && uid.equals(r.getUid())) || (idApi != null && idApi.equals(r.getIdApi()))));
@@ -252,7 +260,17 @@ public class CupoService {
         Map<String, CupoPlazo> p = plazos.findByServicioIdIn(List.of(s.id())).stream()
                 .collect(Collectors.toMap(x -> x.getServicioId() + "|" + x.getRol() + "|" + x.getAsignadoA(),
                         Function.identity(), (a, b) -> a));
-        return new Contexto(t, rechazos.findByServicioIdIn(List.of(s.id())), p, this::reemplazoDe);
+        return new Contexto(t, rechazos.findByServicioIdIn(List.of(s.id())), p, this::reemplazoDe, cuentas());
+    }
+
+    /** Quiénes de la API tienen cuenta; null si no se puede saber (la bolsa sigue como antes). */
+    private CuentasApi cuentas() {
+        try {
+            return asignaciones.cuentas().orElse(null);
+        } catch (RuntimeException e) {
+            log.warn("No se pudieron leer las cuentas de la app: {}", e.getMessage());
+            return null;
+        }
     }
 
     private Reemplazo reemplazoDe(ServicioLince s, RolCupo rol) {
@@ -279,9 +297,12 @@ public class CupoService {
         boolean rechazo = (asignadoUid != null || asignadoIdApi != null)
                 && ctx.rechazoDe(s.id(), rol, asignadoUid, asignadoIdApi);
 
+        // Si Southbound se lo asignó a alguien sin cuenta en la app, nadie puede aceptarlo: no se reserva y queda
+        // libre al tiro (salvo que la API ya lo traiga confirmado).
+        boolean sinCuenta = asignadoIdApi != null && !ctx.tieneCuenta(rol, asignadoIdApi);
         Instant plazo = null;
         CupoPlazo fila = null;
-        if ((asignadoUid != null || asignadoIdApi != null) && !rechazo) {
+        if ((asignadoUid != null || asignadoIdApi != null) && !rechazo && !sinCuenta) {
             String asignadoA = asignadoUid != null ? CupoPlazo.deUid(asignadoUid) : CupoPlazo.deApi(asignadoIdApi);
             String clavePlazo = s.id() + "|" + rol + "|" + asignadoA;
             fila = ctx.plazos().get(clavePlazo);
