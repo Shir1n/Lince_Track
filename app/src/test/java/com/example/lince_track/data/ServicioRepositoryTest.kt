@@ -227,10 +227,10 @@ class ServicioRepositoryTest {
         entrarConBolsa(bolsaInicial)
         coEvery { apiBolsa.aceptarCupo(CupoSolicitudDto(3100, "conductor")) } returns
             CupoDto("3100", 3100, "conductor", "TOMADO", uid = "carlos")
-        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns true
+        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns true
 
         assertEquals(Result.success(null), ServicioRepository.aceptar("3100"))
-        coVerify { RespuestaRepository.guardar("carlos", Rol.CONDUCTOR, "Carlos", "", "3100", any(), EstadoServicio.ACEPTADO, null, "") }
+        coVerify { RespuestaRepository.guardar("carlos", Rol.CONDUCTOR, "Carlos", "", "3100", any(), EstadoServicio.ACEPTADO, null, "", 37L) }
         // El cupo queda tomado por Carlos: sale de lo disponible y pasa a lo suyo.
         esperar { ServicioRepository.servicios.value.any { it.id == "3100" } }
         assertTrue(ServicioRepository.disponibles.value.none { it.id == "3100" })
@@ -243,7 +243,7 @@ class ServicioRepositoryTest {
         coEvery { apiBolsa.cupos(any(), any()) } returns listOf(bolsaInicial[0], CupoDto("3100", 3100, "conductor", "TOMADO", uid = "patricio"))
 
         assertEquals("Otra persona ya tomó este servicio.", ServicioRepository.aceptar("3100").exceptionOrNull()?.message)
-        coVerify(exactly = 0) { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) }
         esperar { ServicioRepository.disponibles.value.isEmpty() }
     }
 
@@ -252,7 +252,7 @@ class ServicioRepositoryTest {
         entrarConBolsa(bolsaInicial)
         coEvery { apiBolsa.aceptarCupo(any()) } throws IOException("sin red")
         coEvery { apiBolsa.rechazarCupo(any()) } throws IOException("sin red")
-        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns false
+        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns false
 
         assertEquals("Sin conexión: no se pudo tomar el servicio.", ServicioRepository.aceptar("3100").exceptionOrNull()?.message)
         // El rechazo se guarda igual: el cupo se libera cuando vence el plazo.
@@ -276,36 +276,36 @@ class ServicioRepositoryTest {
     @Test
     fun aceptarGuardaLaRespuestaConLosDatosDelPerfil() = runBlocking {
         entrarComoCarlos()
-        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns true
+        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns true
 
         assertEquals(Result.success(null), ServicioRepository.aceptar("3008"))
         coVerify {
             RespuestaRepository.guardar("carlos", Rol.CONDUCTOR, "Carlos", "+569", "3008", hoy.toString(),
-                EstadoServicio.ACEPTADO, null, "")
+                EstadoServicio.ACEPTADO, null, "", 37L)
         }
     }
 
     @Test
     fun sinConexionLaRespuestaQuedaEnColaYUnErrorSeInforma() = runBlocking {
         entrarComoCarlos()
-        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns false
+        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns false
         assertEquals("Sin conexión: se enviará al recuperar la señal.", ServicioRepository.aceptar("3008").getOrNull())
 
-        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any()) } throws IllegalStateException("x")
+        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } throws IllegalStateException("x")
         assertEquals("No se pudo guardar tu respuesta. Intenta nuevamente.", ServicioRepository.aceptar("3008").exceptionOrNull()?.message)
     }
 
     @Test
     fun rechazarExigeMotivoValido() = runBlocking {
         entrarComoCarlos()
-        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns true
+        coEvery { RespuestaRepository.guardar(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns true
 
         assertEquals("Indica el motivo del rechazo",
             ServicioRepository.rechazar("3008", MotivoRechazo.OTRO, "  ").exceptionOrNull()?.message)
         assertTrue(ServicioRepository.rechazar("3008", MotivoRechazo.FALLA_MECANICA, " Sin frenos ").isSuccess)
         coVerify {
             RespuestaRepository.guardar("carlos", any(), any(), any(), "3008", any(), EstadoServicio.RECHAZADO,
-                MotivoRechazo.FALLA_MECANICA, "Sin frenos")
+                MotivoRechazo.FALLA_MECANICA, "Sin frenos", 37L)
         }
     }
 

@@ -259,3 +259,8 @@ test('sin id en el perfil no se publica idApi', async () => {
   await assertFails(setDoc(ref(conductor()), estado({ idApi: 37 })));
   await assertSucceeds(setDoc(ref(conductor()), estado()));
 });
+
+test('conductor no publica su id como texto', () => assertFails(setDoc(ref(conductor()), estado({ idApi: '37' }))));
+
+test('el guía no publica el id de un transportista', () =>
+  assertFails(setDoc(ref(guia()), estado({ uid: 'guia1', rol: 'guia', nombre: 'Alfredini Pastelini', idApi: 37 }))));

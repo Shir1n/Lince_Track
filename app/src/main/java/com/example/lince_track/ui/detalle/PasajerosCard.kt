@@ -316,7 +316,8 @@ private fun FilaPasajero(
                 )
             } else {
                 Icon(
-                    imageVector = if (destacada) Icons.AutoMirrored.Outlined.Accessible else Icons.Outlined.Person,
+                    // El de su necesidad más importante (el orden de TipoNecesidad), no siempre la silla de ruedas.
+                    imageVector = pasajero.necesidades.minByOrNull { it.tipo.ordinal }?.tipo?.icono() ?: Icons.Outlined.Person,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier

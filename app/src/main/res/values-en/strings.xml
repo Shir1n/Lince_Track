@@ -3,6 +3,7 @@
 
     <!-- Language selector -->
     <string name="cd_cambiar_idioma">Change language</string>
+    <string name="cd_cambiar_letra">Change text size</string>
     <string name="idioma_titulo">Language</string>
     <string name="idioma_actual">Current language: %1$s</string>
     <string name="idioma_sistema">System</string>
@@ -1114,4 +1115,11 @@ Only while the app is open: we do not track you in the background. What is sent 
     <string name="tutorial_admin_informes_tabs_texto">Switch between each staff member\'s history or the booking view to spot incidents right away.</string>
     <string name="tutorial_admin_informes_lista_titulo">History and PDF export</string>
     <string name="tutorial_admin_informes_lista_texto">Tap a person to review their full history and export a PDF ready for WhatsApp, email or Drive.</string>
+    <!-- Perfil de la otra persona del tour (detalle) -->
+    <string name="companero_ver_perfil">View profile</string>
+    <string name="companero_sin_datos">No Southbound data yet: it will appear once they confirm a service again.</string>
+    <string name="companero_vehiculo">Vehicle</string>
+    <string name="companero_llamar">Call</string>
+    <string name="companero_whatsapp">WhatsApp</string>
+    <string name="companero_foto">Profile photo</string>
 </resources>

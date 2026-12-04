@@ -85,6 +85,10 @@ object ReglasBolsa {
             reasignado = false,
             telefonoResponsable = "",
             telefonoCompanero = "",
+            uidResponsable = null,
+            idApiResponsable = null,
+            uidCompanero = null,
+            idApiCompanero = null,
             cupoExtra = true
         )
         return if (linea.esGuiado) {

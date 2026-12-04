@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lince_track.R
 import com.example.lince_track.data.Rol
+import com.example.lince_track.ui.components.FontSizeSwitcherButton
 import com.example.lince_track.ui.components.LanguageSwitcherButton
 
 @Composable
@@ -221,11 +222,16 @@ fun LoginScreen(
             }
         }
 
-        LanguageSwitcherButton(
+        // Idioma y tamaño de letra, antes de iniciar sesión (los dos también están en Ajustes).
+        Row(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
-                .padding(16.dp)
-        )
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FontSizeSwitcherButton()
+            LanguageSwitcherButton()
+        }
     }
 }

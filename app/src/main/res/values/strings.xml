@@ -3,6 +3,7 @@
 
     <!-- Selector de idioma -->
     <string name="cd_cambiar_idioma">Cambiar idioma</string>
+    <string name="cd_cambiar_letra">Cambiar tamaño de letra</string>
     <string name="idioma_titulo">Idioma</string>
     <string name="idioma_actual">Idioma actual: %1$s</string>
     <string name="idioma_sistema">Sistema</string>
@@ -1114,4 +1115,11 @@ Solo con la app abierta: no te seguimos en segundo plano. Lo que se envía (chec
     <string name="tutorial_admin_informes_tabs_texto">Cambia entre el historial individual de cada trabajador o la vista consolidada por reserva para detectar incidentes rápido.</string>
     <string name="tutorial_admin_informes_lista_titulo">Historial y exportación PDF</string>
     <string name="tutorial_admin_informes_lista_texto">Toca una persona para ver todo su historial y exportar un PDF listo para WhatsApp, correo o Drive.</string>
+    <!-- Perfil de la otra persona del tour (detalle) -->
+    <string name="companero_ver_perfil">Ver perfil</string>
+    <string name="companero_sin_datos">Sin datos de Southbound: aparecerán cuando vuelva a confirmar un servicio.</string>
+    <string name="companero_vehiculo">Vehículo</string>
+    <string name="companero_llamar">Llamar</string>
+    <string name="companero_whatsapp">WhatsApp</string>
+    <string name="companero_foto">Foto de perfil</string>
 </resources>

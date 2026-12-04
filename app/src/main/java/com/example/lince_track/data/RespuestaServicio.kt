@@ -28,7 +28,9 @@ data class RespuestaServicio(
     /** Quién respondió (en `respuestas` y en lo publicado en `estadosServicio`). */
     val uid: String? = null,
     /** Teléfono de quien respondió; solo viene en lo publicado en `estadosServicio`. */
-    val telefono: String? = null
+    val telefono: String? = null,
+    /** Id en la API de Southbound de quien respondió (guía o transportista); solo en `estadosServicio`. */
+    val idApi: Long? = null
 )
 
 object ReglasRespuesta {
