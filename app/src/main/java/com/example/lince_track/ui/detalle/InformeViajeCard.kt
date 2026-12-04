@@ -95,7 +95,9 @@ fun InformeViajeCard(
 
     val informes = estado.informes
     val miAporte = informes?.aporteDe(rolActual)
-    val puedeRedactar = rolActual != Rol.ADMINISTRADOR && (informes?.puedeRedactar == true || tieneCheckOut)
+    val puedeRedactar = rolActual != Rol.ADMINISTRADOR &&
+        miAporte == null &&
+        (informes?.puedeRedactar == true || tieneCheckOut)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -173,7 +175,7 @@ fun InformeViajeCard(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    } else {
+                    } else if (rolActual == Rol.ADMINISTRADOR) {
                         AporteRolBloque(
                             titulo = stringResource(R.string.informe_seccion_conductor),
                             aporte = informes.conductor
@@ -185,6 +187,22 @@ fun InformeViajeCard(
                             titulo = stringResource(R.string.informe_seccion_guia),
                             aporte = informes.guia
                         )
+                    } else {
+                        val bloques = buildList {
+                            informes.conductor?.let { add(R.string.informe_seccion_conductor to it) }
+                            informes.guia?.let { add(R.string.informe_seccion_guia to it) }
+                        }
+                        bloques.forEachIndexed { idx, (tituloRes, aporte) ->
+                            if (idx > 0) {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                Spacer(modifier = Modifier.height(10.dp))
+                            }
+                            AporteRolBloque(
+                                titulo = stringResource(tituloRes),
+                                aporte = aporte
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
@@ -208,12 +226,7 @@ fun InformeViajeCard(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(
-                                        if (miAporte == null) R.string.informe_btn_redactar
-                                        else R.string.informe_btn_editar
-                                    )
-                                )
+                                Text(text = stringResource(R.string.informe_btn_redactar))
                             }
                         }
 
@@ -241,10 +254,9 @@ fun InformeViajeCard(
         }
     }
 
-    if (mostrarDialogo) {
+    if (mostrarDialogo && miAporte == null) {
         InformeViajeDialog(
             rolActual = rolActual,
-            aportePrevio = miAporte,
             guardando = estado.guardando,
             errorFormulario = estado.errorFormulario?.asString(),
             onDismiss = { if (!estado.guardando) mostrarDialogo = false },
@@ -282,6 +294,11 @@ fun InformeAlTerminar(
         viewModel.cargar(servicio, tieneCheckOutLocal = true)
     }
 
+    val yaEnviado = estado.informes?.aporteDe(rolActual) != null
+    LaunchedEffect(yaEnviado) {
+        if (yaEnviado && estado.guardadas == 0) onCerrar()
+    }
+
     LaunchedEffect(estado.guardadas) {
         if (estado.guardadas > 0) {
             estado.mensaje?.let { onMensaje(it.asString(context)) }
@@ -290,22 +307,23 @@ fun InformeAlTerminar(
         }
     }
 
-    InformeViajeDialog(
-        rolActual = rolActual,
-        aportePrevio = estado.informes?.aporteDe(rolActual),
-        guardando = estado.guardando,
-        errorFormulario = estado.errorFormulario?.asString(),
-        onDismiss = { if (!estado.guardando) onCerrar() },
-        onConfirm = { resultado, etiquetas, sucesos, observaciones ->
-            viewModel.guardar(
-                resultado = resultado,
-                etiquetas = etiquetas,
-                sucesos = sucesos,
-                observaciones = observaciones,
-                autorNombre = nombreUsuario.ifBlank { null }
-            )
-        }
-    )
+    if (!yaEnviado) {
+        InformeViajeDialog(
+            rolActual = rolActual,
+            guardando = estado.guardando,
+            errorFormulario = estado.errorFormulario?.asString(),
+            onDismiss = { if (!estado.guardando) onCerrar() },
+            onConfirm = { resultado, etiquetas, sucesos, observaciones ->
+                viewModel.guardar(
+                    resultado = resultado,
+                    etiquetas = etiquetas,
+                    sucesos = sucesos,
+                    observaciones = observaciones,
+                    autorNombre = nombreUsuario.ifBlank { null }
+                )
+            }
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -409,25 +427,22 @@ private fun ResultadoBadge(resultado: ResultadoViaje) {
 @Composable
 private fun InformeViajeDialog(
     rolActual: Rol,
-    aportePrevio: InformeAporte?,
     guardando: Boolean,
     errorFormulario: String?,
     onDismiss: () -> Unit,
     onConfirm: (ResultadoViaje, List<EtiquetaInforme>, String, String) -> Unit
 ) {
-    var resultado by remember(aportePrevio) { mutableStateOf(aportePrevio?.resultado ?: ResultadoViaje.SIN_NOVEDADES) }
-    var etiquetas by remember(aportePrevio) { mutableStateOf(aportePrevio?.etiquetas?.toSet() ?: emptySet()) }
-    var sucesos by remember(aportePrevio) { mutableStateOf(aportePrevio?.sucesos ?: "") }
-    var observaciones by remember(aportePrevio) { mutableStateOf(aportePrevio?.observaciones ?: "") }
+    var resultado by remember { mutableStateOf(ResultadoViaje.SIN_NOVEDADES) }
+    var etiquetas by remember { mutableStateOf(emptySet<EtiquetaInforme>()) }
+    var sucesos by remember { mutableStateOf("") }
+    var observaciones by remember { mutableStateOf("") }
     var ayudaExpandida by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = stringResource(
-                    if (aportePrevio == null) R.string.informe_btn_redactar else R.string.informe_btn_editar
-                ),
+                text = stringResource(R.string.informe_btn_redactar),
                 fontWeight = FontWeight.Bold
             )
         },

@@ -1056,12 +1056,13 @@ Only while the app is open: we do not track you in the background. What is sent 
     <string name="informe_sucesos_placeholder">Briefly describe how the trip went…</string>
     <string name="informe_obs_label">Notes for Coordination (optional)</string>
     <string name="informe_obs_placeholder">E.g.: item left on seat 4, schedule suggestion…</string>
-    <string name="informe_btn_guardar">Save report</string>
-    <string name="informe_guardado">Report saved successfully.</string>
-    <string name="informe_error_sucesos_vacio">Describe the trip events before saving.</string>
+    <string name="informe_btn_guardar">Submit report</string>
+    <string name="informe_guardado">Report submitted successfully.</string>
+    <string name="informe_error_sucesos_vacio">Describe the trip events before submitting.</string>
     <string name="informe_error_sucesos_largo">The description cannot exceed 1000 characters.</string>
     <string name="informe_error_obs_largo">Notes cannot exceed 500 characters.</string>
     <string name="informe_error_checkout">You must complete check-out before writing the report.</string>
+    <string name="informe_error_ya_enviado">You already submitted your report for this trip and it cannot be edited.</string>
     <string name="informe_error_permiso">Only the people serving this trip can view or write its report.</string>
     <string name="informe_error_cargar">The trip report could not be loaded.</string>
     <string name="informe_error_guardar">The report could not be saved. Try again.</string>

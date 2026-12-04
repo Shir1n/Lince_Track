@@ -56,7 +56,7 @@ public class InformeService {
         ServicioLince servicio = servicio(servicioId);
         acceso.verificarAcceso(usuario, servicio);
         String referencia = referencia(servicio);
-        boolean puedeRedactar = puedeRedactar(usuario, servicioId);
+        boolean puedeRedactar = puedeRedactar(usuario, servicioId, referencia);
         return respuestaConsolidada(referencia, puedeRedactar);
     }
 
@@ -93,26 +93,20 @@ public class InformeService {
         Instant ahora = Instant.now(reloj);
 
         Optional<InformeViaje> existente = informes.findByReferenciaReservaAndRol(referencia, rol);
-        InformeViaje guardado;
         if (existente.isPresent()) {
-            InformeViaje actual = existente.get();
-            if (!actual.getUid().equals(usuario.uid())) {
-                throw ErrorNegocio.prohibido("Solo quien redactó este informe puede editarlo.");
-            }
-            actual.actualizar(autor, s.resultado(), etiquetas, sucesos, obsGuardadas, ahora);
-            guardado = informes.save(actual);
-        } else {
-            guardado = informes.save(new InformeViaje(
-                    referencia, servicioId, rol, usuario.uid(), autor, s.resultado(), etiquetas,
-                    sucesos, obsGuardadas, ahora));
+            throw new ErrorNegocio(HttpStatus.CONFLICT, "INFORME_YA_ENVIADO",
+                    "El informe de este viaje ya fue enviado y no se puede editar.");
         }
+        InformeViaje guardado = informes.save(new InformeViaje(
+                referencia, servicioId, rol, usuario.uid(), autor, s.resultado(), etiquetas,
+                sucesos, obsGuardadas, ahora));
 
         log.info("Informe post-viaje guardado: servicio {} rol {} resultado {}", servicioId, rol, s.resultado());
         String nombreServicio = (servicio.pickup() != null && servicio.dropoff() != null)
                 ? servicio.pickup() + " - " + servicio.dropoff()
                 : referencia;
         correo.notificarInforme(guardado, nombreServicio);
-        return respuestaConsolidada(referencia, true);
+        return respuestaConsolidada(referencia, false);
     }
 
     @Transactional(readOnly = true)
@@ -152,8 +146,10 @@ public class InformeService {
         return propios.size();
     }
 
-    private boolean puedeRedactar(UsuarioActual usuario, long servicioId) {
-        if (RolCupo.desdeClaim(usuario.rol()) == null) return false;
+    private boolean puedeRedactar(UsuarioActual usuario, long servicioId, String referencia) {
+        RolCupo rol = RolCupo.desdeClaim(usuario.rol());
+        if (rol == null) return false;
+        if (informes.findByReferenciaReservaAndRol(referencia, rol).isPresent()) return false;
         return tieneCheckOut(servicioId, usuario.uid());
     }
 
