@@ -46,8 +46,8 @@ beforeEach(async () => {
   await entorno.clearFirestore();
   await entorno.withSecurityRulesDisabled(async (contexto) => {
     const db = contexto.firestore();
-    await setDoc(doc(db, 'usuarios/conductor1'), { rol: 'conductor', nombre: 'Pedro Rojas' });
-    await setDoc(doc(db, 'usuarios/guia1'), { rol: 'guia', nombre: 'Alfredini Pastelini' });
+    await setDoc(doc(db, 'usuarios/conductor1'), { rol: 'conductor', nombre: 'Pedro Rojas', transportistaId: 37 });
+    await setDoc(doc(db, 'usuarios/guia1'), { rol: 'guia', nombre: 'Alfredini Pastelini', guiaId: 35 });
     await setDoc(doc(db, 'usuarios/conductor2'), { rol: 'conductor' });
     await setDoc(doc(db, 'usuarios/admin1'), { rol: 'administrador' });
   });
@@ -238,4 +238,24 @@ test('los cupos se leen con rol y nadie los escribe desde la app', async () => {
 test('los avisos de plazo no se leen ni escriben desde la app', async () => {
   await assertFails(getDoc(doc(admin(), 'avisosCupo', 'x')));
   await assertFails(setDoc(doc(admin(), 'avisosCupo', 'x'), { tipo: 'plazo_vencido' }));
+});
+
+// idApi: el id de la cuenta en la API, para que la otra persona del tour vea su perfil.
+test('el conductor publica su id de la API', () =>
+  assertSucceeds(setDoc(ref(conductor()), estado({ idApi: 37 }))));
+
+test('el guía publica su id de la API', () =>
+  assertSucceeds(setDoc(ref(guia()), estado({ uid: 'guia1', rol: 'guia', nombre: 'Alfredini Pastelini', idApi: 35 }))));
+
+test('no se publica el id de la API de otra persona', () =>
+  assertFails(setDoc(ref(conductor()), estado({ idApi: 43 }))));
+
+test('el conductor no publica un id de guía', () =>
+  assertFails(setDoc(ref(conductor()), estado({ idApi: 35 }))));
+
+test('sin id en el perfil no se publica idApi', async () => {
+  await entorno.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'usuarios/conductor1'), { rol: 'conductor', nombre: 'Pedro Rojas' }));
+  await assertFails(setDoc(ref(conductor()), estado({ idApi: 37 })));
+  await assertSucceeds(setDoc(ref(conductor()), estado()));
 });
