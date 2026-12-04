@@ -72,6 +72,29 @@ class PerfilApiRepository(
         }
     }
 
+    private val personas = mutableMapOf<Pair<Rol, Long>, PerfilApi>()
+    private val mutexPersonas = Mutex()
+
+    /**
+     * Perfil de otra persona del equipo (la del mismo tour), por su id en la API. Usa lo ya cargado si está; si no,
+     * lo pide una vez. Sin clave de la API o si falla, null.
+     */
+    suspend fun persona(rol: Rol, id: Long): PerfilApi? = mutexPersonas.withLock {
+        val clave = rol to id
+        personas[clave]?.let { return@withLock it }
+        if (!hayClave()) return@withLock null
+        try {
+            val perfil = if (rol == Rol.GUIA) PerfilApi.de(api().guia(id).data) else PerfilApi.de(api().transportista(id).data)
+            personas[clave] = perfil
+            perfil
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            LinceLogger.w("PERFIL_API", "No se pudo leer el perfil de la otra persona del tour: ${e.message}")
+            null
+        }
+    }
+
     private suspend fun <T> todasLasPaginas(pedir: suspend (Int) -> PaginaDto<T>): List<T> {
         val todos = mutableListOf<T>()
         var pagina = 1

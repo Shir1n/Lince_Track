@@ -46,8 +46,8 @@ beforeEach(async () => {
   await entorno.clearFirestore();
   await entorno.withSecurityRulesDisabled(async (contexto) => {
     const db = contexto.firestore();
-    await setDoc(doc(db, 'usuarios/conductor1'), { rol: 'conductor', nombre: 'Pedro Rojas' });
-    await setDoc(doc(db, 'usuarios/guia1'), { rol: 'guia', nombre: 'Alfredini Pastelini' });
+    await setDoc(doc(db, 'usuarios/conductor1'), { rol: 'conductor', nombre: 'Pedro Rojas', transportistaId: 37 });
+    await setDoc(doc(db, 'usuarios/guia1'), { rol: 'guia', nombre: 'Alfredini Pastelini', guiaId: 35 });
     await setDoc(doc(db, 'usuarios/conductor2'), { rol: 'conductor' });
     await setDoc(doc(db, 'usuarios/admin1'), { rol: 'administrador' });
   });
@@ -239,3 +239,29 @@ test('los avisos de plazo no se leen ni escriben desde la app', async () => {
   await assertFails(getDoc(doc(admin(), 'avisosCupo', 'x')));
   await assertFails(setDoc(doc(admin(), 'avisosCupo', 'x'), { tipo: 'plazo_vencido' }));
 });
+
+// idApi: el id en la API de Southbound, para que la otra persona del tour vea el perfil. Solo el de la propia cuenta.
+test('conductor publica su id de la API', () => assertSucceeds(setDoc(ref(conductor()), estado({ idApi: 37 }))));
+
+test('conductor no publica el id de la API de otra persona', () =>
+  assertFails(setDoc(ref(conductor()), estado({ idApi: 43 }))));
+
+test('conductor no publica su id como texto', () => assertFails(setDoc(ref(conductor()), estado({ idApi: '37' }))));
+
+test('guía publica su id de la API', () =>
+  assertSucceeds(
+    setDoc(ref(guia(), '8942'), estado({ uid: 'guia1', servicioId: '8942', rol: 'guia', nombre: 'Alfredini Pastelini', idApi: 35 }))
+  ));
+
+test('guía no publica el id de transportista de otra persona', () =>
+  assertFails(
+    setDoc(ref(guia(), '8942'), estado({ uid: 'guia1', servicioId: '8942', rol: 'guia', nombre: 'Alfredini Pastelini', idApi: 37 }))
+  ));
+
+test('cuenta sin id de la API no publica idApi', () =>
+  assertFails(
+    setDoc(
+      ref(entorno.authenticatedContext('conductor2').firestore()),
+      estado({ uid: 'conductor2', nombre: '', idApi: 37 })
+    )
+  ));

@@ -84,7 +84,8 @@ object RespuestaRepository {
                             estado = it,
                             nombre = documento.getString("nombre"),
                             uid = documento.getString("uid"),
-                            telefono = documento.getString("telefono")
+                            telefono = documento.getString("telefono"),
+                            idApi = (documento.get("idApi") as? Number)?.toLong()
                         )
                     }
                 }
@@ -106,7 +107,8 @@ object RespuestaRepository {
         fecha: String,
         estado: EstadoServicio,
         motivo: MotivoRechazo? = null,
-        observaciones: String = ""
+        observaciones: String = "",
+        idApi: Long? = null
     ): Boolean {
         val codigoEstado = if (estado == EstadoServicio.RECHAZADO) "rechazado" else "aceptado"
         val datos = buildMap<String, Any> {
@@ -120,16 +122,18 @@ object RespuestaRepository {
                 put("observaciones", observaciones)
             }
         }
-        val estadoCompartido = mapOf(
-            "uid" to uid,
-            "servicioId" to servicioId,
-            "rol" to rol.id,
-            "nombre" to nombre,
-            "telefono" to telefono,
-            "estado" to codigoEstado,
-            "fecha" to fecha,
-            "actualizadoEn" to FieldValue.serverTimestamp()
-        )
+        val estadoCompartido = buildMap<String, Any> {
+            put("uid", uid)
+            put("servicioId", servicioId)
+            put("rol", rol.id)
+            put("nombre", nombre)
+            put("telefono", telefono)
+            put("estado", codigoEstado)
+            put("fecha", fecha)
+            put("actualizadoEn", FieldValue.serverTimestamp())
+            // Para que la otra persona del tour vea su perfil de Southbound (evaluación, idiomas o vehículo).
+            if (idApi != null) put("idApi", idApi)
+        }
         return firestore.batch()
             .set(firestore.collection(COLECCION).document("${uid}_$servicioId"), datos)
             .set(firestore.collection(COLECCION_ESTADOS).document(servicioId), estadoCompartido)

@@ -566,7 +566,11 @@ object ServicioRepository {
             responderEnBolsa(actual, nuevoEstado)?.let { return Result.failure(it) }
         }
         return try {
-            val confirmada = RespuestaRepository.guardar(uid, perfil.rol, perfil.nombre.orEmpty(), perfil.telefono.orEmpty(), id, actual.fecha.toString(), nuevoEstado, motivo, observaciones)
+            val idApi = if (perfil.rol == Rol.GUIA) perfil.guiaId else perfil.transportistaId
+            val confirmada = RespuestaRepository.guardar(
+                uid, perfil.rol, perfil.nombre.orEmpty(), perfil.telefono.orEmpty(), id, actual.fecha.toString(),
+                nuevoEstado, motivo, observaciones, idApi
+            )
             Result.success(if (confirmada) null else RESPUESTA_EN_COLA)
         } catch (e: CancellationException) {
             throw e

@@ -63,6 +63,12 @@ data class Servicio(
     val telefonoResponsable: String = "",
     /** Teléfono de la otra persona del tour, una vez que aceptó (vacío si no hay). */
     val telefonoCompanero: String = "",
+    /** Cuenta e id en la API de quien aceptó este servicio, según lo que publicó (null si no hay). */
+    val uidResponsable: String? = null,
+    val idApiResponsable: Long? = null,
+    /** Cuenta e id en la API de la otra persona del tour, una vez que aceptó: para ver su perfil. */
+    val uidCompanero: String? = null,
+    val idApiCompanero: Long? = null,
     /** Agencia (cliente de Southbound) que vendió el servicio; vacío si la API no la trae. */
     val agencia: String = "",
     val agenciaPais: String = "",

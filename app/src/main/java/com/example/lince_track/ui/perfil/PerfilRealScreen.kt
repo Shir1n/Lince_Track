@@ -541,7 +541,7 @@ internal fun MiniDatoPerfil(etiqueta: String, valor: String) {
 
 /** "2 años", "5 meses" o "Recién llegado" desde que entró a Southbound. */
 @Composable
-private fun textoAntiguedad(ingreso: LocalDate): String {
+internal fun textoAntiguedad(ingreso: LocalDate): String {
     val periodo = Period.between(ingreso, LocalDate.now())
     return when {
         periodo.isNegative -> stringResource(R.string.perfil_antiguedad_nuevo)

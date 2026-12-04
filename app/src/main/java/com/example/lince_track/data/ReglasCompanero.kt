@@ -31,8 +31,11 @@ object ReglasCompanero {
     fun completar(servicio: Servicio, candidatos: List<Servicio>): Servicio {
         val companero = buscar(servicio, candidatos) ?: return servicio
         val aceptado = companero.estado == EstadoServicio.ACEPTADO
-        val conTelefono = servicio.copy(telefonoCompanero = if (aceptado) companero.telefonoResponsable else "")
-            .conIdiomaDe(companero)
+        val conTelefono = servicio.copy(
+            telefonoCompanero = if (aceptado) companero.telefonoResponsable else "",
+            uidCompanero = if (aceptado) companero.uidResponsable else null,
+            idApiCompanero = if (aceptado) companero.idApiResponsable else null
+        ).conIdiomaDe(companero)
         return if (servicio.esGuiado) {
             conTelefono.copy(conductor = if (aceptado) companero.conductor else SIN_ASIGNAR)
         } else {
@@ -54,7 +57,11 @@ object ReglasCompanero {
     /** Aplica al servicio de otra persona lo que ella publicó: su estado, su teléfono y su nombre real. */
     fun aplicarPublicado(companero: Servicio, publicado: RespuestaServicio?): Servicio {
         val conEstado = ReglasRespuesta.aplicar(companero, publicado)
-            .copy(telefonoResponsable = publicado?.telefono.orEmpty())
+            .copy(
+                telefonoResponsable = publicado?.telefono.orEmpty(),
+                uidResponsable = publicado?.uid,
+                idApiResponsable = publicado?.idApi
+            )
         val nombre = publicado?.nombre?.takeIf { it.isNotBlank() } ?: return conEstado
         return if (companero.esGuiado) conEstado.copy(guia = nombre) else conEstado.copy(conductor = nombre)
     }

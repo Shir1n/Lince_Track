@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -52,6 +53,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -710,6 +712,19 @@ private fun GuideCard(servicio: Servicio) {
     )
     val nombre = nombreVisible(if (esGuia) servicio.conductor else servicio.guia)
     val context = LocalContext.current
+    // Con la otra persona ya confirmada, su nombre abre su perfil.
+    val uidCompanero = servicio.uidCompanero
+    var verPerfil by remember { mutableStateOf(false) }
+    if (verPerfil && uidCompanero != null) {
+        PerfilCompaneroDialog(
+            nombre = nombre,
+            rol = if (esGuia) Rol.CONDUCTOR else Rol.GUIA,
+            uid = uidCompanero,
+            idApi = servicio.idApiCompanero,
+            telefono = servicio.telefonoCompanero,
+            onCerrar = { verPerfil = false }
+        )
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -723,13 +738,33 @@ private fun GuideCard(servicio: Servicio) {
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .then(
+                        if (uidCompanero != null) {
+                            Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(onClickLabel = stringResource(R.string.companero_ver_perfil)) { verPerfil = true }
+                        } else {
+                            Modifier
+                        }
+                    )
+            ) {
                 Text(
                     text = "$etiqueta: $nombre",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
+                if (uidCompanero != null) {
+                    Text(
+                        text = stringResource(R.string.companero_ver_perfil),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
             IconButton(onClick = {
                 val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${servicio.telefonoCompanero}"))

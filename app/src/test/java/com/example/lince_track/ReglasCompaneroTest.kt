@@ -172,4 +172,43 @@ class ReglasCompaneroTest {
         val propio = ReglasCompanero.completar(servicio("8941").copy(idiomaCodigo = "ES", idiomaTour = "Español"), listOf(guiado))
         assertEquals("ES", propio.idiomaCodigo)
     }
+
+    @Test
+    fun `cuando el guia acepta el conductor recibe su cuenta y su id de la API para ver su perfil`() {
+        val publicado = RespuestaServicio("8942", EstadoServicio.ACEPTADO, nombre = "Alfredini Pastelini", uid = "guia1", idApi = 35)
+
+        val transporte = ReglasCompanero.completar(
+            servicio("8941"),
+            listOf(ReglasCompanero.aplicarPublicado(servicio("8942"), publicado))
+        )
+
+        assertEquals("guia1", transporte.uidCompanero)
+        assertEquals(35L, transporte.idApiCompanero)
+    }
+
+    @Test
+    fun `si el guia rechaza el conductor no recibe su cuenta ni su perfil`() {
+        val publicado = RespuestaServicio("8942", EstadoServicio.RECHAZADO, nombre = "Alfredini Pastelini", uid = "guia1", idApi = 35)
+
+        val transporte = ReglasCompanero.completar(
+            servicio("8941"),
+            listOf(ReglasCompanero.aplicarPublicado(servicio("8942"), publicado))
+        )
+
+        assertNull(transporte.uidCompanero)
+        assertNull(transporte.idApiCompanero)
+    }
+
+    @Test
+    fun `lo publicado antes del cambio sin id de la API deja ver el perfil sin datos de Southbound`() {
+        val publicado = RespuestaServicio("8941", EstadoServicio.ACEPTADO, nombre = "Pedro Rojas", uid = "conductor1")
+
+        val guiado = ReglasCompanero.completar(
+            servicio("8942"),
+            listOf(ReglasCompanero.aplicarPublicado(servicio("8941"), publicado))
+        )
+
+        assertEquals("conductor1", guiado.uidCompanero)
+        assertNull(guiado.idApiCompanero)
+    }
 }

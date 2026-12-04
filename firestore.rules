@@ -88,7 +88,12 @@ service cloud.firestore {
         && d.estado in ['aceptado', 'rechazado']
         && d.fecha is string
         && d.actualizadoEn == request.time
-        && d.keys().hasOnly(['uid', 'servicioId', 'rol', 'nombre', 'telefono', 'estado', 'fecha', 'actualizadoEn']);
+        // idApi (opcional): su id en la API de Southbound, para que la otra persona del tour vea su perfil.
+        // Solo el de la propia cuenta.
+        && (!('idApi' in d)
+          || (d.rol == 'guia' && d.idApi == perfil().get('guiaId', null))
+          || (d.rol == 'conductor' && d.idApi == perfil().get('transportistaId', null)))
+        && d.keys().hasOnly(['uid', 'servicioId', 'rol', 'nombre', 'telefono', 'estado', 'fecha', 'actualizadoEn', 'idApi']);
     }
 
     // Bolsa de servicios: el id del documento es el del cupo ("8941", o "8941-G" para el guía de una línea sola).
