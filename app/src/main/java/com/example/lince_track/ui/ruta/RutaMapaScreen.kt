@@ -104,6 +104,7 @@ import com.example.lince_track.data.ReglasIncidencia
 import com.example.lince_track.ui.components.ReportarIncidenciaDialog
 import com.example.lince_track.ui.components.rememberEnviarIncidencia
 import com.example.lince_track.data.Rol
+import com.example.lince_track.ui.detalle.InformeAlTerminar
 import com.example.lince_track.data.Servicio
 import com.example.lince_track.data.ServicioRepository
 import com.example.lince_track.data.clima.ClimaInfo
@@ -529,7 +530,7 @@ private fun RutaMapaContenido(
     // En la versión final no se registra sin GPS real; en desarrollo se usa la posición simulada.
     val hayUbicacion = isUsingRealGps || BuildConfig.DEBUG
 
-    fun registrar(mensajeExito: String, operacion: suspend () -> Result<String?>) {
+    fun registrar(mensajeExito: String, alTerminar: () -> Unit = {}, operacion: suspend () -> Result<String?>) {
         if (procesando) return
         scope.launch {
             if (!hayUbicacion) {
@@ -540,6 +541,7 @@ private fun RutaMapaContenido(
             val resultado = operacion()
             procesando = false
             resultado.onSuccess { aviso ->
+                alTerminar()
                 snackbarHostState.showSnackbar(aviso?.let { ServicioRepository.textoAviso(it).asString(context) } ?: mensajeExito)
             }.onFailure { e ->
                 snackbarHostState.showSnackbar(e.textoUi(R.string.error_operacion).asString(context))
@@ -604,7 +606,7 @@ private fun RutaMapaContenido(
             respuesta.onSuccess { hito ->
                 claveCheckin = UUID.randomUUID().toString()
                 if (hito.resultado == ResultadoCheckin.VERIFICADO) {
-                    registrar(mensajeExito, guardar)
+                    registrar(mensajeExito, operacion = guardar)
                 } else {
                     val rechazo = evaluacionActual.copy(
                         resultado = hito.resultado ?: ResultadoCheckin.SIN_GEOCERCA,
@@ -634,6 +636,8 @@ private fun RutaMapaContenido(
 
     // Check-out: se registra en el backend sin bloquear. Si el check-in aún espera en la cola, o no hay conexión,
     // el check-out también va a la cola (WorkManager lo envía después del check-in y lo guarda en Firestore).
+    var mostrarInforme by remember { mutableStateOf(false) }
+
     fun registrarCheckOut(mensajeExito: String) {
         if (procesando) return
         scope.launch {
@@ -657,7 +661,8 @@ private fun RutaMapaContenido(
                 error?.esSinConexion == true
             }
             if (!aLaCola || !guardarSinConexion(false, clave, distanceMeters)) {
-                registrar(mensajeExito) {
+                // Al terminar el servicio se abre el informe; si se cierra, queda en el detalle para después.
+                registrar(mensajeExito, alTerminar = { mostrarInforme = true }) {
                     ServicioRepository.registrarCheckOut(
                         id = servicio.id,
                         lat = userGeoPoint.latitude,
@@ -879,6 +884,16 @@ private fun RutaMapaContenido(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = with(LocalDensity.current) { altoPanel.toDp() })
+        )
+    }
+
+    val rolInforme = rol
+    if (mostrarInforme && rolInforme != null && rolInforme != Rol.ADMINISTRADOR) {
+        InformeAlTerminar(
+            servicio = servicio,
+            rolActual = rolInforme,
+            onCerrar = { mostrarInforme = false },
+            onMensaje = { texto -> scope.launch { snackbarHostState.showSnackbar(texto) } }
         )
     }
 
