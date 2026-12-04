@@ -1056,12 +1056,13 @@ Solo con la app abierta: no te seguimos en segundo plano. Lo que se envía (chec
     <string name="informe_sucesos_placeholder">Describe brevemente cómo se desarrolló el viaje…</string>
     <string name="informe_obs_label">Observaciones para coordinación (opcional)</string>
     <string name="informe_obs_placeholder">Ej.: objeto olvidado en asiento 4, sugerencia de horario…</string>
-    <string name="informe_btn_guardar">Guardar informe</string>
-    <string name="informe_guardado">Informe guardado correctamente.</string>
-    <string name="informe_error_sucesos_vacio">Redacta los sucesos del viaje antes de guardar.</string>
+    <string name="informe_btn_guardar">Enviar informe</string>
+    <string name="informe_guardado">Informe enviado correctamente.</string>
+    <string name="informe_error_sucesos_vacio">Redacta los sucesos del viaje antes de enviar.</string>
     <string name="informe_error_sucesos_largo">El relato no puede superar los 1000 caracteres.</string>
     <string name="informe_error_obs_largo">Las observaciones no pueden superar los 500 caracteres.</string>
     <string name="informe_error_checkout">Debes registrar el check-out antes de redactar el informe.</string>
+    <string name="informe_error_ya_enviado">Ya enviaste tu informe de este viaje y no se puede editar.</string>
     <string name="informe_error_permiso">Solo quien atiende este servicio puede ver o redactar su informe.</string>
     <string name="informe_error_cargar">No se pudo cargar el informe del viaje.</string>
     <string name="informe_error_guardar">No se pudo guardar el informe. Intenta nuevamente.</string>

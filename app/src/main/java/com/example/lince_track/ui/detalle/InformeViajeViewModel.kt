@@ -144,6 +144,7 @@ class InformeViajeViewModel(
         error is IOException -> UiText.StringResource(R.string.api_sin_conexion)
         error is BloqueoApiException -> when (error.codigoApi) {
             "CHECKOUT_PENDIENTE" -> UiText.StringResource(R.string.informe_error_checkout)
+            "INFORME_YA_ENVIADO" -> UiText.StringResource(R.string.informe_error_ya_enviado)
             else -> when (error.codigoHttp) {
                 403 -> UiText.StringResource(R.string.informe_error_permiso)
                 else -> UiText.StringResource(if (alGuardar) R.string.informe_error_guardar else R.string.informe_error_cargar)

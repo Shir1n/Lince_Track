@@ -142,10 +142,22 @@ class InformeApiTest {
                         .content(reqConductor))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.referenciaReserva").value("RES-INF-1"))
-                .andExpect(jsonPath("$.puedeRedactar").value(true))
+                .andExpect(jsonPath("$.puedeRedactar").value(false))
                 .andExpect(jsonPath("$.conductor.resultado").value("CON_OBSERVACIONES"))
                 .andExpect(jsonPath("$.conductor.etiquetas", hasSize(2)))
                 .andExpect(jsonPath("$.guia").value(nullValue()));
+
+        // 1b. El conductor ya no puede editar ni reenviar su informe
+        mvc.perform(get("/api/servicios/6001/informes").with(conductor("uid-carlos", 37L)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.puedeRedactar").value(false));
+
+        mvc.perform(put("/api/servicios/6001/informes")
+                        .with(conductor("uid-carlos", 37L))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(reqConductor))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error.code").value("INFORME_YA_ENVIADO"));
 
         // 2. Guía ve el informe del conductor y redacta el suyo sobre la misma reserva
         String reqGuia = json.writeValueAsString(new InformeSolicitud(
@@ -159,6 +171,7 @@ class InformeApiTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(reqGuia))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.puedeRedactar").value(false))
                 .andExpect(jsonPath("$.conductor.autorNombre").value("Carlos Morales"))
                 .andExpect(jsonPath("$.guia.autorNombre").value("Alfredo Pizarro"))
                 .andExpect(jsonPath("$.guia.resultado").value("SIN_NOVEDADES"));
